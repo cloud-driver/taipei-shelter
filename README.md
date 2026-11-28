@@ -12,8 +12,9 @@
 git clone https://github.com/cloud-driver/taipei-shelter.git
 cd taipei-shelter
 ./start.sh
-```
 
+```
+asdasfasfsdfsfsdfsdf
 也可在 Finder 雙擊 `啟動安行.command`。首次建立 `.venv` 並安裝固定版本套件；之後直接啟動。
 
 | 網頁 | 本機網址 |
