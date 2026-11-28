@@ -7,6 +7,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from .data import fixture
+from .v1.db import init_v1_schema
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -58,6 +59,7 @@ class Database:
         with self.connect() as conn:
             conn.execute('PRAGMA journal_mode=WAL')
             conn.executescript(SCHEMA)
+            init_v1_schema(conn)
             if not conn.execute("SELECT 1 FROM meta WHERE key='dataset'").fetchone():
                 data = fixture()
                 conn.execute(

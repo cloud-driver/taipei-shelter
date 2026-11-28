@@ -26,6 +26,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageOps, UnidentifiedImageError
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -57,6 +58,8 @@ from .security import (
     verify_password,
 )
 from .simulation import experiment
+from .v1.errors import ApiV1Error, v1_error_response
+from .v1.router import v1_router
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = Path(os.environ.get('SHELTER_DATA_DIR', ROOT / '.local'))
@@ -174,8 +177,38 @@ def create_app(db_path=None, admin_token=None, public_data_dir=None):
             response.headers['Cache-Control'] = 'no-store'
         return response
 
+    @app.exception_handler(ApiV1Error)
+    async def api_v1_error(_request, exc: ApiV1Error):
+        return exc.to_response()
+
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error(request: Request, exc: StarletteHTTPException):
+        if request.url.path.startswith('/api/v1'):
+            code_map = {
+                400: ('BAD_REQUEST', '無法讀取 JSON 或請求格式錯誤。'),
+                401: ('AUTH_REQUIRED', '請先登入或更新登入狀態。'),
+                403: ('FORBIDDEN', '此操作沒有權限。'),
+                404: ('NOT_FOUND', '查無指定資源。'),
+                405: ('BAD_REQUEST', '不支援的 HTTP 方法。'),
+            }
+            code, msg = code_map.get(exc.status_code, ('BAD_REQUEST', str(exc.detail)))
+            return v1_error_response(exc.status_code, code, msg)
+        return JSONResponse({'detail': exc.detail}, status_code=exc.status_code, headers=exc.headers)
+
     @app.exception_handler(RequestValidationError)
-    async def validation_error(_request, exc):
+    async def validation_error(request: Request, exc):
+        if request.url.path.startswith('/api/v1'):
+            return v1_error_response(
+                422,
+                'VALIDATION_ERROR',
+                '欄位格式或範圍不符。',
+                details={
+                    'fields': [
+                        {'field': '.'.join(str(x) for x in e['loc']), 'message': e['msg']}
+                        for e in exc.errors()
+                    ]
+                },
+            )
         # Never echo passwords, tokens, or an entire sensitive input in validation responses.
         return JSONResponse(
             {
@@ -872,6 +905,7 @@ def create_app(db_path=None, admin_token=None, public_data_dir=None):
             headers={'Service-Worker-Allowed': '/', 'Cache-Control': 'no-cache'},
         )
 
+    app.include_router(v1_router)
     app.include_router(make_router(public_repository, db, rate_attempt))
     app.mount('/static', StaticFiles(directory=ROOT / 'static'), name='static')
     return app

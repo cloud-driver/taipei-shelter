@@ -362,6 +362,57 @@ class WalkingGraph:
                     heapq.heappush(queue, (nd, v))
         return dist, prev
 
+    def weighted_dijkstra(
+        self,
+        origin,
+        blocked=None,
+        edge_weights=None,
+        targets=None,
+        base_speed_mps=1.2,
+        max_cost=None,
+    ):
+        """Shortest-path search minimizing weighted travel time in seconds.
+
+        All walkable edges in the unified pedestrian graph are allowed unless
+        present in ``blocked`` or mapped to ``None`` in ``edge_weights``.
+        Returns ``(costs, distances, prev)`` where ``costs`` is weighted seconds
+        and ``distances`` is actual physical walking meters along the chosen path.
+        """
+        blocked = blocked or set()
+        edge_weights = edge_weights or {}
+        costs = {origin: 0.0}
+        distances = {origin: 0.0}
+        prev = {}
+        queue = [(0.0, origin)]
+        pending = set(targets) if targets is not None else None
+        while queue:
+            c, u = heapq.heappop(queue)
+            if c != costs[u]:
+                continue
+            if max_cost is not None and c > max_cost:
+                break
+            if pending is not None:
+                pending.discard(u)
+                if not pending:
+                    break
+            for v, e in self.adjacency[u]:
+                eid = e['id']
+                if eid in blocked:
+                    continue
+                weight = edge_weights.get(eid, 1.0)
+                if weight is None:
+                    continue
+                step_cost = (e['length'] * weight) / base_speed_mps
+                nc = c + step_cost
+                if max_cost is not None and nc > max_cost:
+                    continue
+                if nc < costs.get(v, float('inf')):
+                    costs[v] = nc
+                    distances[v] = distances[u] + e['length']
+                    prev[v] = (u, eid)
+                    heapq.heappush(queue, (nc, v))
+        return costs, distances, prev
+
     def path(self, origin, target, prev):
         nodes = [target]
         edges = []
@@ -376,22 +427,49 @@ class WalkingGraph:
         edges.reverse()
         return nodes, edges
 
+    def _edge_display_name(self, edge):
+        return {
+            'footway': '步行通道',
+            'pedestrian': '行人步道',
+            'path': '步道',
+            'steps': '樓梯',
+            'service': '巷道',
+            'residential': '住宅道路',
+            'living_street': '人車共用道路',
+            'unclassified': '未命名道路',
+            'track': '產業道路',
+            'cycleway': '自行車道（允許步行）',
+        }.get(edge['name'], edge['name'])
+
+    def _edge_coords_and_bearings(self, eid, start_node):
+        from .v1.geo import bearing_deg
+
+        e = self.edges[eid]
+        coords = e.get('geometry') or [
+            [self.nodes[e['a']]['lon'], self.nodes[e['a']]['lat']],
+            [self.nodes[e['b']]['lon'], self.nodes[e['b']]['lat']],
+        ]
+        if start_node != e['a']:
+            coords = list(reversed(coords))
+        start = {'lat': coords[0][1], 'lon': coords[0][0]}
+        entry_b = None
+        for lon, lat in coords[1:]:
+            if (lat, lon) != (start['lat'], start['lon']):
+                entry_b = bearing_deg(start['lat'], start['lon'], lat, lon)
+                break
+        exit_b = None
+        end_lon, end_lat = coords[-1]
+        for lon, lat in reversed(coords[:-1]):
+            if (lat, lon) != (end_lat, end_lon):
+                exit_b = bearing_deg(lat, lon, end_lat, end_lon)
+                break
+        return start, entry_b, exit_b
+
     def route_steps(self, edge_ids, node_ids):
         steps = []
         for eid in edge_ids:
             e = self.edges[eid]
-            name = {
-                'footway': '步行通道',
-                'pedestrian': '行人步道',
-                'path': '步道',
-                'steps': '樓梯',
-                'service': '巷道',
-                'residential': '住宅道路',
-                'living_street': '人車共用道路',
-                'unclassified': '未命名道路',
-                'track': '產業道路',
-                'cycleway': '自行車道（允許步行）',
-            }.get(e['name'], e['name'])
+            name = self._edge_display_name(e)
             if steps and steps[-1]['name'] == name:
                 steps[-1]['distance_m'] += e['length']
                 steps[-1]['edge_ids'].append(eid)
@@ -404,6 +482,42 @@ class WalkingGraph:
                         'stairs': e['stairs'],
                     }
                 )
+        for step in steps:
+            step['distance_m'] = round(step['distance_m'], 1)
+        return steps
+
+    def route_steps_v1(self, edge_ids, node_ids):
+        """Build OpenAPI v0.2 ``RouteStep`` entries with start, maneuver, and has_stairs."""
+        from .v1.geo import classify_maneuver
+
+        steps = []
+        prev_exit_bearing = None
+        for eid, start_node in zip(edge_ids, node_ids, strict=False):
+            e = self.edges[eid]
+            name = self._edge_display_name(e)
+            start, entry_b, exit_b = self._edge_coords_and_bearings(eid, start_node)
+            maneuver = classify_maneuver(prev_exit_bearing, entry_b)
+            if (
+                steps
+                and steps[-1]['name'] == name
+                and maneuver == 'continue'
+            ):
+                steps[-1]['distance_m'] += e['length']
+                steps[-1]['edge_ids'].append(eid)
+                steps[-1]['has_stairs'] = steps[-1]['has_stairs'] or bool(e.get('stairs'))
+            else:
+                steps.append(
+                    {
+                        'name': name,
+                        'start': start,
+                        'maneuver': 'depart' if not steps else maneuver,
+                        'distance_m': e['length'],
+                        'edge_ids': [eid],
+                        'has_stairs': bool(e.get('stairs')),
+                    }
+                )
+            if exit_b is not None:
+                prev_exit_bearing = exit_b
         for step in steps:
             step['distance_m'] = round(step['distance_m'], 1)
         return steps

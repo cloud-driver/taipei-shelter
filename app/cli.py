@@ -25,6 +25,7 @@ from pathlib import Path
 from .data import fixture
 from .datasets import quality_report, read_dataset
 from .db import Database, admin_secret, bump_revision
+from .v1.db import seed_drill_event_from_catalog
 
 RETENTION_DAYS = 30
 RATE_LIMIT_RETENTION = 24 * 3600
@@ -142,6 +143,23 @@ def cmd_prune(args, directory):
     print(json.dumps(prune(open_database(directory))))
 
 
+def cmd_seed_v1_event(args, directory):
+    root = Path(__file__).resolve().parent.parent
+    public_dir = Path(os.environ.get('SHELTER_PUBLIC_DATA_DIR', root / 'data/public'))
+    catalog = json.loads((public_dir / 'catalog.json').read_text(encoding='utf-8'))
+    meta = json.loads((public_dir / 'sources.json').read_text(encoding='utf-8'))
+    db = open_database(directory)
+    with db.transaction() as conn:
+        event_id = seed_drill_event_from_catalog(
+            conn,
+            catalog,
+            graph_version=meta.get('osm', {}).get('timestamp', 'osm-local'),
+            catalog_version=meta.get('version', 'taipei-public'),
+            title=args.title,
+        )
+    print(json.dumps({'event_id': event_id, 'title': args.title}, ensure_ascii=False))
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description='安行本機演練後端管理')
     sub = parser.add_subparsers(dest='command', required=True)
@@ -158,6 +176,9 @@ def build_parser() -> argparse.ArgumentParser:
     command('import-data', cmd_import_data, '匯入新資料；僅允許無導航／災情紀錄的資料庫', 'path')
     command('backup', cmd_backup, '以 SQLite backup API 產生一致備份', 'output')
     command('prune', cmd_prune, '刪除30天前已結束導航及去識別過期災情內容；封閉狀態保留')
+    p_seed = sub.add_parser('seed-v1-event', help='從公開名冊建立一筆 v0.2 演練事件與場所')
+    p_seed.add_argument('--title', default='臺北市避難演練')
+    p_seed.set_defaults(handler=cmd_seed_v1_event)
     return parser
 
 
