@@ -226,6 +226,7 @@ def test_sync_reconciles_missing_outbox_after_earthquake_was_saved(tmp_path):
 
     db = Database(tmp_path / 'outbox-recovery.sqlite3')
     recent = recent_record('recovery-1', datetime.now(UTC).isoformat())
+
     def fetch(dataset):
         return [normalize(dataset, recent)]
 

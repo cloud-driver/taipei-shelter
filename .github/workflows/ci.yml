@@ -27,9 +27,6 @@ jobs:
         run: |
           ruff check .
           ruff format --check .
-      - name: Temporary formatter diff
-        if: always()
-        run: ruff format --diff tests/test_first_baton.py || true
       - name: Test
         run: python -m pytest
 
