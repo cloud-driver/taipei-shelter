@@ -53,7 +53,7 @@ class Profile(Model):
         if self.age is None and self.age_band is None and self.needs is None:
             raise ValueError('至少填寫年齡或行動需求其中一項')
         if not self.consent:
-            raise ValueError('需同意儲存導航需求；也可使用免登入訪客模式')
+            raise ValueError('需同意儲存導航需求')
         return self
 
 

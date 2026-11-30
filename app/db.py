@@ -48,6 +48,40 @@ CREATE TABLE IF NOT EXISTS experiments (id TEXT PRIMARY KEY, params TEXT NOT NUL
 CREATE TABLE IF NOT EXISTS rate_limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, starts_at REAL NOT NULL);
 CREATE INDEX IF NOT EXISTS allocation_load ON allocations(shelter_id,status,expires_at);
 CREATE INDEX IF NOT EXISTS session_user ON sessions(user_id);
+CREATE TABLE IF NOT EXISTS app_users (
+ id TEXT PRIMARY KEY, google_sub TEXT UNIQUE NOT NULL, email TEXT NOT NULL,
+ role TEXT NOT NULL CHECK(role IN ('member','admin')),
+ status TEXT NOT NULL CHECK(status IN ('active','disabled')),
+ version INTEGER NOT NULL DEFAULT 1, created_at REAL NOT NULL, updated_at REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS app_sessions (
+ id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
+ device_id TEXT NOT NULL, access_hash TEXT UNIQUE NOT NULL, refresh_hash TEXT UNIQUE NOT NULL,
+ access_expires_at REAL NOT NULL, refresh_expires_at REAL NOT NULL, revoked_at REAL,
+ created_at REAL NOT NULL);
+CREATE INDEX IF NOT EXISTS app_session_access ON app_sessions(access_hash,access_expires_at);
+CREATE INDEX IF NOT EXISTS app_session_refresh ON app_sessions(refresh_hash,refresh_expires_at);
+CREATE TABLE IF NOT EXISTS push_devices (
+ device_id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
+ platform TEXT NOT NULL, push_token TEXT NOT NULL, earthquake_notifications INTEGER NOT NULL,
+ registered_at REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS earthquakes (
+ id TEXT PRIMARY KEY, source TEXT NOT NULL, dataset TEXT NOT NULL, report_no TEXT NOT NULL,
+ occurred_at TEXT NOT NULL, issued_at TEXT NOT NULL, synced_at TEXT NOT NULL,
+ latitude REAL NOT NULL, longitude REAL NOT NULL, location TEXT NOT NULL,
+ magnitude REAL NOT NULL, magnitude_type TEXT, depth_km REAL NOT NULL,
+ intensities TEXT NOT NULL, report_url TEXT, version INTEGER NOT NULL,
+ content_hash TEXT NOT NULL, UNIQUE(source,dataset,report_no));
+CREATE INDEX IF NOT EXISTS earthquake_time ON earthquakes(occurred_at DESC);
+CREATE TABLE IF NOT EXISTS push_deliveries (
+ earthquake_id TEXT NOT NULL REFERENCES earthquakes(id) ON DELETE CASCADE,
+ device_id TEXT NOT NULL REFERENCES push_devices(device_id) ON DELETE CASCADE,
+ version INTEGER NOT NULL, status TEXT NOT NULL, attempted_at REAL NOT NULL,
+ PRIMARY KEY(earthquake_id,device_id,version));
+CREATE TABLE IF NOT EXISTS user_access_audit (
+ id INTEGER PRIMARY KEY, actor_id TEXT NOT NULL, target_id TEXT NOT NULL,
+ old_role TEXT NOT NULL, old_status TEXT NOT NULL, new_role TEXT NOT NULL,
+ new_status TEXT NOT NULL, reason TEXT NOT NULL, created_at REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS app_meta (key TEXT PRIMARY KEY,value TEXT NOT NULL);
 """
 
 

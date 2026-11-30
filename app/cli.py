@@ -25,6 +25,8 @@ from pathlib import Path
 from .data import fixture
 from .datasets import quality_report, read_dataset
 from .db import Database, admin_secret, bump_revision
+from .fcm import send_message
+from .v1_api import sync_earthquakes
 
 RETENTION_DAYS = 30
 RATE_LIMIT_RETENTION = 24 * 3600
@@ -142,6 +144,33 @@ def cmd_prune(args, directory):
     print(json.dumps(prune(open_database(directory))))
 
 
+def cmd_sync_earthquakes(args, directory):
+    print(json.dumps(sync_earthquakes(open_database(directory)), ensure_ascii=False))
+
+
+def cmd_test_push(args, directory):
+    db = open_database(directory)
+    with closing(db.connect()) as conn:
+        if args.device_id:
+            device = conn.execute(
+                'SELECT * FROM push_devices WHERE device_id=?', (args.device_id,)
+            ).fetchone()
+        else:
+            device = None
+    if not device and not args.push_token:
+        raise ValueError('請提供已註冊的 --device-id 或測試用 --push-token')
+    token = args.push_token or device['push_token']
+    result = send_message(
+        os.environ.get('ANXING_FCM_PROJECT_ID'),
+        token,
+        '安行 FCM 測試通知',
+        '這是一則測試通知。',
+        {'type': 'test'},
+        dry_run=args.dry_run,
+    )
+    print(json.dumps({'validated_only': args.dry_run, 'result': result}, ensure_ascii=False))
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description='安行本機演練後端管理')
     sub = parser.add_subparsers(dest='command', required=True)
@@ -158,6 +187,12 @@ def build_parser() -> argparse.ArgumentParser:
     command('import-data', cmd_import_data, '匯入新資料；僅允許無導航／災情紀錄的資料庫', 'path')
     command('backup', cmd_backup, '以 SQLite backup API 產生一致備份', 'output')
     command('prune', cmd_prune, '刪除30天前已結束導航及去識別過期災情內容；封閉狀態保留')
+    command('sync-earthquakes', cmd_sync_earthquakes, '同步中央氣象署地震資料')
+    push = sub.add_parser('test-push', help='傳送或驗證一則 FCM 測試通知')
+    push.add_argument('--device-id')
+    push.add_argument('--push-token')
+    push.add_argument('--dry-run', action='store_true')
+    push.set_defaults(handler=cmd_test_push)
     return parser
 
 
