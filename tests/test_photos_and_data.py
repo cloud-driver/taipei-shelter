@@ -88,7 +88,7 @@ def test_invalid_and_oversized_photo(client, guest):
 
 def test_photo_upload_requires_report_ownership(client, guest, second_account):
     rid = photo_report(client, guest)
-    other = {'Authorization': 'Bearer ' + client.post('/api/guest').json()['token']}
+    other = second_account
     assert (
         client.put(
             f'/api/reports/{rid}/photo',
