@@ -392,7 +392,5 @@ def test_cwa_normalizes_current_intensity_level_and_keeps_only_report_url():
 
     result = normalize('E-A0015-001', current)
 
-    assert result['intensities'] == [
-        {'area': '臺東縣地區', 'county': '臺東縣', 'intensity': '4'}
-    ]
+    assert result['intensities'] == [{'area': '臺東縣地區', 'county': '臺東縣', 'intensity': '4'}]
     assert result['report_url'] is None
