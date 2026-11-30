@@ -394,3 +394,48 @@ def test_cwa_normalizes_current_intensity_level_and_keeps_only_report_url():
 
     assert result['intensities'] == [{'area': '臺東縣地區', 'county': '臺東縣', 'intensity': '4'}]
     assert result['report_url'] is None
+
+
+def test_cwa_reads_root_report_fields_around_nested_earthquake_info():
+    raw = {
+        'IssueTime': '2026-11-25T16:52:14+08:00',
+        'EarthquakeNo': 115081,
+        'ReportImageURI': 'https://scweb.cwa.gov.tw/webdata/OLDEQ/sample.png',
+        'Web': 'https://scweb.cwa.gov.tw/zh-tw/earthquake/details/2026081',
+        'EarthquakeInfo': {
+            'OriginTime': '2026-11-25T16:47:17+08:00',
+            'Source': '中央氣象署',
+            'FocalDepth': 16.7,
+            'Epicenter': {
+                'Location': '臺東縣政府南南東方',
+                'EpicenterLatitude': 21.88,
+                'EpicenterLongitude': 121.46,
+            },
+            'EarthquakeMagnitude': {'MagnitudeType': '芮氏規模', 'MagnitudeValue': 5.5},
+        },
+        'Intensity': {
+            'ShakingArea': [
+                {
+                    'AreaDesc': '臺東縣地區',
+                    'CountyName': '臺東縣',
+                    'AreaIntensity': '4級',
+                }
+            ]
+        },
+    }
+
+    result = normalize('E-A0015-001', raw)
+
+    assert result['report_no'] == '115081'
+    assert result['report_url'] == raw['Web']
+    assert result['occurred_at'] == '2026-11-25T08:47:17Z'
+    assert result['issued_at'] == '2026-11-25T08:52:14Z'
+    assert result['latitude'] == 21.88
+    assert result['longitude'] == 121.46
+    assert result['magnitude'] == 5.5
+    assert result['depth_km'] == 16.7
+    assert result['intensities'][0] == {
+        'area': '臺東縣地區',
+        'county': '臺東縣',
+        'intensity': '4',
+    }

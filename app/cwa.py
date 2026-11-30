@@ -71,11 +71,30 @@ def normalize(dataset, item):
     else:
         mag, mag_type = magnitude, None
     report_no = str(
-        _first(info, '餘震編號', 'EarthquakeNo', 'ReportNo', 'reportNo', 'identifier', default='')
+        _first(
+            info,
+            '餘震編號',
+            'EarthquakeNo',
+            'ReportNo',
+            'reportNo',
+            'identifier',
+            default=_first(
+                item, '餘震編號', 'EarthquakeNo', 'ReportNo', 'reportNo', 'identifier', default=''
+            ),
+        )
     ).strip()
     occurred = _iso(_first(info, 'OriginTime', 'originTime', 'EarthquakeTime', 'time'))
     issued = _iso(
-        _first(info, 'ReportTime', 'reportTime', 'IssueTime', 'issuedAt', default=occurred)
+        _first(
+            info,
+            'ReportTime',
+            'reportTime',
+            'IssueTime',
+            'issuedAt',
+            default=_first(
+                item, 'ReportTime', 'reportTime', 'IssueTime', 'issuedAt', default=occurred
+            ),
+        )
     )
     latitude = _number(
         _first(epicenter, '震央緯度', 'EpicenterLatitude', 'Latitude', 'latitude'), 'latitude'
@@ -131,7 +150,14 @@ def normalize(dataset, item):
         'magnitude_type': str(mag_type) if mag_type else None,
         'depth_km': depth,
         'intensities': normalized_areas,
-        'report_url': _first(info, 'Web', 'web', 'ReportURL', 'reportUrl'),
+        'report_url': _first(
+            info,
+            'Web',
+            'web',
+            'ReportURL',
+            'reportUrl',
+            default=_first(item, 'Web', 'web', 'ReportURL', 'reportUrl'),
+        ),
     }
     canonical = json.dumps(result, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
     result['content_hash'] = hashlib.sha256(canonical.encode()).hexdigest()
