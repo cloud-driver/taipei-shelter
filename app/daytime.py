@@ -10,20 +10,36 @@ Rule, kept simple so it can be checked by hand:
    ``WEEKDAY_FLOOR`` of the median Monday–Friday total (drops holidays without a calendar).
 2. For each station, net metro presence at ``CUTOFF_HOUR`` is
    Σ over hours before the cut-off of (exits − entries), averaged over those weekdays.
-3. Only stations inside Taipei City count; each adds its net presence to the village (里) its
-   location falls in. Flows to and from New Taipei stations are what make the city total move.
+3. Each station's net presence is spread over a catchment circle (``RADII_M``; 500 m is the base
+   case, 800 m the sensitivity), straight-line, with no distance decay:
+
+   * the share that stays in Taipei City is the share of the circle's **area** inside a Taipei
+     village (the rest, across the city line, is dropped); this applies to New Taipei stations
+     too, so a border station's catchment inside Taipei counts;
+   * a net **inflow** (people arriving for work or school) is split by **area** over the Taipei
+     villages in the circle, because there is no workplace data;
+   * a net **outflow** (residents leaving) is split by **residential population**, using the
+     village start points (``origins-*.json``) inside the circle; with no start point inside,
+     it falls back to area.
 4. Daytime-sensitivity population = registered population + metro net presence, floored at 0
    (floored villages are reported).
 """
 
 import csv
+import math
 import re
 import statistics
 from collections import defaultdict
 from datetime import date
 
+from .osm_graph import haversine
+
 CUTOFF_HOUR = 14
 WEEKDAY_FLOOR = 0.85
+RADII_M = (500, 800)
+BASE_RADIUS_M = 500
+GRID_STEP_M = 25
+METRES_PER_DEGREE_LAT = 111_320
 
 
 def station_key(name: str) -> str:
@@ -74,17 +90,66 @@ def mean_net(net: dict, days: list[str]) -> dict[str, float]:
     return {s: sum(net.get(d, {}).get(s, 0) for d in days) / len(days) for s in sorted(stations)}
 
 
-def apply_to_villages(villages: list[dict], station_net: dict[str, float], station_village):
-    """Add each Taipei station's net presence to its village; floor results at zero.
+def circle_points(lat: float, lon: float, radius_m: float, step_m: float = GRID_STEP_M):
+    """Regular grid of (lat, lon) points inside a circle; each stands for step² of area."""
+    points = []
+    n = int(radius_m // step_m)
+    cos_lat = math.cos(math.radians(lat))
+    for i in range(-n, n + 1):
+        for j in range(-n, n + 1):
+            dx, dy = i * step_m, j * step_m
+            if dx * dx + dy * dy <= radius_m * radius_m:
+                points.append(
+                    (
+                        lat + dy / METRES_PER_DEGREE_LAT,
+                        lon + dx / (METRES_PER_DEGREE_LAT * cos_lat),
+                    )
+                )
+    return points
 
-    ``station_village`` maps a station name to a village boundary code, or None when the
-    station is outside Taipei City (its flow is ignored).
+
+def catchment(lat, lon, radius_m, locate, origins):
+    """Shares of a station's catchment.
+
+    ``locate(lon, lat)`` returns a village code or None (outside Taipei). ``origins`` is a list
+    of ``(lat, lon, code, population)``. Returns ``(taipei_fraction, area_share, pop_share,
+    pop_fallback)`` where the shares are dicts code → fraction summing to 1 over Taipei.
     """
+    points = circle_points(lat, lon, radius_m)
+    counts = defaultdict(int)
+    for plat, plon in points:
+        code = locate(plon, plat)
+        if code is not None:
+            counts[code] += 1
+    inside = sum(counts.values())
+    taipei_fraction = inside / len(points)
+    area_share = {code: n / inside for code, n in counts.items()} if inside else {}
+    people = defaultdict(float)
+    for olat, olon, code, population in origins:
+        if (
+            abs(olat - lat) * METRES_PER_DEGREE_LAT <= radius_m
+            and haversine(lat, lon, olat, olon) <= radius_m
+        ):
+            people[code] += population
+    total = sum(people.values())
+    if total > 0:
+        return taipei_fraction, area_share, {c: v / total for c, v in people.items()}, False
+    return taipei_fraction, area_share, dict(area_share), True
+
+
+def allocate(station_net: dict[str, float], shares: dict[str, tuple]) -> dict[str, float]:
+    """Village code → net metro presence, from each station's value and catchment shares."""
     delta = defaultdict(float)
     for station, value in station_net.items():
-        code = station_village.get(station)
-        if code is not None:
-            delta[code] += value
+        taipei_fraction, area_share, pop_share, _ = shares[station]
+        split = area_share if value >= 0 else pop_share
+        for code, share in split.items():
+            delta[code] += value * taipei_fraction * share
+    return dict(delta)
+
+
+def apply_to_villages(villages: list[dict], delta: dict[str, float]):
+    """Registered population plus metro net presence per village, floored at zero."""
     rows, floored = [], []
     for v in villages:
         change = delta.get(v['boundary_code'], 0.0)
@@ -93,10 +158,6 @@ def apply_to_villages(villages: list[dict], station_net: dict[str, float], stati
             floored.append(v['boundary_code'])
         rows.append(
             {
-                'boundary_code': v['boundary_code'],
-                'district': v['district'],
-                'village': v['village'],
-                'registered_population': v['registered_population'],
                 'metro_net_presence': round(change),
                 'daytime_sensitivity_population': max(0, round(raw)),
             }

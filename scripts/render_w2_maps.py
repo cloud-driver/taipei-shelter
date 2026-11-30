@@ -332,14 +332,16 @@ def daytime_map(features, frame, daytime):
         y += 2 * r + 10
     notes = [
         (f'臺北市內 {len(stations)} 站', y + 20),
-        (f'市內合計淨流入 {daytime["taipei_metro_net_presence"]:+,} 人', y + 42),
+        (f'市內各站合計 {daytime["taipei_stations_net_presence"]:+,} 人', y + 42),
         (f'最多流入：{top_in["station"]} {top_in["mean_net_presence"]:+,.0f}', y + 72),
         (f'最多流出：{top_out["station"]} {top_out["mean_net_presence"]:+,.0f}', y + 94),
         (
             f'平日 {len(daytime["weekdays_used"])} 天（剔除低運量平日 {len(daytime["weekdays_dropped"])} 天）',
             y + 124,
         ),
-        ('只算搭捷運的人，不是日間人口', y + 150),
+        ('分給各里：半徑 500 m 內，流入依面積、', y + 154),
+        ('流出依居住人口（另算 800 m）', y + 176),
+        ('只算搭捷運的人，不是日間人口', y + 206),
     ]
     body = f'{villages}{outline}<g>{"".join(marks)}</g>{labels}{scale_and_north(frame)}'
     return frame_svg(
