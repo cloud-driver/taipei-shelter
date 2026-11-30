@@ -61,9 +61,9 @@ def test_confirmed_does_not_auto_expire(client, guest, admin):
     assert 'e-n22-n23' in client.get('/api/map').json()['blocked_edges']
 
 
-def test_multiple_reports_need_all_resolved(client, guest, admin):
+def test_multiple_reports_need_all_resolved(client, guest, admin, second_account):
     a = report(client, guest).json()
-    other = {'Authorization': 'Bearer ' + client.post('/api/guest').json()['token']}
+    other = second_account
     b = report(client, other, request_id='another-source-request').json()
     client.patch(
         '/api/admin/reports/' + a['id'],

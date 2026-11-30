@@ -38,7 +38,7 @@ def image_bytes():
     return out.getvalue()
 
 
-def test_photo_private_and_metadata_removed(client, guest, admin):
+def test_photo_private_and_metadata_removed(client, guest, admin, second_account):
     rid = photo_report(client, guest)
     r = client.put(
         f'/api/reports/{rid}/photo',
@@ -47,7 +47,7 @@ def test_photo_private_and_metadata_removed(client, guest, admin):
     )
     assert r.status_code == 200
     assert client.get(f'/api/reports/{rid}/photo').status_code == 401
-    other = {'Authorization': 'Bearer ' + client.post('/api/guest').json()['token']}
+    other = second_account
     assert client.get(f'/api/reports/{rid}/photo', headers=other).status_code == 404
     for headers in [guest, admin]:
         r = client.get(f'/api/reports/{rid}/photo', headers=headers)
@@ -86,7 +86,7 @@ def test_invalid_and_oversized_photo(client, guest):
     )
 
 
-def test_photo_upload_requires_report_ownership(client, guest):
+def test_photo_upload_requires_report_ownership(client, guest, second_account):
     rid = photo_report(client, guest)
     other = {'Authorization': 'Bearer ' + client.post('/api/guest').json()['token']}
     assert (

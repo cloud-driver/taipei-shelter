@@ -1,4 +1,4 @@
-"""Exercise a running backend. Own temporary visitor is cleaned in finally."""
+"""Exercise a running backend. A temporary test account is deleted in finally."""
 
 import argparse
 import json
@@ -66,7 +66,17 @@ def main():
         assert route['allocation_created'] is False and len(route['geometry']['coordinates']) > 2
         assert all(e.startswith('osm-') for e in route['edge_ids'])
         request('/api/admin/overview', expected=403)
-        token = request('/api/guest', 'POST')['token']
+        session = request(
+            '/api/auth/register',
+            'POST',
+            {
+                'username': 'smoke-' + uuid.uuid4().hex,
+                'password': 'test-password-12345',
+                'profile': {'age': 30, 'consent': True},
+            },
+            201,
+        )
+        token = session['token']
         payload = {
             'request_id': str(uuid.uuid4()),
             'origin': 'n22',
@@ -95,7 +105,7 @@ def main():
         assert len(reach['nodes']) > 0
     finally:
         if token:
-            request('/api/auth/logout', 'POST')
+            request('/api/auth/me', 'DELETE')
     print(
         json.dumps(
             {

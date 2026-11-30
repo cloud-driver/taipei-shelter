@@ -24,6 +24,11 @@ def guest(client):
 
 
 @pytest.fixture
+def second_account(client):
+    return account(client, name='test-member-secondary')
+
+
+@pytest.fixture
 def payload():
     return {
         'request_id': 'test-plan-request-0001',
