@@ -1,6 +1,9 @@
 import json
+import time
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
+from threading import Lock
 
 import httpx
 from fastapi.testclient import TestClient
@@ -223,7 +226,8 @@ def test_sync_reconciles_missing_outbox_after_earthquake_was_saved(tmp_path):
 
     db = Database(tmp_path / 'outbox-recovery.sqlite3')
     recent = recent_record('recovery-1', datetime.now(UTC).isoformat())
-    fetch = lambda dataset: [normalize(dataset, recent)]
+    def fetch(dataset):
+        return [normalize(dataset, recent)]
 
     # Simulate the earthquake transaction succeeding before a device/outbox row exists.
     first = sync_earthquakes(db, fetcher=fetch, sender=lambda *_args, **_kwargs: {})
@@ -267,10 +271,6 @@ def test_disabled_account_does_not_get_new_earthquake_notifications(tmp_path):
 
 
 def test_parallel_syncs_claim_each_delivery_only_once(tmp_path):
-    from concurrent.futures import ThreadPoolExecutor
-    from threading import Lock
-    import time as time_module
-
     from app.db import Database
 
     db = Database(tmp_path / 'parallel-sync.sqlite3')
@@ -280,7 +280,7 @@ def test_parallel_syncs_claim_each_delivery_only_once(tmp_path):
     delivered = []
 
     def sender(*args):
-        time_module.sleep(0.05)
+        time.sleep(0.05)
         with lock:
             delivered.append(args[-1])
 
