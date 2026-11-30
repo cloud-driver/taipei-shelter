@@ -53,6 +53,14 @@
       "url": "https://overpass.private.coffee/api/interpreter",
       "published_version": "見路網快照timestamp",
       "license": "ODbL 1.0"
+    },
+    "osm_reviewed": {
+      "title": "OSM 公園面代表點（逐筆人工審核）",
+      "agency": "OpenStreetMap contributors；安行專案人工審核",
+      "page": "https://www.openstreetmap.org/copyright",
+      "url": "https://overpass-api.de/api/interpreter",
+      "published_version": "見 data/public/reviewed-coordinates.json",
+      "license": "ODbL 1.0"
     }
   },
   "raw_counts": {
@@ -68,14 +76,15 @@
     "park": 13
   },
   "earthquake_records": 321,
-  "located_earthquake_records": 290,
+  "located_earthquake_records": 311,
   "closed_earthquake_records": 6,
-  "unlocated_count": 81,
+  "unlocated_count": 60,
   "coordinate_sources": {
     "airraid": 22518,
     "nfa": 250,
-    "unlocated": 81,
+    "unlocated": 60,
     "osm": 12,
+    "osm_reviewed": 21,
     "parks": 14
   },
   "osm": {
@@ -233,6 +242,7 @@
     "收容名冊不表示現場已開設；未確認開設者只提供路線參考，不能配置容量。",
     "官方無障礙設施欄位不代表已查核入口與全程通行；未知條件不放寬。",
     "座標可能是建物／校園位置；終點停在附近OSM路網節點，入口與接駁段仍需確認。",
-    "防空設施獨立圖層，不作為震災導航目的地。"
+    "防空設施獨立圖層，不作為震災導航目的地。",
+    "2026-11-30：21 筆震災室外場所的座標為人工審核的 OSM 公園面代表點（coordinate_source=osm_reviewed），紀錄見 reviewed-coordinates.json；不是入口。"
   ]
 }

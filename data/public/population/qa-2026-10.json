@@ -1,0 +1,123 @@
+{
+  "stat_month": "2026-10",
+  "joined_rows": 456,
+  "district_checks": [
+    {
+      "district": "總計",
+      "joined_population": 2418066,
+      "official_population": 2418066,
+      "population_difference": 0,
+      "joined_villages": 456,
+      "official_villages": 456
+    },
+    {
+      "district": "松山區",
+      "joined_population": 185603,
+      "official_population": 185603,
+      "population_difference": 0,
+      "joined_villages": 33,
+      "official_villages": 33
+    },
+    {
+      "district": "信義區",
+      "joined_population": 199142,
+      "official_population": 199142,
+      "population_difference": 0,
+      "joined_villages": 41,
+      "official_villages": 41
+    },
+    {
+      "district": "大安區",
+      "joined_population": 279535,
+      "official_population": 279535,
+      "population_difference": 0,
+      "joined_villages": 53,
+      "official_villages": 53
+    },
+    {
+      "district": "中山區",
+      "joined_population": 210371,
+      "official_population": 210371,
+      "population_difference": 0,
+      "joined_villages": 42,
+      "official_villages": 42
+    },
+    {
+      "district": "中正區",
+      "joined_population": 142557,
+      "official_population": 142557,
+      "population_difference": 0,
+      "joined_villages": 31,
+      "official_villages": 31
+    },
+    {
+      "district": "大同區",
+      "joined_population": 115611,
+      "official_population": 115611,
+      "population_difference": 0,
+      "joined_villages": 25,
+      "official_villages": 25
+    },
+    {
+      "district": "萬華區",
+      "joined_population": 167057,
+      "official_population": 167057,
+      "population_difference": 0,
+      "joined_villages": 36,
+      "official_villages": 36
+    },
+    {
+      "district": "文山區",
+      "joined_population": 252020,
+      "official_population": 252020,
+      "population_difference": 0,
+      "joined_villages": 43,
+      "official_villages": 43
+    },
+    {
+      "district": "南港區",
+      "joined_population": 111382,
+      "official_population": 111382,
+      "population_difference": 0,
+      "joined_villages": 20,
+      "official_villages": 20
+    },
+    {
+      "district": "內湖區",
+      "joined_population": 265417,
+      "official_population": 265417,
+      "population_difference": 0,
+      "joined_villages": 39,
+      "official_villages": 39
+    },
+    {
+      "district": "士林區",
+      "joined_population": 255401,
+      "official_population": 255401,
+      "population_difference": 0,
+      "joined_villages": 51,
+      "official_villages": 51
+    },
+    {
+      "district": "北投區",
+      "joined_population": 233970,
+      "official_population": 233970,
+      "population_difference": 0,
+      "joined_villages": 42,
+      "official_villages": 42
+    }
+  ],
+  "name_discrepancies": [
+    [
+      "63000070015",
+      [
+        "萬華區",
+        "糖?里"
+      ],
+      "6300700015",
+      "糖蔀里"
+    ]
+  ],
+  "geometry_crs": "EPSG:3826",
+  "valid_geometries": 456
+}

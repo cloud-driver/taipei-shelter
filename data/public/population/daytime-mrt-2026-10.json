@@ -1,0 +1,6727 @@
+{
+ "stat_month": "2026-10",
+ "label": "捷運淨流入敏感度（不是日間人口）",
+ "source": {
+  "dataset": "臺北捷運各站分時進出量統計（data.gov.tw 128506，臺北大眾捷運股份有限公司）",
+  "license": "政府資料開放授權條款第 1 版",
+  "file": "od-202610.csv",
+  "sha256": "0e1bf2a951ab7351cbd20cb496ba7a48b3cadde6839143a90edfa168e556cb03",
+  "stations": "OpenStreetMap railway=station + station=subway，© OpenStreetMap contributors，ODbL",
+  "origins": "origins-2026-10.json"
+ },
+ "rule": {
+  "cutoff_hour": 14,
+  "weekday_floor_of_median": 0.85,
+  "weekday_median_ridership": 2347664.0,
+  "radii_m": [
+   500,
+   800
+  ],
+  "base_radius_m": 500,
+  "grid_step_m": 25,
+  "inflow_split": "area",
+  "outflow_split": "residential population (origins), area if none in the circle",
+  "taipei_share": "share of catchment area inside a Taipei village"
+ },
+ "weekdays_used": [
+  "2026-10-01",
+  "2026-10-02",
+  "2026-10-05",
+  "2026-10-06",
+  "2026-10-07",
+  "2026-10-08",
+  "2026-10-12",
+  "2026-10-13",
+  "2026-10-14",
+  "2026-10-15",
+  "2026-10-16",
+  "2026-10-19",
+  "2026-10-20",
+  "2026-10-21",
+  "2026-10-22",
+  "2026-10-27",
+  "2026-10-28",
+  "2026-10-29",
+  "2026-10-30"
+ ],
+ "weekdays_dropped": [
+  "2026-10-09",
+  "2026-10-23",
+  "2026-10-26"
+ ],
+ "stations_total": 123,
+ "stations_in_taipei": 74,
+ "taipei_stations_net_presence": 251526,
+ "registered_population": 2418066,
+ "variants": {
+  "500": {
+   "radius_m": 500,
+   "allocated_to_taipei": 250063,
+   "daytime_sensitivity_population": 2668134,
+   "villages_floored_at_zero": [],
+   "villages_changed": 327
+  },
+  "800": {
+   "radius_m": 800,
+   "allocated_to_taipei": 248014,
+   "daytime_sensitivity_population": 2666077,
+   "villages_floored_at_zero": [],
+   "villages_changed": 381
+  }
+ },
+ "stations": [
+  {
+   "station": "市政府",
+   "lat": 25.041128,
+   "lon": 121.5661,
+   "in_taipei": true,
+   "district": "信義區",
+   "village": "興雅里",
+   "mean_net_presence": 25744.6,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "松江南京",
+   "lat": 25.052014,
+   "lon": 121.533036,
+   "in_taipei": true,
+   "district": "中山區",
+   "village": "朱園里",
+   "mean_net_presence": 22043.0,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "南京復興",
+   "lat": 25.051836,
+   "lon": 121.543965,
+   "in_taipei": true,
+   "district": "中山區",
+   "village": "復華里",
+   "mean_net_presence": 20177.6,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "台北101/世貿",
+   "lat": 25.032979,
+   "lon": 121.562445,
+   "in_taipei": true,
+   "district": "信義區",
+   "village": "西村里",
+   "mean_net_presence": 13761.5,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "台大醫院",
+   "lat": 25.041646,
+   "lon": 121.516181,
+   "in_taipei": true,
+   "district": "中正區",
+   "village": "黎明里",
+   "mean_net_presence": 12733.0,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "中山",
+   "lat": 25.052626,
+   "lon": 121.520391,
+   "in_taipei": true,
+   "district": "大同區",
+   "village": "光能里",
+   "mean_net_presence": 12610.7,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "忠孝新生",
+   "lat": 25.04229,
+   "lon": 121.532838,
+   "in_taipei": true,
+   "district": "大安區",
+   "village": "民輝里",
+   "mean_net_presence": 11955.7,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "善導寺",
+   "lat": 25.044762,
+   "lon": 121.523423,
+   "in_taipei": true,
+   "district": "中正區",
+   "village": "梅花里",
+   "mean_net_presence": 11939.0,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "忠孝復興",
+   "lat": 25.041541,
+   "lon": 121.543771,
+   "in_taipei": true,
+   "district": "大安區",
+   "village": "仁愛里",
+   "mean_net_presence": 11481.8,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "忠孝敦化",
+   "lat": 25.041509,
+   "lon": 121.549479,
+   "in_taipei": true,
+   "district": "大安區",
+   "village": "建安里",
+   "mean_net_presence": 11301.6,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "國父紀念館",
+   "lat": 25.041342,
+   "lon": 121.557392,
+   "in_taipei": true,
+   "district": "大安區",
+   "village": "華聲里",
+   "mean_net_presence": 10950.5,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "行天宮",
+   "lat": 25.059413,
+   "lon": 121.533162,
+   "in_taipei": true,
+   "district": "中山區",
+   "village": "松江里",
+   "mean_net_presence": 10664.2,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "台北小巨蛋",
+   "lat": 25.051686,
+   "lon": 121.551499,
+   "in_taipei": true,
+   "district": "松山區",
+   "village": "中華里",
+   "mean_net_presence": 10660.4,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "大安",
+   "lat": 25.033329,
+   "lon": 121.543555,
+   "in_taipei": true,
+   "district": "大安區",
+   "village": "龍圖里",
+   "mean_net_presence": 10040.3,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "中正紀念堂",
+   "lat": 25.033696,
+   "lon": 121.517545,
+   "in_taipei": true,
+   "district": "中正區",
+   "village": "新營里",
+   "mean_net_presence": 8870.2,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "G大坪林",
+   "lat": 24.982873,
+   "lon": 121.541487,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": 8476.4,
+   "taipei_area_fraction": {
+    "500": 0.0477,
+    "800": 0.1904
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "港墘",
+   "lat": 25.080073,
+   "lon": 121.575203,
+   "in_taipei": true,
+   "district": "內湖區",
+   "village": "港都里",
+   "mean_net_presence": 8416.4,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "西湖",
+   "lat": 25.082192,
+   "lon": 121.567316,
+   "in_taipei": true,
+   "district": "內湖區",
+   "village": "西湖里",
+   "mean_net_presence": 8306.4,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "南京三民",
+   "lat": 25.051428,
+   "lon": 121.564306,
+   "in_taipei": true,
+   "district": "松山區",
+   "village": "安平里",
+   "mean_net_presence": 7533.2,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "公館",
+   "lat": 25.014917,
+   "lon": 121.534264,
+   "in_taipei": true,
+   "district": "大安區",
+   "village": "學府里",
+   "mean_net_presence": 7298.3,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 0.9916
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "民權西路",
+   "lat": 25.062851,
+   "lon": 121.519403,
+   "in_taipei": true,
+   "district": "大同區",
+   "village": "蓬萊里",
+   "mean_net_presence": 7009.8,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "東門",
+   "lat": 25.033842,
+   "lon": 121.529258,
+   "in_taipei": true,
+   "district": "中正區",
+   "village": "三愛里",
+   "mean_net_presence": 6183.9,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "信義安和",
+   "lat": 25.03313,
+   "lon": 121.552733,
+   "in_taipei": true,
+   "district": "大安區",
+   "village": "通安里",
+   "mean_net_presence": 6076.8,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "雙連",
+   "lat": 25.057632,
+   "lon": 121.520699,
+   "in_taipei": true,
+   "district": "大同區",
+   "village": "光能里",
+   "mean_net_presence": 6032.8,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "小南門",
+   "lat": 25.035901,
+   "lon": 121.510806,
+   "in_taipei": true,
+   "district": "中正區",
+   "village": "建國里",
+   "mean_net_presence": 4846.1,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "O景安",
+   "lat": 24.993593,
+   "lon": 121.505378,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": 4417.9,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "南港軟體園區",
+   "lat": 25.059946,
+   "lon": 121.615897,
+   "in_taipei": true,
+   "district": "南港區",
+   "village": "三重里",
+   "mean_net_presence": 4294.5,
+   "taipei_area_fraction": {
+    "500": 0.9674,
+    "800": 0.8361
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "象山",
+   "lat": 25.032868,
+   "lon": 121.569758,
+   "in_taipei": true,
+   "district": "信義區",
+   "village": "安康里",
+   "mean_net_presence": 4180.4,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "南港展覽館",
+   "lat": 25.054942,
+   "lon": 121.617557,
+   "in_taipei": true,
+   "district": "南港區",
+   "village": "新富里",
+   "mean_net_presence": 4097.5,
+   "taipei_area_fraction": {
+    "500": 0.8035,
+    "800": 0.6818
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "昆陽",
+   "lat": 25.05049,
+   "lon": 121.593316,
+   "in_taipei": true,
+   "district": "南港區",
+   "village": "合成里",
+   "mean_net_presence": 3890.4,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "古亭",
+   "lat": 25.026715,
+   "lon": 121.522722,
+   "in_taipei": true,
+   "district": "大安區",
+   "village": "古莊里",
+   "mean_net_presence": 3854.1,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "關渡",
+   "lat": 25.125701,
+   "lon": 121.467142,
+   "in_taipei": true,
+   "district": "北投區",
+   "village": "一德里",
+   "mean_net_presence": 3473.9,
+   "taipei_area_fraction": {
+    "500": 0.8488,
+    "800": 0.78
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "士林",
+   "lat": 25.093495,
+   "lon": 121.526247,
+   "in_taipei": true,
+   "district": "士林區",
+   "village": "福林里",
+   "mean_net_presence": 3426.9,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "劍南路",
+   "lat": 25.084849,
+   "lon": 121.555653,
+   "in_taipei": true,
+   "district": "中山區",
+   "village": "北安里",
+   "mean_net_presence": 2755.2,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "中山國小",
+   "lat": 25.062674,
+   "lon": 121.526598,
+   "in_taipei": true,
+   "district": "中山區",
+   "village": "恆安里",
+   "mean_net_presence": 2322.4,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "劍潭",
+   "lat": 25.084291,
+   "lon": 121.524981,
+   "in_taipei": true,
+   "district": "士林區",
+   "village": "義信里",
+   "mean_net_presence": 2113.8,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "輔大",
+   "lat": 25.032722,
+   "lon": 121.435275,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": 2085.2,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "O頭前庄",
+   "lat": 25.039702,
+   "lon": 121.460853,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": 1708.8,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "科技大樓",
+   "lat": 25.026101,
+   "lon": 121.54346,
+   "in_taipei": true,
+   "district": "大安區",
+   "village": "群賢里",
+   "mean_net_presence": 1559.4,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "先嗇宮",
+   "lat": 25.046428,
+   "lon": 121.471681,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": 1477.9,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "石牌",
+   "lat": 25.114607,
+   "lon": 121.515523,
+   "in_taipei": true,
+   "district": "北投區",
+   "village": "振華里",
+   "mean_net_presence": 1464.9,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "松山機場",
+   "lat": 25.063086,
+   "lon": 121.551614,
+   "in_taipei": true,
+   "district": "松山區",
+   "village": "精忠里",
+   "mean_net_presence": 1148.6,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "動物園",
+   "lat": 24.998317,
+   "lon": 121.579448,
+   "in_taipei": true,
+   "district": "文山區",
+   "village": "萬興里",
+   "mean_net_presence": 1112.4,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "中山國中",
+   "lat": 25.060687,
+   "lon": 121.544202,
+   "in_taipei": true,
+   "district": "松山區",
+   "village": "民有里",
+   "mean_net_presence": 1096.9,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "大直",
+   "lat": 25.079865,
+   "lon": 121.54744,
+   "in_taipei": true,
+   "district": "中山區",
+   "village": "永安里",
+   "mean_net_presence": 1006.4,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "大安森林公園",
+   "lat": 25.033562,
+   "lon": 121.535279,
+   "in_taipei": true,
+   "district": "大安區",
+   "village": "民炤里",
+   "mean_net_presence": 814.1,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "忠義",
+   "lat": 25.130951,
+   "lon": 121.473374,
+   "in_taipei": true,
+   "district": "北投區",
+   "village": "一德里",
+   "mean_net_presence": 782.4,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 0.9492
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "北門",
+   "lat": 25.049399,
+   "lon": 121.510329,
+   "in_taipei": true,
+   "district": "大同區",
+   "village": "玉泉里",
+   "mean_net_presence": 587.5,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 0.9059
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "台電大樓",
+   "lat": 25.020669,
+   "lon": 121.528208,
+   "in_taipei": true,
+   "district": "大安區",
+   "village": "古風里",
+   "mean_net_presence": 526.0,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "西門",
+   "lat": 25.042713,
+   "lon": 121.508608,
+   "in_taipei": true,
+   "district": "中正區",
+   "village": "光復里",
+   "mean_net_presence": 523.3,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "新北投",
+   "lat": 25.136964,
+   "lon": 121.503169,
+   "in_taipei": true,
+   "district": "北投區",
+   "village": "中心里",
+   "mean_net_presence": 358.1,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "大橋頭站",
+   "lat": 25.063198,
+   "lon": 121.512694,
+   "in_taipei": true,
+   "district": "大同區",
+   "village": "隆和里",
+   "mean_net_presence": -293.9,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 0.9386
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "橋和",
+   "lat": 25.004604,
+   "lon": 121.490246,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -296.4,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0483
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": true
+   }
+  },
+  {
+   "station": "永春",
+   "lat": 25.040876,
+   "lon": 121.575704,
+   "in_taipei": true,
+   "district": "信義區",
+   "village": "富台里",
+   "mean_net_presence": -330.5,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "新埔民生",
+   "lat": 25.026127,
+   "lon": 121.466666,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -492.9,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "廣慈/奉天宮",
+   "lat": 25.037468,
+   "lon": 121.582311,
+   "in_taipei": true,
+   "district": "信義區",
+   "village": "大仁里",
+   "mean_net_presence": -520.0,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "中原",
+   "lat": 25.008178,
+   "lon": 121.484274,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -582.2,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0165
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": true
+   }
+  },
+  {
+   "station": "新北產業園區",
+   "lat": 25.061269,
+   "lon": 121.459809,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -661.4,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "文德",
+   "lat": 25.078556,
+   "lon": 121.584942,
+   "in_taipei": true,
+   "district": "內湖區",
+   "village": "紫陽里",
+   "mean_net_presence": -677.5,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "松山",
+   "lat": 25.050071,
+   "lon": 121.577474,
+   "in_taipei": true,
+   "district": "松山區",
+   "village": "慈祐里",
+   "mean_net_presence": -749.1,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "木柵",
+   "lat": 24.998246,
+   "lon": 121.573183,
+   "in_taipei": true,
+   "district": "文山區",
+   "village": "博嘉里",
+   "mean_net_presence": -751.3,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "芝山",
+   "lat": 25.103003,
+   "lon": 121.52252,
+   "in_taipei": true,
+   "district": "士林區",
+   "village": "德行里",
+   "mean_net_presence": -773.5,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "小碧潭",
+   "lat": 24.97177,
+   "lon": 121.530599,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -789.9,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "六張犁",
+   "lat": 25.023818,
+   "lon": 121.553121,
+   "in_taipei": true,
+   "district": "信義區",
+   "village": "黎平里",
+   "mean_net_presence": -864.6,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "板新",
+   "lat": 25.014531,
+   "lon": 121.472418,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -898.1,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "Y板橋",
+   "lat": 25.014843,
+   "lon": 121.463792,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -939.5,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "秀朗橋",
+   "lat": 24.990331,
+   "lon": 121.524901,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -1202.5,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0159
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": true
+   }
+  },
+  {
+   "station": "圓山",
+   "lat": 25.071417,
+   "lon": 121.520136,
+   "in_taipei": true,
+   "district": "大同區",
+   "village": "至聖里",
+   "mean_net_presence": -1247.3,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "景平",
+   "lat": 24.99215,
+   "lon": 121.516173,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -1282.3,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "復興崗",
+   "lat": 25.13749,
+   "lon": 121.485498,
+   "in_taipei": true,
+   "district": "北投區",
+   "village": "桃源里",
+   "mean_net_presence": -1403.6,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "明德",
+   "lat": 25.109859,
+   "lon": 121.518769,
+   "in_taipei": true,
+   "district": "北投區",
+   "village": "裕民里",
+   "mean_net_presence": -1412.5,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "大湖公園",
+   "lat": 25.083761,
+   "lon": 121.602341,
+   "in_taipei": true,
+   "district": "內湖區",
+   "village": "大湖里",
+   "mean_net_presence": -1557.1,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "中和",
+   "lat": 25.002317,
+   "lon": 121.49585,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -1653.7,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0022
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": true
+   }
+  },
+  {
+   "station": "萬芳社區",
+   "lat": 24.998609,
+   "lon": 121.568123,
+   "in_taipei": true,
+   "district": "文山區",
+   "village": "萬美里",
+   "mean_net_presence": -1654.6,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "十四張",
+   "lat": 24.98447,
+   "lon": 121.527589,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -1694.5,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0003
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": true
+   }
+  },
+  {
+   "station": "奇岩",
+   "lat": 25.125603,
+   "lon": 121.501137,
+   "in_taipei": true,
+   "district": "北投區",
+   "village": "八仙里",
+   "mean_net_presence": -1806.2,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "幸福",
+   "lat": 25.049989,
+   "lon": 121.459967,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -1813.4,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "麟光",
+   "lat": 25.018439,
+   "lon": 121.558905,
+   "in_taipei": true,
+   "district": "信義區",
+   "village": "黎忠里",
+   "mean_net_presence": -2050.4,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "辛亥",
+   "lat": 25.005481,
+   "lon": 121.55706,
+   "in_taipei": true,
+   "district": "文山區",
+   "village": "興泰里",
+   "mean_net_presence": -2142.6,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "萬芳醫院",
+   "lat": 24.999431,
+   "lon": 121.558138,
+   "in_taipei": true,
+   "district": "文山區",
+   "village": "興光里",
+   "mean_net_presence": -2456.3,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "南港",
+   "lat": 25.05209,
+   "lon": 121.607192,
+   "in_taipei": true,
+   "district": "南港區",
+   "village": "中南里",
+   "mean_net_presence": -2533.7,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "景美",
+   "lat": 24.992712,
+   "lon": 121.540706,
+   "in_taipei": true,
+   "district": "文山區",
+   "village": "景慶里",
+   "mean_net_presence": -2581.9,
+   "taipei_area_fraction": {
+    "500": 0.9523,
+    "800": 0.7943
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "葫洲",
+   "lat": 25.072639,
+   "lon": 121.607363,
+   "in_taipei": true,
+   "district": "內湖區",
+   "village": "金湖里",
+   "mean_net_presence": -2583.2,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "竹圍",
+   "lat": 25.136973,
+   "lon": 121.45951,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -3059.8,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "頂埔",
+   "lat": 24.959638,
+   "lon": 121.41942,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -3117.8,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "後山埤",
+   "lat": 25.044741,
+   "lon": 121.582322,
+   "in_taipei": true,
+   "district": "南港區",
+   "village": "合成里",
+   "mean_net_presence": -3159.1,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "三重",
+   "lat": 25.055978,
+   "lon": 121.485377,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -3301.2,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "唭哩岸",
+   "lat": 25.120905,
+   "lon": 121.50613,
+   "in_taipei": true,
+   "district": "北投區",
+   "village": "東華里",
+   "mean_net_presence": -3429.6,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "七張",
+   "lat": 24.975022,
+   "lon": 121.54292,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -3653.6,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "東湖",
+   "lat": 25.06742,
+   "lon": 121.61161,
+   "in_taipei": true,
+   "district": "內湖區",
+   "village": "五分里",
+   "mean_net_presence": -3679.8,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 0.9592
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "頭前庄",
+   "lat": 25.039702,
+   "lon": 121.460853,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -3860.2,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "台北車站",
+   "lat": 25.046243,
+   "lon": 121.517475,
+   "in_taipei": true,
+   "district": "中正區",
+   "village": "黎明里",
+   "mean_net_presence": -4102.5,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "土城",
+   "lat": 24.973182,
+   "lon": 121.444391,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -4106.5,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "永寧",
+   "lat": 24.966872,
+   "lon": 121.43627,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -4149.3,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "萬隆",
+   "lat": 25.001903,
+   "lon": 121.539023,
+   "in_taipei": true,
+   "district": "文山區",
+   "village": "萬祥里",
+   "mean_net_presence": -4177.3,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 0.9564
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "內湖",
+   "lat": 25.083497,
+   "lon": 121.594189,
+   "in_taipei": true,
+   "district": "內湖區",
+   "village": "內湖里",
+   "mean_net_presence": -4217.7,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "台北橋",
+   "lat": 25.063178,
+   "lon": 121.500551,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -4558.2,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0701
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": true
+   }
+  },
+  {
+   "station": "新店區公所",
+   "lat": 24.967386,
+   "lon": 121.541351,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -4575.4,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "菜寮",
+   "lat": 25.060268,
+   "lon": 121.492105,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -4575.6,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "龍山寺",
+   "lat": 25.035284,
+   "lon": 121.499581,
+   "in_taipei": true,
+   "district": "萬華區",
+   "village": "富民里",
+   "mean_net_presence": -4658.4,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "北投",
+   "lat": 25.131931,
+   "lon": 121.498593,
+   "in_taipei": true,
+   "district": "北投區",
+   "village": "中央里",
+   "mean_net_presence": -4686.8,
+   "taipei_area_fraction": {
+    "500": 1.0,
+    "800": 1.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "新莊",
+   "lat": 25.036333,
+   "lon": 121.453359,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -4837.2,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "新店",
+   "lat": 24.958067,
+   "lon": 121.537631,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -5344.9,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "BL板橋",
+   "lat": 25.014843,
+   "lon": 121.463792,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -5432.4,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "丹鳳",
+   "lat": 25.028926,
+   "lon": 121.422657,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -5718.4,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "迴龍",
+   "lat": 25.022079,
+   "lon": 121.411902,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -6065.3,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "紅樹林",
+   "lat": 25.154409,
+   "lon": 121.458832,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -6214.3,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "三重國小",
+   "lat": 25.070003,
+   "lon": 121.4973,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -7121.1,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "三民高中",
+   "lat": 25.085505,
+   "lon": 121.473299,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -7188.4,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "徐匯中學",
+   "lat": 25.080336,
+   "lon": 121.480227,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -7246.8,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "三和國中",
+   "lat": 25.076814,
+   "lon": 121.486378,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -8148.6,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "亞東醫院",
+   "lat": 24.997522,
+   "lon": 121.452363,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -8605.3,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "淡水",
+   "lat": 25.167783,
+   "lon": 121.445574,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -10290.6,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "大坪林",
+   "lat": 24.982873,
+   "lon": 121.541487,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -10916.8,
+   "taipei_area_fraction": {
+    "500": 0.0477,
+    "800": 0.1904
+   },
+   "outflow_split_by_area": {
+    "500": true,
+    "800": false
+   }
+  },
+  {
+   "station": "蘆洲",
+   "lat": 25.091278,
+   "lon": 121.465104,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -11670.8,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "府中",
+   "lat": 25.00877,
+   "lon": 121.45928,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -12193.9,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "江子翠",
+   "lat": 25.030424,
+   "lon": 121.472778,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -12594.2,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "永安市場",
+   "lat": 25.00241,
+   "lon": 121.5109,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -12605.3,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "南勢角",
+   "lat": 24.990026,
+   "lon": 121.508852,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -13233.1,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "海山",
+   "lat": 24.985318,
+   "lon": 121.448786,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -13331.9,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "頂溪",
+   "lat": 25.013601,
+   "lon": 121.515472,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -15658.4,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0405
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": true
+   }
+  },
+  {
+   "station": "新埔",
+   "lat": 25.02346,
+   "lon": 121.468306,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -16276.5,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  },
+  {
+   "station": "景安",
+   "lat": 24.993593,
+   "lon": 121.505378,
+   "in_taipei": false,
+   "district": null,
+   "village": null,
+   "mean_net_presence": -17733.8,
+   "taipei_area_fraction": {
+    "500": 0.0,
+    "800": 0.0
+   },
+   "outflow_split_by_area": {
+    "500": false,
+    "800": false
+   }
+  }
+ ],
+ "villages": [
+  {
+   "boundary_code": "6300100002",
+   "district": "松山區",
+   "village": "莊敬里",
+   "registered_population": 4753,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 4753,
+   "metro_net_presence_800": 120,
+   "daytime_sensitivity_population_800": 4873
+  },
+  {
+   "boundary_code": "6300100003",
+   "district": "松山區",
+   "village": "東榮里",
+   "registered_population": 7747,
+   "metro_net_presence_500": 37,
+   "daytime_sensitivity_population_500": 7784,
+   "metro_net_presence_800": 93,
+   "daytime_sensitivity_population_800": 7840
+  },
+  {
+   "boundary_code": "6300100004",
+   "district": "松山區",
+   "village": "三民里",
+   "registered_population": 6179,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 6179,
+   "metro_net_presence_800": 124,
+   "daytime_sensitivity_population_800": 6303
+  },
+  {
+   "boundary_code": "6300100005",
+   "district": "松山區",
+   "village": "新益里",
+   "registered_population": 4265,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 4265,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 4265
+  },
+  {
+   "boundary_code": "6300100006",
+   "district": "松山區",
+   "village": "富錦里",
+   "registered_population": 4803,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 4803,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 4803
+  },
+  {
+   "boundary_code": "6300100007",
+   "district": "松山區",
+   "village": "新東里",
+   "registered_population": 4612,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 4612,
+   "metro_net_presence_800": 393,
+   "daytime_sensitivity_population_800": 5005
+  },
+  {
+   "boundary_code": "6300100008",
+   "district": "松山區",
+   "village": "富泰里",
+   "registered_population": 4270,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 4270,
+   "metro_net_presence_800": 171,
+   "daytime_sensitivity_population_800": 4441
+  },
+  {
+   "boundary_code": "6300100009",
+   "district": "松山區",
+   "village": "介壽里",
+   "registered_population": 4292,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 4292,
+   "metro_net_presence_800": 252,
+   "daytime_sensitivity_population_800": 4544
+  },
+  {
+   "boundary_code": "6300100010",
+   "district": "松山區",
+   "village": "精忠里",
+   "registered_population": 4169,
+   "metro_net_presence_500": 873,
+   "daytime_sensitivity_population_500": 5042,
+   "metro_net_presence_800": 1677,
+   "daytime_sensitivity_population_800": 5846
+  },
+  {
+   "boundary_code": "6300100011",
+   "district": "松山區",
+   "village": "東光里",
+   "registered_population": 6281,
+   "metro_net_presence_500": 1157,
+   "daytime_sensitivity_population_500": 7438,
+   "metro_net_presence_800": 995,
+   "daytime_sensitivity_population_800": 7276
+  },
+  {
+   "boundary_code": "6300100012",
+   "district": "松山區",
+   "village": "龍田里",
+   "registered_population": 10614,
+   "metro_net_presence_500": 854,
+   "daytime_sensitivity_population_500": 11468,
+   "metro_net_presence_800": 1248,
+   "daytime_sensitivity_population_800": 11862
+  },
+  {
+   "boundary_code": "6300100013",
+   "district": "松山區",
+   "village": "東昌里",
+   "registered_population": 2512,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 2512,
+   "metro_net_presence_800": 299,
+   "daytime_sensitivity_population_800": 2811
+  },
+  {
+   "boundary_code": "6300100014",
+   "district": "松山區",
+   "village": "東勢里",
+   "registered_population": 4104,
+   "metro_net_presence_500": 1035,
+   "daytime_sensitivity_population_500": 5139,
+   "metro_net_presence_800": 523,
+   "daytime_sensitivity_population_800": 4627
+  },
+  {
+   "boundary_code": "6300100015",
+   "district": "松山區",
+   "village": "中華里",
+   "registered_population": 6247,
+   "metro_net_presence_500": 2586,
+   "daytime_sensitivity_population_500": 8833,
+   "metro_net_presence_800": 2262,
+   "daytime_sensitivity_population_800": 8509
+  },
+  {
+   "boundary_code": "6300100016",
+   "district": "松山區",
+   "village": "民有里",
+   "registered_population": 8227,
+   "metro_net_presence_500": 440,
+   "daytime_sensitivity_population_500": 8667,
+   "metro_net_presence_800": 790,
+   "daytime_sensitivity_population_800": 9017
+  },
+  {
+   "boundary_code": "6300100017",
+   "district": "松山區",
+   "village": "民福里",
+   "registered_population": 5708,
+   "metro_net_presence_500": 297,
+   "daytime_sensitivity_population_500": 6005,
+   "metro_net_presence_800": 230,
+   "daytime_sensitivity_population_800": 5938
+  },
+  {
+   "boundary_code": "6300100018",
+   "district": "松山區",
+   "village": "慈祐里",
+   "registered_population": 7725,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 7725,
+   "metro_net_presence_800": 93,
+   "daytime_sensitivity_population_800": 7818
+  },
+  {
+   "boundary_code": "6300100019",
+   "district": "松山區",
+   "village": "安平里",
+   "registered_population": 7495,
+   "metro_net_presence_500": 1606,
+   "daytime_sensitivity_population_500": 9101,
+   "metro_net_presence_800": 785,
+   "daytime_sensitivity_population_800": 8280
+  },
+  {
+   "boundary_code": "6300100020",
+   "district": "松山區",
+   "village": "鵬程里",
+   "registered_population": 4476,
+   "metro_net_presence_500": 276,
+   "daytime_sensitivity_population_500": 4752,
+   "metro_net_presence_800": 479,
+   "daytime_sensitivity_population_800": 4955
+  },
+  {
+   "boundary_code": "6300100021",
+   "district": "松山區",
+   "village": "自強里",
+   "registered_population": 8908,
+   "metro_net_presence_500": 785,
+   "daytime_sensitivity_population_500": 9693,
+   "metro_net_presence_800": 592,
+   "daytime_sensitivity_population_800": 9500
+  },
+  {
+   "boundary_code": "6300100022",
+   "district": "松山區",
+   "village": "吉祥里",
+   "registered_population": 7445,
+   "metro_net_presence_500": 1420,
+   "daytime_sensitivity_population_500": 8865,
+   "metro_net_presence_800": 1097,
+   "daytime_sensitivity_population_800": 8542
+  },
+  {
+   "boundary_code": "6300100024",
+   "district": "松山區",
+   "village": "新聚里",
+   "registered_population": 7181,
+   "metro_net_presence_500": 1229,
+   "daytime_sensitivity_population_500": 8410,
+   "metro_net_presence_800": 561,
+   "daytime_sensitivity_population_800": 7742
+  },
+  {
+   "boundary_code": "6300100025",
+   "district": "松山區",
+   "village": "復盛里",
+   "registered_population": 5595,
+   "metro_net_presence_500": 541,
+   "daytime_sensitivity_population_500": 6136,
+   "metro_net_presence_800": 1128,
+   "daytime_sensitivity_population_800": 6723
+  },
+  {
+   "boundary_code": "6300100026",
+   "district": "松山區",
+   "village": "中正里",
+   "registered_population": 9720,
+   "metro_net_presence_500": 10050,
+   "daytime_sensitivity_population_500": 19770,
+   "metro_net_presence_800": 5560,
+   "daytime_sensitivity_population_800": 15280
+  },
+  {
+   "boundary_code": "6300100027",
+   "district": "松山區",
+   "village": "中崙里",
+   "registered_population": 4274,
+   "metro_net_presence_500": 524,
+   "daytime_sensitivity_population_500": 4798,
+   "metro_net_presence_800": 2000,
+   "daytime_sensitivity_population_800": 6274
+  },
+  {
+   "boundary_code": "6300100028",
+   "district": "松山區",
+   "village": "美仁里",
+   "registered_population": 3359,
+   "metro_net_presence_500": 2909,
+   "daytime_sensitivity_population_500": 6268,
+   "metro_net_presence_800": 2322,
+   "daytime_sensitivity_population_800": 5681
+  },
+  {
+   "boundary_code": "6300100029",
+   "district": "松山區",
+   "village": "吉仁里",
+   "registered_population": 3893,
+   "metro_net_presence_500": 215,
+   "daytime_sensitivity_population_500": 4108,
+   "metro_net_presence_800": 868,
+   "daytime_sensitivity_population_800": 4761
+  },
+  {
+   "boundary_code": "6300100030",
+   "district": "松山區",
+   "village": "敦化里",
+   "registered_population": 6469,
+   "metro_net_presence_500": 1024,
+   "daytime_sensitivity_population_500": 7493,
+   "metro_net_presence_800": 2123,
+   "daytime_sensitivity_population_800": 8592
+  },
+  {
+   "boundary_code": "6300100031",
+   "district": "松山區",
+   "village": "復源里",
+   "registered_population": 3474,
+   "metro_net_presence_500": 191,
+   "daytime_sensitivity_population_500": 3665,
+   "metro_net_presence_800": 755,
+   "daytime_sensitivity_population_800": 4229
+  },
+  {
+   "boundary_code": "6300100032",
+   "district": "松山區",
+   "village": "復建里",
+   "registered_population": 4646,
+   "metro_net_presence_500": 331,
+   "daytime_sensitivity_population_500": 4977,
+   "metro_net_presence_800": 860,
+   "daytime_sensitivity_population_800": 5506
+  },
+  {
+   "boundary_code": "6300100033",
+   "district": "松山區",
+   "village": "復勢里",
+   "registered_population": 6243,
+   "metro_net_presence_500": 704,
+   "daytime_sensitivity_population_500": 6947,
+   "metro_net_presence_800": 928,
+   "daytime_sensitivity_population_800": 7171
+  },
+  {
+   "boundary_code": "6300100034",
+   "district": "松山區",
+   "village": "福成里",
+   "registered_population": 2495,
+   "metro_net_presence_500": 215,
+   "daytime_sensitivity_population_500": 2710,
+   "metro_net_presence_800": 1718,
+   "daytime_sensitivity_population_800": 4213
+  },
+  {
+   "boundary_code": "6300100035",
+   "district": "松山區",
+   "village": "松基里",
+   "registered_population": 3422,
+   "metro_net_presence_500": 1625,
+   "daytime_sensitivity_population_500": 5047,
+   "metro_net_presence_800": 2579,
+   "daytime_sensitivity_population_800": 6001
+  },
+  {
+   "boundary_code": "6300200001",
+   "district": "信義區",
+   "village": "西村里",
+   "registered_population": 4075,
+   "metro_net_presence_500": 10570,
+   "daytime_sensitivity_population_500": 14645,
+   "metro_net_presence_800": 9410,
+   "daytime_sensitivity_population_800": 13485
+  },
+  {
+   "boundary_code": "6300200002",
+   "district": "信義區",
+   "village": "正和里",
+   "registered_population": 4215,
+   "metro_net_presence_500": 647,
+   "daytime_sensitivity_population_500": 4862,
+   "metro_net_presence_800": 1360,
+   "daytime_sensitivity_population_800": 5575
+  },
+  {
+   "boundary_code": "6300200003",
+   "district": "信義區",
+   "village": "興隆里",
+   "registered_population": 2460,
+   "metro_net_presence_500": 5024,
+   "daytime_sensitivity_population_500": 7484,
+   "metro_net_presence_800": 5309,
+   "daytime_sensitivity_population_800": 7769
+  },
+  {
+   "boundary_code": "6300200004",
+   "district": "信義區",
+   "village": "中興里",
+   "registered_population": 3254,
+   "metro_net_presence_500": 1207,
+   "daytime_sensitivity_population_500": 4461,
+   "metro_net_presence_800": 851,
+   "daytime_sensitivity_population_800": 4105
+  },
+  {
+   "boundary_code": "6300200005",
+   "district": "信義區",
+   "village": "新仁里",
+   "registered_population": 3022,
+   "metro_net_presence_500": 8871,
+   "daytime_sensitivity_population_500": 11893,
+   "metro_net_presence_800": 9838,
+   "daytime_sensitivity_population_800": 12860
+  },
+  {
+   "boundary_code": "6300200006",
+   "district": "信義區",
+   "village": "興雅里",
+   "registered_population": 4845,
+   "metro_net_presence_500": 8397,
+   "daytime_sensitivity_population_500": 13242,
+   "metro_net_presence_800": 3656,
+   "daytime_sensitivity_population_800": 8501
+  },
+  {
+   "boundary_code": "6300200007",
+   "district": "信義區",
+   "village": "敦厚里",
+   "registered_population": 4688,
+   "metro_net_presence_500": 2847,
+   "daytime_sensitivity_population_500": 7535,
+   "metro_net_presence_800": 1467,
+   "daytime_sensitivity_population_800": 6155
+  },
+  {
+   "boundary_code": "6300200008",
+   "district": "信義區",
+   "village": "廣居里",
+   "registered_population": 6957,
+   "metro_net_presence_500": 544,
+   "daytime_sensitivity_population_500": 7501,
+   "metro_net_presence_800": 1080,
+   "daytime_sensitivity_population_800": 8037
+  },
+  {
+   "boundary_code": "6300200009",
+   "district": "信義區",
+   "village": "安康里",
+   "registered_population": 10471,
+   "metro_net_presence_500": 2236,
+   "daytime_sensitivity_population_500": 12707,
+   "metro_net_presence_800": 3895,
+   "daytime_sensitivity_population_800": 14366
+  },
+  {
+   "boundary_code": "6300200010",
+   "district": "信義區",
+   "village": "六藝里",
+   "registered_population": 3393,
+   "metro_net_presence_500": 140,
+   "daytime_sensitivity_population_500": 3533,
+   "metro_net_presence_800": 735,
+   "daytime_sensitivity_population_800": 4128
+  },
+  {
+   "boundary_code": "6300200011",
+   "district": "信義區",
+   "village": "雅祥里",
+   "registered_population": 4674,
+   "metro_net_presence_500": -28,
+   "daytime_sensitivity_population_500": 4646,
+   "metro_net_presence_800": 1270,
+   "daytime_sensitivity_population_800": 5944
+  },
+  {
+   "boundary_code": "6300200012",
+   "district": "信義區",
+   "village": "五常里",
+   "registered_population": 3403,
+   "metro_net_presence_500": -41,
+   "daytime_sensitivity_population_500": 3362,
+   "metro_net_presence_800": 54,
+   "daytime_sensitivity_population_800": 3457
+  },
+  {
+   "boundary_code": "6300200013",
+   "district": "信義區",
+   "village": "五全里",
+   "registered_population": 4469,
+   "metro_net_presence_500": -27,
+   "daytime_sensitivity_population_500": 4442,
+   "metro_net_presence_800": 199,
+   "daytime_sensitivity_population_800": 4668
+  },
+  {
+   "boundary_code": "6300200014",
+   "district": "信義區",
+   "village": "永吉里",
+   "registered_population": 3473,
+   "metro_net_presence_500": -421,
+   "daytime_sensitivity_population_500": 3052,
+   "metro_net_presence_800": -222,
+   "daytime_sensitivity_population_800": 3251
+  },
+  {
+   "boundary_code": "6300200015",
+   "district": "信義區",
+   "village": "長春里",
+   "registered_population": 3741,
+   "metro_net_presence_500": -80,
+   "daytime_sensitivity_population_500": 3661,
+   "metro_net_presence_800": 203,
+   "daytime_sensitivity_population_800": 3944
+  },
+  {
+   "boundary_code": "6300200016",
+   "district": "信義區",
+   "village": "四育里",
+   "registered_population": 5062,
+   "metro_net_presence_500": -269,
+   "daytime_sensitivity_population_500": 4793,
+   "metro_net_presence_800": -205,
+   "daytime_sensitivity_population_800": 4857
+  },
+  {
+   "boundary_code": "6300200017",
+   "district": "信義區",
+   "village": "四維里",
+   "registered_population": 4487,
+   "metro_net_presence_500": -36,
+   "daytime_sensitivity_population_500": 4451,
+   "metro_net_presence_800": -298,
+   "daytime_sensitivity_population_800": 4189
+  },
+  {
+   "boundary_code": "6300200018",
+   "district": "信義區",
+   "village": "永春里",
+   "registered_population": 4379,
+   "metro_net_presence_500": -419,
+   "daytime_sensitivity_population_500": 3960,
+   "metro_net_presence_800": -300,
+   "daytime_sensitivity_population_800": 4079
+  },
+  {
+   "boundary_code": "6300200019",
+   "district": "信義區",
+   "village": "富台里",
+   "registered_population": 4509,
+   "metro_net_presence_500": 394,
+   "daytime_sensitivity_population_500": 4903,
+   "metro_net_presence_800": 627,
+   "daytime_sensitivity_population_800": 5136
+  },
+  {
+   "boundary_code": "6300200020",
+   "district": "信義區",
+   "village": "國業里",
+   "registered_population": 6929,
+   "metro_net_presence_500": -109,
+   "daytime_sensitivity_population_500": 6820,
+   "metro_net_presence_800": -83,
+   "daytime_sensitivity_population_800": 6846
+  },
+  {
+   "boundary_code": "6300200021",
+   "district": "信義區",
+   "village": "松隆里",
+   "registered_population": 1847,
+   "metro_net_presence_500": -6,
+   "daytime_sensitivity_population_500": 1841,
+   "metro_net_presence_800": 13,
+   "daytime_sensitivity_population_800": 1860
+  },
+  {
+   "boundary_code": "6300200022",
+   "district": "信義區",
+   "village": "松友里",
+   "registered_population": 6267,
+   "metro_net_presence_500": 3,
+   "daytime_sensitivity_population_500": 6270,
+   "metro_net_presence_800": 298,
+   "daytime_sensitivity_population_800": 6565
+  },
+  {
+   "boundary_code": "6300200023",
+   "district": "信義區",
+   "village": "松光里",
+   "registered_population": 4327,
+   "metro_net_presence_500": -106,
+   "daytime_sensitivity_population_500": 4221,
+   "metro_net_presence_800": -99,
+   "daytime_sensitivity_population_800": 4228
+  },
+  {
+   "boundary_code": "6300200024",
+   "district": "信義區",
+   "village": "中坡里",
+   "registered_population": 3897,
+   "metro_net_presence_500": -68,
+   "daytime_sensitivity_population_500": 3829,
+   "metro_net_presence_800": -55,
+   "daytime_sensitivity_population_800": 3842
+  },
+  {
+   "boundary_code": "6300200025",
+   "district": "信義區",
+   "village": "中行里",
+   "registered_population": 6999,
+   "metro_net_presence_500": -85,
+   "daytime_sensitivity_population_500": 6914,
+   "metro_net_presence_800": -332,
+   "daytime_sensitivity_population_800": 6667
+  },
+  {
+   "boundary_code": "6300200026",
+   "district": "信義區",
+   "village": "大道里",
+   "registered_population": 5502,
+   "metro_net_presence_500": -710,
+   "daytime_sensitivity_population_500": 4792,
+   "metro_net_presence_800": -336,
+   "daytime_sensitivity_population_800": 5166
+  },
+  {
+   "boundary_code": "6300200027",
+   "district": "信義區",
+   "village": "大仁里",
+   "registered_population": 7994,
+   "metro_net_presence_500": -147,
+   "daytime_sensitivity_population_500": 7847,
+   "metro_net_presence_800": -332,
+   "daytime_sensitivity_population_800": 7662
+  },
+  {
+   "boundary_code": "6300200028",
+   "district": "信義區",
+   "village": "景新里",
+   "registered_population": 4675,
+   "metro_net_presence_500": 3571,
+   "daytime_sensitivity_population_500": 8246,
+   "metro_net_presence_800": 1776,
+   "daytime_sensitivity_population_800": 6451
+  },
+  {
+   "boundary_code": "6300200029",
+   "district": "信義區",
+   "village": "惠安里",
+   "registered_population": 5683,
+   "metro_net_presence_500": -55,
+   "daytime_sensitivity_population_500": 5628,
+   "metro_net_presence_800": -103,
+   "daytime_sensitivity_population_800": 5580
+  },
+  {
+   "boundary_code": "6300200030",
+   "district": "信義區",
+   "village": "三張里",
+   "registered_population": 7842,
+   "metro_net_presence_500": 1662,
+   "daytime_sensitivity_population_500": 9504,
+   "metro_net_presence_800": 2178,
+   "daytime_sensitivity_population_800": 10020
+  },
+  {
+   "boundary_code": "6300200031",
+   "district": "信義區",
+   "village": "三犁里",
+   "registered_population": 4848,
+   "metro_net_presence_500": 1397,
+   "daytime_sensitivity_population_500": 6245,
+   "metro_net_presence_800": 1558,
+   "daytime_sensitivity_population_800": 6406
+  },
+  {
+   "boundary_code": "6300200032",
+   "district": "信義區",
+   "village": "六合里",
+   "registered_population": 6162,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 6162,
+   "metro_net_presence_800": 27,
+   "daytime_sensitivity_population_800": 6189
+  },
+  {
+   "boundary_code": "6300200033",
+   "district": "信義區",
+   "village": "泰和里",
+   "registered_population": 7111,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 7111,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 7111
+  },
+  {
+   "boundary_code": "6300200034",
+   "district": "信義區",
+   "village": "景聯里",
+   "registered_population": 4049,
+   "metro_net_presence_500": 1456,
+   "daytime_sensitivity_population_500": 5505,
+   "metro_net_presence_800": 994,
+   "daytime_sensitivity_population_800": 5043
+  },
+  {
+   "boundary_code": "6300200035",
+   "district": "信義區",
+   "village": "景勤里",
+   "registered_population": 4331,
+   "metro_net_presence_500": 252,
+   "daytime_sensitivity_population_500": 4583,
+   "metro_net_presence_800": 884,
+   "daytime_sensitivity_population_800": 5215
+  },
+  {
+   "boundary_code": "6300200036",
+   "district": "信義區",
+   "village": "雙和里",
+   "registered_population": 6393,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 6393,
+   "metro_net_presence_800": -149,
+   "daytime_sensitivity_population_800": 6244
+  },
+  {
+   "boundary_code": "6300200037",
+   "district": "信義區",
+   "village": "嘉興里",
+   "registered_population": 2750,
+   "metro_net_presence_500": -22,
+   "daytime_sensitivity_population_500": 2728,
+   "metro_net_presence_800": 251,
+   "daytime_sensitivity_population_800": 3001
+  },
+  {
+   "boundary_code": "6300200038",
+   "district": "信義區",
+   "village": "黎順里",
+   "registered_population": 3669,
+   "metro_net_presence_500": -145,
+   "daytime_sensitivity_population_500": 3524,
+   "metro_net_presence_800": -37,
+   "daytime_sensitivity_population_800": 3632
+  },
+  {
+   "boundary_code": "6300200039",
+   "district": "信義區",
+   "village": "黎平里",
+   "registered_population": 6480,
+   "metro_net_presence_500": -719,
+   "daytime_sensitivity_population_500": 5761,
+   "metro_net_presence_800": -520,
+   "daytime_sensitivity_population_800": 5960
+  },
+  {
+   "boundary_code": "6300200040",
+   "district": "信義區",
+   "village": "黎忠里",
+   "registered_population": 4235,
+   "metro_net_presence_500": -411,
+   "daytime_sensitivity_population_500": 3824,
+   "metro_net_presence_800": -340,
+   "daytime_sensitivity_population_800": 3895
+  },
+  {
+   "boundary_code": "6300200041",
+   "district": "信義區",
+   "village": "黎安里",
+   "registered_population": 1575,
+   "metro_net_presence_500": -153,
+   "daytime_sensitivity_population_500": 1422,
+   "metro_net_presence_800": -100,
+   "daytime_sensitivity_population_800": 1475
+  },
+  {
+   "boundary_code": "6300300001",
+   "district": "大安區",
+   "village": "德安里",
+   "registered_population": 5226,
+   "metro_net_presence_500": 1447,
+   "daytime_sensitivity_population_500": 6673,
+   "metro_net_presence_800": 2298,
+   "daytime_sensitivity_population_800": 7524
+  },
+  {
+   "boundary_code": "6300300002",
+   "district": "大安區",
+   "village": "仁慈里",
+   "registered_population": 5362,
+   "metro_net_presence_500": 1652,
+   "daytime_sensitivity_population_500": 7014,
+   "metro_net_presence_800": 1511,
+   "daytime_sensitivity_population_800": 6873
+  },
+  {
+   "boundary_code": "6300300003",
+   "district": "大安區",
+   "village": "和安里",
+   "registered_population": 6687,
+   "metro_net_presence_500": 2905,
+   "daytime_sensitivity_population_500": 9592,
+   "metro_net_presence_800": 2808,
+   "daytime_sensitivity_population_800": 9495
+  },
+  {
+   "boundary_code": "6300300004",
+   "district": "大安區",
+   "village": "民炤里",
+   "registered_population": 7718,
+   "metro_net_presence_500": 675,
+   "daytime_sensitivity_population_500": 8393,
+   "metro_net_presence_800": 2057,
+   "daytime_sensitivity_population_800": 9775
+  },
+  {
+   "boundary_code": "6300300005",
+   "district": "大安區",
+   "village": "仁愛里",
+   "registered_population": 4733,
+   "metro_net_presence_500": 5006,
+   "daytime_sensitivity_population_500": 9739,
+   "metro_net_presence_800": 3118,
+   "daytime_sensitivity_population_800": 7851
+  },
+  {
+   "boundary_code": "6300300006",
+   "district": "大安區",
+   "village": "義村里",
+   "registered_population": 4980,
+   "metro_net_presence_500": 2606,
+   "daytime_sensitivity_population_500": 7586,
+   "metro_net_presence_800": 3039,
+   "daytime_sensitivity_population_800": 8019
+  },
+  {
+   "boundary_code": "6300300007",
+   "district": "大安區",
+   "village": "民輝里",
+   "registered_population": 6077,
+   "metro_net_presence_500": 4689,
+   "daytime_sensitivity_population_500": 10766,
+   "metro_net_presence_800": 2807,
+   "daytime_sensitivity_population_800": 8884
+  },
+  {
+   "boundary_code": "6300300008",
+   "district": "大安區",
+   "village": "昌隆里",
+   "registered_population": 2848,
+   "metro_net_presence_500": 1104,
+   "daytime_sensitivity_population_500": 3952,
+   "metro_net_presence_800": 1529,
+   "daytime_sensitivity_population_800": 4377
+  },
+  {
+   "boundary_code": "6300300009",
+   "district": "大安區",
+   "village": "誠安里",
+   "registered_population": 3714,
+   "metro_net_presence_500": 1580,
+   "daytime_sensitivity_population_500": 5294,
+   "metro_net_presence_800": 1020,
+   "daytime_sensitivity_population_800": 4734
+  },
+  {
+   "boundary_code": "6300300010",
+   "district": "大安區",
+   "village": "光武里",
+   "registered_population": 7120,
+   "metro_net_presence_500": 4634,
+   "daytime_sensitivity_population_500": 11754,
+   "metro_net_presence_800": 2359,
+   "daytime_sensitivity_population_800": 9479
+  },
+  {
+   "boundary_code": "6300300011",
+   "district": "大安區",
+   "village": "龍坡里",
+   "registered_population": 5656,
+   "metro_net_presence_500": 17,
+   "daytime_sensitivity_population_500": 5673,
+   "metro_net_presence_800": 36,
+   "daytime_sensitivity_population_800": 5692
+  },
+  {
+   "boundary_code": "6300300012",
+   "district": "大安區",
+   "village": "龍泉里",
+   "registered_population": 5058,
+   "metro_net_presence_500": 28,
+   "daytime_sensitivity_population_500": 5086,
+   "metro_net_presence_800": 143,
+   "daytime_sensitivity_population_800": 5201
+  },
+  {
+   "boundary_code": "6300300013",
+   "district": "大安區",
+   "village": "古風里",
+   "registered_population": 4074,
+   "metro_net_presence_500": 72,
+   "daytime_sensitivity_population_500": 4146,
+   "metro_net_presence_800": 117,
+   "daytime_sensitivity_population_800": 4191
+  },
+  {
+   "boundary_code": "6300300014",
+   "district": "大安區",
+   "village": "古莊里",
+   "registered_population": 7513,
+   "metro_net_presence_500": 716,
+   "daytime_sensitivity_population_500": 8229,
+   "metro_net_presence_800": 489,
+   "daytime_sensitivity_population_800": 8002
+  },
+  {
+   "boundary_code": "6300300015",
+   "district": "大安區",
+   "village": "龍安里",
+   "registered_population": 7656,
+   "metro_net_presence_500": 38,
+   "daytime_sensitivity_population_500": 7694,
+   "metro_net_presence_800": 432,
+   "daytime_sensitivity_population_800": 8088
+  },
+  {
+   "boundary_code": "6300300016",
+   "district": "大安區",
+   "village": "錦安里",
+   "registered_population": 5995,
+   "metro_net_presence_500": 305,
+   "daytime_sensitivity_population_500": 6300,
+   "metro_net_presence_800": 779,
+   "daytime_sensitivity_population_800": 6774
+  },
+  {
+   "boundary_code": "6300300017",
+   "district": "大安區",
+   "village": "福住里",
+   "registered_population": 6217,
+   "metro_net_presence_500": 1186,
+   "daytime_sensitivity_population_500": 7403,
+   "metro_net_presence_800": 505,
+   "daytime_sensitivity_population_800": 6722
+  },
+  {
+   "boundary_code": "6300300018",
+   "district": "大安區",
+   "village": "永康里",
+   "registered_population": 3696,
+   "metro_net_presence_500": 964,
+   "daytime_sensitivity_population_500": 4660,
+   "metro_net_presence_800": 528,
+   "daytime_sensitivity_population_800": 4224
+  },
+  {
+   "boundary_code": "6300300019",
+   "district": "大安區",
+   "village": "光明里",
+   "registered_population": 3834,
+   "metro_net_presence_500": 659,
+   "daytime_sensitivity_population_500": 4493,
+   "metro_net_presence_800": 836,
+   "daytime_sensitivity_population_800": 4670
+  },
+  {
+   "boundary_code": "6300300020",
+   "district": "大安區",
+   "village": "錦泰里",
+   "registered_population": 3875,
+   "metro_net_presence_500": 570,
+   "daytime_sensitivity_population_500": 4445,
+   "metro_net_presence_800": 1022,
+   "daytime_sensitivity_population_800": 4897
+  },
+  {
+   "boundary_code": "6300300021",
+   "district": "大安區",
+   "village": "錦華里",
+   "registered_population": 5812,
+   "metro_net_presence_500": 527,
+   "daytime_sensitivity_population_500": 6339,
+   "metro_net_presence_800": 418,
+   "daytime_sensitivity_population_800": 6230
+  },
+  {
+   "boundary_code": "6300300022",
+   "district": "大安區",
+   "village": "龍圖里",
+   "registered_population": 6387,
+   "metro_net_presence_500": 2397,
+   "daytime_sensitivity_population_500": 8784,
+   "metro_net_presence_800": 1318,
+   "daytime_sensitivity_population_800": 7705
+  },
+  {
+   "boundary_code": "6300300023",
+   "district": "大安區",
+   "village": "新龍里",
+   "registered_population": 6481,
+   "metro_net_presence_500": 224,
+   "daytime_sensitivity_population_500": 6705,
+   "metro_net_presence_800": 584,
+   "daytime_sensitivity_population_800": 7065
+  },
+  {
+   "boundary_code": "6300300026",
+   "district": "大安區",
+   "village": "龍陣里",
+   "registered_population": 3113,
+   "metro_net_presence_500": 323,
+   "daytime_sensitivity_population_500": 3436,
+   "metro_net_presence_800": 502,
+   "daytime_sensitivity_population_800": 3615
+  },
+  {
+   "boundary_code": "6300300027",
+   "district": "大安區",
+   "village": "龍雲里",
+   "registered_population": 4336,
+   "metro_net_presence_500": 1094,
+   "daytime_sensitivity_population_500": 5430,
+   "metro_net_presence_800": 1227,
+   "daytime_sensitivity_population_800": 5563
+  },
+  {
+   "boundary_code": "6300300028",
+   "district": "大安區",
+   "village": "龍生里",
+   "registered_population": 6751,
+   "metro_net_presence_500": 182,
+   "daytime_sensitivity_population_500": 6933,
+   "metro_net_presence_800": 214,
+   "daytime_sensitivity_population_800": 6965
+  },
+  {
+   "boundary_code": "6300300029",
+   "district": "大安區",
+   "village": "住安里",
+   "registered_population": 4554,
+   "metro_net_presence_500": 1687,
+   "daytime_sensitivity_population_500": 6241,
+   "metro_net_presence_800": 1050,
+   "daytime_sensitivity_population_800": 5604
+  },
+  {
+   "boundary_code": "6300300030",
+   "district": "大安區",
+   "village": "義安里",
+   "registered_population": 5053,
+   "metro_net_presence_500": 1122,
+   "daytime_sensitivity_population_500": 6175,
+   "metro_net_presence_800": 1063,
+   "daytime_sensitivity_population_800": 6116
+  },
+  {
+   "boundary_code": "6300300031",
+   "district": "大安區",
+   "village": "通化里",
+   "registered_population": 5530,
+   "metro_net_presence_500": 778,
+   "daytime_sensitivity_population_500": 6308,
+   "metro_net_presence_800": 992,
+   "daytime_sensitivity_population_800": 6522
+  },
+  {
+   "boundary_code": "6300300032",
+   "district": "大安區",
+   "village": "通安里",
+   "registered_population": 5017,
+   "metro_net_presence_500": 797,
+   "daytime_sensitivity_population_500": 5814,
+   "metro_net_presence_800": 319,
+   "daytime_sensitivity_population_800": 5336
+  },
+  {
+   "boundary_code": "6300300033",
+   "district": "大安區",
+   "village": "臨江里",
+   "registered_population": 3904,
+   "metro_net_presence_500": 109,
+   "daytime_sensitivity_population_500": 4013,
+   "metro_net_presence_800": 285,
+   "daytime_sensitivity_population_800": 4189
+  },
+  {
+   "boundary_code": "6300300034",
+   "district": "大安區",
+   "village": "法治里",
+   "registered_population": 4156,
+   "metro_net_presence_500": -164,
+   "daytime_sensitivity_population_500": 3992,
+   "metro_net_presence_800": 190,
+   "daytime_sensitivity_population_800": 4346
+  },
+  {
+   "boundary_code": "6300300035",
+   "district": "大安區",
+   "village": "全安里",
+   "registered_population": 3927,
+   "metro_net_presence_500": -108,
+   "daytime_sensitivity_population_500": 3819,
+   "metro_net_presence_800": 198,
+   "daytime_sensitivity_population_800": 4125
+  },
+  {
+   "boundary_code": "6300300036",
+   "district": "大安區",
+   "village": "群賢里",
+   "registered_population": 5291,
+   "metro_net_presence_500": 253,
+   "daytime_sensitivity_population_500": 5544,
+   "metro_net_presence_800": 359,
+   "daytime_sensitivity_population_800": 5650
+  },
+  {
+   "boundary_code": "6300300037",
+   "district": "大安區",
+   "village": "群英里",
+   "registered_population": 6459,
+   "metro_net_presence_500": 138,
+   "daytime_sensitivity_population_500": 6597,
+   "metro_net_presence_800": 264,
+   "daytime_sensitivity_population_800": 6723
+  },
+  {
+   "boundary_code": "6300300038",
+   "district": "大安區",
+   "village": "虎嘯里",
+   "registered_population": 3587,
+   "metro_net_presence_500": -59,
+   "daytime_sensitivity_population_500": 3528,
+   "metro_net_presence_800": 42,
+   "daytime_sensitivity_population_800": 3629
+  },
+  {
+   "boundary_code": "6300300039",
+   "district": "大安區",
+   "village": "臥龍里",
+   "registered_population": 2336,
+   "metro_net_presence_500": 208,
+   "daytime_sensitivity_population_500": 2544,
+   "metro_net_presence_800": 134,
+   "daytime_sensitivity_population_800": 2470
+  },
+  {
+   "boundary_code": "6300300040",
+   "district": "大安區",
+   "village": "龍淵里",
+   "registered_population": 9186,
+   "metro_net_presence_500": 247,
+   "daytime_sensitivity_population_500": 9433,
+   "metro_net_presence_800": 137,
+   "daytime_sensitivity_population_800": 9323
+  },
+  {
+   "boundary_code": "6300300041",
+   "district": "大安區",
+   "village": "龍門里",
+   "registered_population": 4232,
+   "metro_net_presence_500": 415,
+   "daytime_sensitivity_population_500": 4647,
+   "metro_net_presence_800": 1192,
+   "daytime_sensitivity_population_800": 5424
+  },
+  {
+   "boundary_code": "6300300043",
+   "district": "大安區",
+   "village": "大學里",
+   "registered_population": 8422,
+   "metro_net_presence_500": 585,
+   "daytime_sensitivity_population_500": 9007,
+   "metro_net_presence_800": 717,
+   "daytime_sensitivity_population_800": 9139
+  },
+  {
+   "boundary_code": "6300300044",
+   "district": "大安區",
+   "village": "芳和里",
+   "registered_population": 5196,
+   "metro_net_presence_500": -123,
+   "daytime_sensitivity_population_500": 5073,
+   "metro_net_presence_800": -175,
+   "daytime_sensitivity_population_800": 5021
+  },
+  {
+   "boundary_code": "6300300046",
+   "district": "大安區",
+   "village": "黎元里",
+   "registered_population": 5066,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 5066,
+   "metro_net_presence_800": -43,
+   "daytime_sensitivity_population_800": 5023
+  },
+  {
+   "boundary_code": "6300300047",
+   "district": "大安區",
+   "village": "黎孝里",
+   "registered_population": 7080,
+   "metro_net_presence_500": -686,
+   "daytime_sensitivity_population_500": 6394,
+   "metro_net_presence_800": -450,
+   "daytime_sensitivity_population_800": 6630
+  },
+  {
+   "boundary_code": "6300300048",
+   "district": "大安區",
+   "village": "黎和里",
+   "registered_population": 4658,
+   "metro_net_presence_500": -181,
+   "daytime_sensitivity_population_500": 4477,
+   "metro_net_presence_800": -336,
+   "daytime_sensitivity_population_800": 4322
+  },
+  {
+   "boundary_code": "6300300049",
+   "district": "大安區",
+   "village": "建安里",
+   "registered_population": 4490,
+   "metro_net_presence_500": 2352,
+   "daytime_sensitivity_population_500": 6842,
+   "metro_net_presence_800": 2097,
+   "daytime_sensitivity_population_800": 6587
+  },
+  {
+   "boundary_code": "6300300050",
+   "district": "大安區",
+   "village": "建倫里",
+   "registered_population": 5741,
+   "metro_net_presence_500": 2380,
+   "daytime_sensitivity_population_500": 8121,
+   "metro_net_presence_800": 2493,
+   "daytime_sensitivity_population_800": 8234
+  },
+  {
+   "boundary_code": "6300300051",
+   "district": "大安區",
+   "village": "敦安里",
+   "registered_population": 5939,
+   "metro_net_presence_500": 1439,
+   "daytime_sensitivity_population_500": 7378,
+   "metro_net_presence_800": 1958,
+   "daytime_sensitivity_population_800": 7897
+  },
+  {
+   "boundary_code": "6300300052",
+   "district": "大安區",
+   "village": "正聲里",
+   "registered_population": 4146,
+   "metro_net_presence_500": 1481,
+   "daytime_sensitivity_population_500": 5627,
+   "metro_net_presence_800": 1241,
+   "daytime_sensitivity_population_800": 5387
+  },
+  {
+   "boundary_code": "6300300053",
+   "district": "大安區",
+   "village": "敦煌里",
+   "registered_population": 5839,
+   "metro_net_presence_500": 979,
+   "daytime_sensitivity_population_500": 6818,
+   "metro_net_presence_800": 1237,
+   "daytime_sensitivity_population_800": 7076
+  },
+  {
+   "boundary_code": "6300300054",
+   "district": "大安區",
+   "village": "華聲里",
+   "registered_population": 3899,
+   "metro_net_presence_500": 1926,
+   "daytime_sensitivity_population_500": 5825,
+   "metro_net_presence_800": 1353,
+   "daytime_sensitivity_population_800": 5252
+  },
+  {
+   "boundary_code": "6300300055",
+   "district": "大安區",
+   "village": "車層里",
+   "registered_population": 5815,
+   "metro_net_presence_500": 2560,
+   "daytime_sensitivity_population_500": 8375,
+   "metro_net_presence_800": 1557,
+   "daytime_sensitivity_population_800": 7372
+  },
+  {
+   "boundary_code": "6300300056",
+   "district": "大安區",
+   "village": "光信里",
+   "registered_population": 7052,
+   "metro_net_presence_500": 979,
+   "daytime_sensitivity_population_500": 8031,
+   "metro_net_presence_800": 1907,
+   "daytime_sensitivity_population_800": 8959
+  },
+  {
+   "boundary_code": "6300300057",
+   "district": "大安區",
+   "village": "學府里",
+   "registered_population": 2041,
+   "metro_net_presence_500": 3292,
+   "daytime_sensitivity_population_500": 5333,
+   "metro_net_presence_800": 3340,
+   "daytime_sensitivity_population_800": 5381
+  },
+  {
+   "boundary_code": "6300400001",
+   "district": "中山區",
+   "village": "正守里",
+   "registered_population": 3109,
+   "metro_net_presence_500": 741,
+   "daytime_sensitivity_population_500": 3850,
+   "metro_net_presence_800": 1972,
+   "daytime_sensitivity_population_800": 5081
+  },
+  {
+   "boundary_code": "6300400002",
+   "district": "中山區",
+   "village": "正義里",
+   "registered_population": 5235,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 5235,
+   "metro_net_presence_800": 2575,
+   "daytime_sensitivity_population_800": 7810
+  },
+  {
+   "boundary_code": "6300400003",
+   "district": "中山區",
+   "village": "正得里",
+   "registered_population": 3788,
+   "metro_net_presence_500": 2421,
+   "daytime_sensitivity_population_500": 6209,
+   "metro_net_presence_800": 1846,
+   "daytime_sensitivity_population_800": 5634
+  },
+  {
+   "boundary_code": "6300400004",
+   "district": "中山區",
+   "village": "民安里",
+   "registered_population": 4256,
+   "metro_net_presence_500": 3879,
+   "daytime_sensitivity_population_500": 8135,
+   "metro_net_presence_800": 2381,
+   "daytime_sensitivity_population_800": 6637
+  },
+  {
+   "boundary_code": "6300400005",
+   "district": "中山區",
+   "village": "康樂里",
+   "registered_population": 2591,
+   "metro_net_presence_500": 1472,
+   "daytime_sensitivity_population_500": 4063,
+   "metro_net_presence_800": 2149,
+   "daytime_sensitivity_population_800": 4740
+  },
+  {
+   "boundary_code": "6300400006",
+   "district": "中山區",
+   "village": "中山里",
+   "registered_population": 6951,
+   "metro_net_presence_500": 993,
+   "daytime_sensitivity_population_500": 7944,
+   "metro_net_presence_800": 2187,
+   "daytime_sensitivity_population_800": 9138
+  },
+  {
+   "boundary_code": "6300400007",
+   "district": "中山區",
+   "village": "聚盛里",
+   "registered_population": 3980,
+   "metro_net_presence_500": 754,
+   "daytime_sensitivity_population_500": 4734,
+   "metro_net_presence_800": 1229,
+   "daytime_sensitivity_population_800": 5209
+  },
+  {
+   "boundary_code": "6300400008",
+   "district": "中山區",
+   "village": "集英里",
+   "registered_population": 6947,
+   "metro_net_presence_500": 3081,
+   "daytime_sensitivity_population_500": 10028,
+   "metro_net_presence_800": 2306,
+   "daytime_sensitivity_population_800": 9253
+  },
+  {
+   "boundary_code": "6300400009",
+   "district": "中山區",
+   "village": "聚葉里",
+   "registered_population": 3734,
+   "metro_net_presence_500": 803,
+   "daytime_sensitivity_population_500": 4537,
+   "metro_net_presence_800": 1210,
+   "daytime_sensitivity_population_800": 4944
+  },
+  {
+   "boundary_code": "6300400010",
+   "district": "中山區",
+   "village": "恆安里",
+   "registered_population": 5101,
+   "metro_net_presence_500": 778,
+   "daytime_sensitivity_population_500": 5879,
+   "metro_net_presence_800": 826,
+   "daytime_sensitivity_population_800": 5927
+  },
+  {
+   "boundary_code": "6300400011",
+   "district": "中山區",
+   "village": "晴光里",
+   "registered_population": 5627,
+   "metro_net_presence_500": 428,
+   "daytime_sensitivity_population_500": 6055,
+   "metro_net_presence_800": 359,
+   "daytime_sensitivity_population_800": 5986
+  },
+  {
+   "boundary_code": "6300400012",
+   "district": "中山區",
+   "village": "圓山里",
+   "registered_population": 3864,
+   "metro_net_presence_500": -36,
+   "daytime_sensitivity_population_500": 3828,
+   "metro_net_presence_800": 451,
+   "daytime_sensitivity_population_800": 4315
+  },
+  {
+   "boundary_code": "6300400013",
+   "district": "中山區",
+   "village": "劍潭里",
+   "registered_population": 3451,
+   "metro_net_presence_500": 493,
+   "daytime_sensitivity_population_500": 3944,
+   "metro_net_presence_800": 725,
+   "daytime_sensitivity_population_800": 4176
+  },
+  {
+   "boundary_code": "6300400014",
+   "district": "中山區",
+   "village": "大直里",
+   "registered_population": 8225,
+   "metro_net_presence_500": 257,
+   "daytime_sensitivity_population_500": 8482,
+   "metro_net_presence_800": 317,
+   "daytime_sensitivity_population_800": 8542
+  },
+  {
+   "boundary_code": "6300400015",
+   "district": "中山區",
+   "village": "成功里",
+   "registered_population": 6437,
+   "metro_net_presence_500": 1032,
+   "daytime_sensitivity_population_500": 7469,
+   "metro_net_presence_800": 904,
+   "daytime_sensitivity_population_800": 7341
+  },
+  {
+   "boundary_code": "6300400016",
+   "district": "中山區",
+   "village": "永安里",
+   "registered_population": 9278,
+   "metro_net_presence_500": 440,
+   "daytime_sensitivity_population_500": 9718,
+   "metro_net_presence_800": 251,
+   "daytime_sensitivity_population_800": 9529
+  },
+  {
+   "boundary_code": "6300400017",
+   "district": "中山區",
+   "village": "大佳里",
+   "registered_population": 701,
+   "metro_net_presence_500": 45,
+   "daytime_sensitivity_population_500": 746,
+   "metro_net_presence_800": 183,
+   "daytime_sensitivity_population_800": 884
+  },
+  {
+   "boundary_code": "6300400018",
+   "district": "中山區",
+   "village": "新喜里",
+   "registered_population": 4618,
+   "metro_net_presence_500": 7,
+   "daytime_sensitivity_population_500": 4625,
+   "metro_net_presence_800": 416,
+   "daytime_sensitivity_population_800": 5034
+  },
+  {
+   "boundary_code": "6300400019",
+   "district": "中山區",
+   "village": "新庄里",
+   "registered_population": 4508,
+   "metro_net_presence_500": 153,
+   "daytime_sensitivity_population_500": 4661,
+   "metro_net_presence_800": 285,
+   "daytime_sensitivity_population_800": 4793
+  },
+  {
+   "boundary_code": "6300400020",
+   "district": "中山區",
+   "village": "新福里",
+   "registered_population": 4673,
+   "metro_net_presence_500": 865,
+   "daytime_sensitivity_population_500": 5538,
+   "metro_net_presence_800": 894,
+   "daytime_sensitivity_population_800": 5567
+  },
+  {
+   "boundary_code": "6300400021",
+   "district": "中山區",
+   "village": "松江里",
+   "registered_population": 5967,
+   "metro_net_presence_500": 2723,
+   "daytime_sensitivity_population_500": 8690,
+   "metro_net_presence_800": 1588,
+   "daytime_sensitivity_population_800": 7555
+  },
+  {
+   "boundary_code": "6300400022",
+   "district": "中山區",
+   "village": "新生里",
+   "registered_population": 4080,
+   "metro_net_presence_500": 1691,
+   "daytime_sensitivity_population_500": 5771,
+   "metro_net_presence_800": 898,
+   "daytime_sensitivity_population_800": 4978
+  },
+  {
+   "boundary_code": "6300400023",
+   "district": "中山區",
+   "village": "中庄里",
+   "registered_population": 4697,
+   "metro_net_presence_500": 1867,
+   "daytime_sensitivity_population_500": 6564,
+   "metro_net_presence_800": 1486,
+   "daytime_sensitivity_population_800": 6183
+  },
+  {
+   "boundary_code": "6300400024",
+   "district": "中山區",
+   "village": "行政里",
+   "registered_population": 6859,
+   "metro_net_presence_500": 534,
+   "daytime_sensitivity_population_500": 7393,
+   "metro_net_presence_800": 873,
+   "daytime_sensitivity_population_800": 7732
+  },
+  {
+   "boundary_code": "6300400025",
+   "district": "中山區",
+   "village": "行仁里",
+   "registered_population": 7208,
+   "metro_net_presence_500": 19,
+   "daytime_sensitivity_population_500": 7227,
+   "metro_net_presence_800": 395,
+   "daytime_sensitivity_population_800": 7603
+  },
+  {
+   "boundary_code": "6300400026",
+   "district": "中山區",
+   "village": "行孝里",
+   "registered_population": 4159,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 4159,
+   "metro_net_presence_800": 117,
+   "daytime_sensitivity_population_800": 4276
+  },
+  {
+   "boundary_code": "6300400027",
+   "district": "中山區",
+   "village": "下埤里",
+   "registered_population": 6923,
+   "metro_net_presence_500": 134,
+   "daytime_sensitivity_population_500": 7057,
+   "metro_net_presence_800": 114,
+   "daytime_sensitivity_population_800": 7037
+  },
+  {
+   "boundary_code": "6300400028",
+   "district": "中山區",
+   "village": "江寧里",
+   "registered_population": 6513,
+   "metro_net_presence_500": 374,
+   "daytime_sensitivity_population_500": 6887,
+   "metro_net_presence_800": 609,
+   "daytime_sensitivity_population_800": 7122
+  },
+  {
+   "boundary_code": "6300400029",
+   "district": "中山區",
+   "village": "江山里",
+   "registered_population": 7002,
+   "metro_net_presence_500": 542,
+   "daytime_sensitivity_population_500": 7544,
+   "metro_net_presence_800": 1166,
+   "daytime_sensitivity_population_800": 8168
+  },
+  {
+   "boundary_code": "6300400030",
+   "district": "中山區",
+   "village": "中吉里",
+   "registered_population": 5364,
+   "metro_net_presence_500": 4904,
+   "daytime_sensitivity_population_500": 10268,
+   "metro_net_presence_800": 3078,
+   "daytime_sensitivity_population_800": 8442
+  },
+  {
+   "boundary_code": "6300400031",
+   "district": "中山區",
+   "village": "中原里",
+   "registered_population": 4616,
+   "metro_net_presence_500": 1954,
+   "daytime_sensitivity_population_500": 6570,
+   "metro_net_presence_800": 2884,
+   "daytime_sensitivity_population_800": 7500
+  },
+  {
+   "boundary_code": "6300400032",
+   "district": "中山區",
+   "village": "興亞里",
+   "registered_population": 5405,
+   "metro_net_presence_500": 5678,
+   "daytime_sensitivity_population_500": 11083,
+   "metro_net_presence_800": 3532,
+   "daytime_sensitivity_population_800": 8937
+  },
+  {
+   "boundary_code": "6300400033",
+   "district": "中山區",
+   "village": "中央里",
+   "registered_population": 3611,
+   "metro_net_presence_500": 6430,
+   "daytime_sensitivity_population_500": 10041,
+   "metro_net_presence_800": 4204,
+   "daytime_sensitivity_population_800": 7815
+  },
+  {
+   "boundary_code": "6300400034",
+   "district": "中山區",
+   "village": "朱馥里",
+   "registered_population": 5333,
+   "metro_net_presence_500": 581,
+   "daytime_sensitivity_population_500": 5914,
+   "metro_net_presence_800": 3147,
+   "daytime_sensitivity_population_800": 8480
+  },
+  {
+   "boundary_code": "6300400035",
+   "district": "中山區",
+   "village": "龍洲里",
+   "registered_population": 4655,
+   "metro_net_presence_500": 939,
+   "daytime_sensitivity_population_500": 5594,
+   "metro_net_presence_800": 743,
+   "daytime_sensitivity_population_800": 5398
+  },
+  {
+   "boundary_code": "6300400036",
+   "district": "中山區",
+   "village": "朱園里",
+   "registered_population": 4494,
+   "metro_net_presence_500": 5312,
+   "daytime_sensitivity_population_500": 9806,
+   "metro_net_presence_800": 4052,
+   "daytime_sensitivity_population_800": 8546
+  },
+  {
+   "boundary_code": "6300400037",
+   "district": "中山區",
+   "village": "埤頭里",
+   "registered_population": 3102,
+   "metro_net_presence_500": 785,
+   "daytime_sensitivity_population_500": 3887,
+   "metro_net_presence_800": 2515,
+   "daytime_sensitivity_population_800": 5617
+  },
+  {
+   "boundary_code": "6300400038",
+   "district": "中山區",
+   "village": "朱崙里",
+   "registered_population": 2822,
+   "metro_net_presence_500": 530,
+   "daytime_sensitivity_population_500": 3352,
+   "metro_net_presence_800": 2255,
+   "daytime_sensitivity_population_800": 5077
+  },
+  {
+   "boundary_code": "6300400039",
+   "district": "中山區",
+   "village": "力行里",
+   "registered_population": 5713,
+   "metro_net_presence_500": 5379,
+   "daytime_sensitivity_population_500": 11092,
+   "metro_net_presence_800": 4757,
+   "daytime_sensitivity_population_800": 10470
+  },
+  {
+   "boundary_code": "6300400040",
+   "district": "中山區",
+   "village": "復華里",
+   "registered_population": 4417,
+   "metro_net_presence_500": 4443,
+   "daytime_sensitivity_population_500": 8860,
+   "metro_net_presence_800": 3723,
+   "daytime_sensitivity_population_800": 8140
+  },
+  {
+   "boundary_code": "6300400041",
+   "district": "中山區",
+   "village": "金泰里",
+   "registered_population": 8120,
+   "metro_net_presence_500": 665,
+   "daytime_sensitivity_population_500": 8785,
+   "metro_net_presence_800": 2547,
+   "daytime_sensitivity_population_800": 10667
+  },
+  {
+   "boundary_code": "6300400042",
+   "district": "中山區",
+   "village": "北安里",
+   "registered_population": 2237,
+   "metro_net_presence_500": 772,
+   "daytime_sensitivity_population_500": 3009,
+   "metro_net_presence_800": 549,
+   "daytime_sensitivity_population_800": 2786
+  },
+  {
+   "boundary_code": "6300500001",
+   "district": "中正區",
+   "village": "水源里",
+   "registered_population": 2783,
+   "metro_net_presence_500": 2340,
+   "daytime_sensitivity_population_500": 5123,
+   "metro_net_presence_800": 1492,
+   "daytime_sensitivity_population_800": 4275
+  },
+  {
+   "boundary_code": "6300500002",
+   "district": "中正區",
+   "village": "富水里",
+   "registered_population": 2185,
+   "metro_net_presence_500": 609,
+   "daytime_sensitivity_population_500": 2794,
+   "metro_net_presence_800": 887,
+   "daytime_sensitivity_population_800": 3072
+  },
+  {
+   "boundary_code": "6300500003",
+   "district": "中正區",
+   "village": "文盛里",
+   "registered_population": 2429,
+   "metro_net_presence_500": 591,
+   "daytime_sensitivity_population_500": 3020,
+   "metro_net_presence_800": 421,
+   "daytime_sensitivity_population_800": 2850
+  },
+  {
+   "boundary_code": "6300500004",
+   "district": "中正區",
+   "village": "林興里",
+   "registered_population": 4597,
+   "metro_net_presence_500": 138,
+   "daytime_sensitivity_population_500": 4735,
+   "metro_net_presence_800": -196,
+   "daytime_sensitivity_population_800": 4401
+  },
+  {
+   "boundary_code": "6300500005",
+   "district": "中正區",
+   "village": "河堤里",
+   "registered_population": 4117,
+   "metro_net_presence_500": 178,
+   "daytime_sensitivity_population_500": 4295,
+   "metro_net_presence_800": 265,
+   "daytime_sensitivity_population_800": 4382
+  },
+  {
+   "boundary_code": "6300500006",
+   "district": "中正區",
+   "village": "頂東里",
+   "registered_population": 5401,
+   "metro_net_presence_500": 398,
+   "daytime_sensitivity_population_500": 5799,
+   "metro_net_presence_800": 256,
+   "daytime_sensitivity_population_800": 5657
+  },
+  {
+   "boundary_code": "6300500007",
+   "district": "中正區",
+   "village": "網溪里",
+   "registered_population": 5413,
+   "metro_net_presence_500": 83,
+   "daytime_sensitivity_population_500": 5496,
+   "metro_net_presence_800": 200,
+   "daytime_sensitivity_population_800": 5613
+  },
+  {
+   "boundary_code": "6300500008",
+   "district": "中正區",
+   "village": "板溪里",
+   "registered_population": 3209,
+   "metro_net_presence_500": 457,
+   "daytime_sensitivity_population_500": 3666,
+   "metro_net_presence_800": 182,
+   "daytime_sensitivity_population_800": 3391
+  },
+  {
+   "boundary_code": "6300500009",
+   "district": "中正區",
+   "village": "螢圃里",
+   "registered_population": 5176,
+   "metro_net_presence_500": 251,
+   "daytime_sensitivity_population_500": 5427,
+   "metro_net_presence_800": 251,
+   "daytime_sensitivity_population_800": 5427
+  },
+  {
+   "boundary_code": "6300500010",
+   "district": "中正區",
+   "village": "螢雪里",
+   "registered_population": 3722,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 3722,
+   "metro_net_presence_800": 183,
+   "daytime_sensitivity_population_800": 3905
+  },
+  {
+   "boundary_code": "6300500011",
+   "district": "中正區",
+   "village": "永功里",
+   "registered_population": 5713,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 5713,
+   "metro_net_presence_800": 87,
+   "daytime_sensitivity_population_800": 5800
+  },
+  {
+   "boundary_code": "6300500012",
+   "district": "中正區",
+   "village": "永昌里",
+   "registered_population": 4222,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 4222,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 4222
+  },
+  {
+   "boundary_code": "6300500013",
+   "district": "中正區",
+   "village": "龍興里",
+   "registered_population": 3696,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 3696,
+   "metro_net_presence_800": 150,
+   "daytime_sensitivity_population_800": 3846
+  },
+  {
+   "boundary_code": "6300500014",
+   "district": "中正區",
+   "village": "忠勤里",
+   "registered_population": 5513,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 5513,
+   "metro_net_presence_800": -109,
+   "daytime_sensitivity_population_800": 5404
+  },
+  {
+   "boundary_code": "6300500015",
+   "district": "中正區",
+   "village": "廈安里",
+   "registered_population": 4264,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 4264,
+   "metro_net_presence_800": -9,
+   "daytime_sensitivity_population_800": 4255
+  },
+  {
+   "boundary_code": "6300500016",
+   "district": "中正區",
+   "village": "愛國里",
+   "registered_population": 3238,
+   "metro_net_presence_500": 351,
+   "daytime_sensitivity_population_500": 3589,
+   "metro_net_presence_800": -4,
+   "daytime_sensitivity_population_800": 3234
+  },
+  {
+   "boundary_code": "6300500017",
+   "district": "中正區",
+   "village": "南門里",
+   "registered_population": 2557,
+   "metro_net_presence_500": 2004,
+   "daytime_sensitivity_population_500": 4561,
+   "metro_net_presence_800": 1566,
+   "daytime_sensitivity_population_800": 4123
+  },
+  {
+   "boundary_code": "6300500018",
+   "district": "中正區",
+   "village": "龍光里",
+   "registered_population": 3009,
+   "metro_net_presence_500": 247,
+   "daytime_sensitivity_population_500": 3256,
+   "metro_net_presence_800": 970,
+   "daytime_sensitivity_population_800": 3979
+  },
+  {
+   "boundary_code": "6300500019",
+   "district": "中正區",
+   "village": "南福里",
+   "registered_population": 11360,
+   "metro_net_presence_500": 1335,
+   "daytime_sensitivity_population_500": 12695,
+   "metro_net_presence_800": 1467,
+   "daytime_sensitivity_population_800": 12827
+  },
+  {
+   "boundary_code": "6300500020",
+   "district": "中正區",
+   "village": "龍福里",
+   "registered_population": 5981,
+   "metro_net_presence_500": 2798,
+   "daytime_sensitivity_population_500": 8779,
+   "metro_net_presence_800": 1589,
+   "daytime_sensitivity_population_800": 7570
+  },
+  {
+   "boundary_code": "6300500021",
+   "district": "中正區",
+   "village": "新營里",
+   "registered_population": 8124,
+   "metro_net_presence_500": 1522,
+   "daytime_sensitivity_population_500": 9646,
+   "metro_net_presence_800": 1030,
+   "daytime_sensitivity_population_800": 9154
+  },
+  {
+   "boundary_code": "6300500022",
+   "district": "中正區",
+   "village": "建國里",
+   "registered_population": 1803,
+   "metro_net_presence_500": 6396,
+   "daytime_sensitivity_population_500": 8199,
+   "metro_net_presence_800": 6011,
+   "daytime_sensitivity_population_800": 7814
+  },
+  {
+   "boundary_code": "6300500023",
+   "district": "中正區",
+   "village": "光復里",
+   "registered_population": 3921,
+   "metro_net_presence_500": 379,
+   "daytime_sensitivity_population_500": 4300,
+   "metro_net_presence_800": 1295,
+   "daytime_sensitivity_population_800": 5216
+  },
+  {
+   "boundary_code": "6300500024",
+   "district": "中正區",
+   "village": "黎明里",
+   "registered_population": 3169,
+   "metro_net_presence_500": 5702,
+   "daytime_sensitivity_population_500": 8871,
+   "metro_net_presence_800": 6836,
+   "daytime_sensitivity_population_800": 10005
+  },
+  {
+   "boundary_code": "6300500025",
+   "district": "中正區",
+   "village": "梅花里",
+   "registered_population": 2769,
+   "metro_net_presence_500": 6026,
+   "daytime_sensitivity_population_500": 8795,
+   "metro_net_presence_800": 5212,
+   "daytime_sensitivity_population_800": 7981
+  },
+  {
+   "boundary_code": "6300500026",
+   "district": "中正區",
+   "village": "幸福里",
+   "registered_population": 4537,
+   "metro_net_presence_500": 4652,
+   "daytime_sensitivity_population_500": 9189,
+   "metro_net_presence_800": 2449,
+   "daytime_sensitivity_population_800": 6986
+  },
+  {
+   "boundary_code": "6300500027",
+   "district": "中正區",
+   "village": "幸市里",
+   "registered_population": 4075,
+   "metro_net_presence_500": 2368,
+   "daytime_sensitivity_population_500": 6443,
+   "metro_net_presence_800": 1443,
+   "daytime_sensitivity_population_800": 5518
+  },
+  {
+   "boundary_code": "6300500028",
+   "district": "中正區",
+   "village": "東門里",
+   "registered_population": 3593,
+   "metro_net_presence_500": 7054,
+   "daytime_sensitivity_population_500": 10647,
+   "metro_net_presence_800": 8121,
+   "daytime_sensitivity_population_800": 11714
+  },
+  {
+   "boundary_code": "6300500029",
+   "district": "中正區",
+   "village": "文北里",
+   "registered_population": 5823,
+   "metro_net_presence_500": 635,
+   "daytime_sensitivity_population_500": 6458,
+   "metro_net_presence_800": 2072,
+   "daytime_sensitivity_population_800": 7895
+  },
+  {
+   "boundary_code": "6300500030",
+   "district": "中正區",
+   "village": "文祥里",
+   "registered_population": 7719,
+   "metro_net_presence_500": 822,
+   "daytime_sensitivity_population_500": 8541,
+   "metro_net_presence_800": 490,
+   "daytime_sensitivity_population_800": 8209
+  },
+  {
+   "boundary_code": "6300500031",
+   "district": "中正區",
+   "village": "三愛里",
+   "registered_population": 8439,
+   "metro_net_presence_500": 1747,
+   "daytime_sensitivity_population_500": 10186,
+   "metro_net_presence_800": 1442,
+   "daytime_sensitivity_population_800": 9881
+  },
+  {
+   "boundary_code": "6300600001",
+   "district": "大同區",
+   "village": "玉泉里",
+   "registered_population": 2666,
+   "metro_net_presence_500": 220,
+   "daytime_sensitivity_population_500": 2886,
+   "metro_net_presence_800": 115,
+   "daytime_sensitivity_population_800": 2781
+  },
+  {
+   "boundary_code": "6300600002",
+   "district": "大同區",
+   "village": "建明里",
+   "registered_population": 3256,
+   "metro_net_presence_500": -127,
+   "daytime_sensitivity_population_500": 3129,
+   "metro_net_presence_800": 639,
+   "daytime_sensitivity_population_800": 3895
+  },
+  {
+   "boundary_code": "6300600003",
+   "district": "大同區",
+   "village": "建功里",
+   "registered_population": 4562,
+   "metro_net_presence_500": 160,
+   "daytime_sensitivity_population_500": 4722,
+   "metro_net_presence_800": 231,
+   "daytime_sensitivity_population_800": 4793
+  },
+  {
+   "boundary_code": "6300600004",
+   "district": "大同區",
+   "village": "建泰里",
+   "registered_population": 3498,
+   "metro_net_presence_500": 1782,
+   "daytime_sensitivity_population_500": 5280,
+   "metro_net_presence_800": 636,
+   "daytime_sensitivity_population_800": 4134
+  },
+  {
+   "boundary_code": "6300600005",
+   "district": "大同區",
+   "village": "永樂里",
+   "registered_population": 4766,
+   "metro_net_presence_500": 29,
+   "daytime_sensitivity_population_500": 4795,
+   "metro_net_presence_800": 53,
+   "daytime_sensitivity_population_800": 4819
+  },
+  {
+   "boundary_code": "6300600006",
+   "district": "大同區",
+   "village": "朝陽里",
+   "registered_population": 4140,
+   "metro_net_presence_500": 11,
+   "daytime_sensitivity_population_500": 4151,
+   "metro_net_presence_800": 347,
+   "daytime_sensitivity_population_800": 4487
+  },
+  {
+   "boundary_code": "6300600007",
+   "district": "大同區",
+   "village": "星明里",
+   "registered_population": 5589,
+   "metro_net_presence_500": 1479,
+   "daytime_sensitivity_population_500": 7068,
+   "metro_net_presence_800": 1596,
+   "daytime_sensitivity_population_800": 7185
+  },
+  {
+   "boundary_code": "6300600008",
+   "district": "大同區",
+   "village": "光能里",
+   "registered_population": 5022,
+   "metro_net_presence_500": 2778,
+   "daytime_sensitivity_population_500": 7800,
+   "metro_net_presence_800": 1397,
+   "daytime_sensitivity_population_800": 6419
+  },
+  {
+   "boundary_code": "6300600009",
+   "district": "大同區",
+   "village": "大有里",
+   "registered_population": 4149,
+   "metro_net_presence_500": -17,
+   "daytime_sensitivity_population_500": 4132,
+   "metro_net_presence_800": -69,
+   "daytime_sensitivity_population_800": 4080
+  },
+  {
+   "boundary_code": "6300600010",
+   "district": "大同區",
+   "village": "延平里",
+   "registered_population": 3651,
+   "metro_net_presence_500": -20,
+   "daytime_sensitivity_population_500": 3631,
+   "metro_net_presence_800": 177,
+   "daytime_sensitivity_population_800": 3828
+  },
+  {
+   "boundary_code": "6300600011",
+   "district": "大同區",
+   "village": "雙連里",
+   "registered_population": 9028,
+   "metro_net_presence_500": 1906,
+   "daytime_sensitivity_population_500": 10934,
+   "metro_net_presence_800": 2231,
+   "daytime_sensitivity_population_800": 11259
+  },
+  {
+   "boundary_code": "6300600012",
+   "district": "大同區",
+   "village": "南芳里",
+   "registered_population": 4154,
+   "metro_net_presence_500": -52,
+   "daytime_sensitivity_population_500": 4102,
+   "metro_net_presence_800": -9,
+   "daytime_sensitivity_population_800": 4145
+  },
+  {
+   "boundary_code": "6300600013",
+   "district": "大同區",
+   "village": "民權里",
+   "registered_population": 6309,
+   "metro_net_presence_500": 1844,
+   "daytime_sensitivity_population_500": 8153,
+   "metro_net_presence_800": 1387,
+   "daytime_sensitivity_population_800": 7696
+  },
+  {
+   "boundary_code": "6300600014",
+   "district": "大同區",
+   "village": "景星里",
+   "registered_population": 2301,
+   "metro_net_presence_500": -32,
+   "daytime_sensitivity_population_500": 2269,
+   "metro_net_presence_800": -94,
+   "daytime_sensitivity_population_800": 2207
+  },
+  {
+   "boundary_code": "6300600015",
+   "district": "大同區",
+   "village": "隆和里",
+   "registered_population": 3590,
+   "metro_net_presence_500": 23,
+   "daytime_sensitivity_population_500": 3613,
+   "metro_net_presence_800": 292,
+   "daytime_sensitivity_population_800": 3882
+  },
+  {
+   "boundary_code": "6300600016",
+   "district": "大同區",
+   "village": "蓬萊里",
+   "registered_population": 4873,
+   "metro_net_presence_500": 1242,
+   "daytime_sensitivity_population_500": 6115,
+   "metro_net_presence_800": 677,
+   "daytime_sensitivity_population_800": 5550
+  },
+  {
+   "boundary_code": "6300600017",
+   "district": "大同區",
+   "village": "國順里",
+   "registered_population": 2808,
+   "metro_net_presence_500": -12,
+   "daytime_sensitivity_population_500": 2796,
+   "metro_net_presence_800": -41,
+   "daytime_sensitivity_population_800": 2767
+  },
+  {
+   "boundary_code": "6300600018",
+   "district": "大同區",
+   "village": "國慶里",
+   "registered_population": 4394,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 4394,
+   "metro_net_presence_800": -80,
+   "daytime_sensitivity_population_800": 4314
+  },
+  {
+   "boundary_code": "6300600019",
+   "district": "大同區",
+   "village": "揚雅里",
+   "registered_population": 3989,
+   "metro_net_presence_500": -6,
+   "daytime_sensitivity_population_500": 3983,
+   "metro_net_presence_800": 80,
+   "daytime_sensitivity_population_800": 4069
+  },
+  {
+   "boundary_code": "6300600020",
+   "district": "大同區",
+   "village": "斯文里",
+   "registered_population": 4590,
+   "metro_net_presence_500": 226,
+   "daytime_sensitivity_population_500": 4816,
+   "metro_net_presence_800": 234,
+   "daytime_sensitivity_population_800": 4824
+  },
+  {
+   "boundary_code": "6300600021",
+   "district": "大同區",
+   "village": "鄰江里",
+   "registered_population": 5834,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 5834,
+   "metro_net_presence_800": -46,
+   "daytime_sensitivity_population_800": 5788
+  },
+  {
+   "boundary_code": "6300600022",
+   "district": "大同區",
+   "village": "至聖里",
+   "registered_population": 7180,
+   "metro_net_presence_500": -356,
+   "daytime_sensitivity_population_500": 6824,
+   "metro_net_presence_800": -1,
+   "daytime_sensitivity_population_800": 7179
+  },
+  {
+   "boundary_code": "6300600024",
+   "district": "大同區",
+   "village": "老師里",
+   "registered_population": 5039,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 5039,
+   "metro_net_presence_800": -29,
+   "daytime_sensitivity_population_800": 5010
+  },
+  {
+   "boundary_code": "6300600025",
+   "district": "大同區",
+   "village": "重慶里",
+   "registered_population": 6149,
+   "metro_net_presence_500": -436,
+   "daytime_sensitivity_population_500": 5713,
+   "metro_net_presence_800": -179,
+   "daytime_sensitivity_population_800": 5970
+  },
+  {
+   "boundary_code": "6300600026",
+   "district": "大同區",
+   "village": "保安里",
+   "registered_population": 4074,
+   "metro_net_presence_500": -144,
+   "daytime_sensitivity_population_500": 3930,
+   "metro_net_presence_800": -118,
+   "daytime_sensitivity_population_800": 3956
+  },
+  {
+   "boundary_code": "6300700001",
+   "district": "萬華區",
+   "village": "福星里",
+   "registered_population": 4800,
+   "metro_net_presence_500": 131,
+   "daytime_sensitivity_population_500": 4931,
+   "metro_net_presence_800": 125,
+   "daytime_sensitivity_population_800": 4925
+  },
+  {
+   "boundary_code": "6300700002",
+   "district": "萬華區",
+   "village": "萬壽里",
+   "registered_population": 3227,
+   "metro_net_presence_500": 67,
+   "daytime_sensitivity_population_500": 3294,
+   "metro_net_presence_800": 74,
+   "daytime_sensitivity_population_800": 3301
+  },
+  {
+   "boundary_code": "6300700003",
+   "district": "萬華區",
+   "village": "西門里",
+   "registered_population": 3405,
+   "metro_net_presence_500": 70,
+   "daytime_sensitivity_population_500": 3475,
+   "metro_net_presence_800": 44,
+   "daytime_sensitivity_population_800": 3449
+  },
+  {
+   "boundary_code": "6300700004",
+   "district": "萬華區",
+   "village": "新起里",
+   "registered_population": 6531,
+   "metro_net_presence_500": 55,
+   "daytime_sensitivity_population_500": 6586,
+   "metro_net_presence_800": -12,
+   "daytime_sensitivity_population_800": 6519
+  },
+  {
+   "boundary_code": "6300700005",
+   "district": "萬華區",
+   "village": "菜園里",
+   "registered_population": 5660,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 5660,
+   "metro_net_presence_800": -238,
+   "daytime_sensitivity_population_800": 5422
+  },
+  {
+   "boundary_code": "6300700006",
+   "district": "萬華區",
+   "village": "青山里",
+   "registered_population": 5577,
+   "metro_net_presence_500": -769,
+   "daytime_sensitivity_population_500": 4808,
+   "metro_net_presence_800": -364,
+   "daytime_sensitivity_population_800": 5213
+  },
+  {
+   "boundary_code": "6300700007",
+   "district": "萬華區",
+   "village": "富民里",
+   "registered_population": 4653,
+   "metro_net_presence_500": -825,
+   "daytime_sensitivity_population_500": 3828,
+   "metro_net_presence_800": -303,
+   "daytime_sensitivity_population_800": 4350
+  },
+  {
+   "boundary_code": "6300700008",
+   "district": "萬華區",
+   "village": "福音里",
+   "registered_population": 3849,
+   "metro_net_presence_500": -379,
+   "daytime_sensitivity_population_500": 3470,
+   "metro_net_presence_800": -180,
+   "daytime_sensitivity_population_800": 3669
+  },
+  {
+   "boundary_code": "6300700009",
+   "district": "萬華區",
+   "village": "仁德里",
+   "registered_population": 4469,
+   "metro_net_presence_500": 4,
+   "daytime_sensitivity_population_500": 4473,
+   "metro_net_presence_800": 21,
+   "daytime_sensitivity_population_800": 4490
+  },
+  {
+   "boundary_code": "6300700010",
+   "district": "萬華區",
+   "village": "富福里",
+   "registered_population": 5650,
+   "metro_net_presence_500": -860,
+   "daytime_sensitivity_population_500": 4790,
+   "metro_net_presence_800": -163,
+   "daytime_sensitivity_population_800": 5487
+  },
+  {
+   "boundary_code": "6300700011",
+   "district": "萬華區",
+   "village": "頂碩里",
+   "registered_population": 6212,
+   "metro_net_presence_500": -490,
+   "daytime_sensitivity_population_500": 5722,
+   "metro_net_presence_800": -345,
+   "daytime_sensitivity_population_800": 5867
+  },
+  {
+   "boundary_code": "6300700012",
+   "district": "萬華區",
+   "village": "雙園里",
+   "registered_population": 4693,
+   "metro_net_presence_500": -462,
+   "daytime_sensitivity_population_500": 4231,
+   "metro_net_presence_800": -276,
+   "daytime_sensitivity_population_800": 4417
+  },
+  {
+   "boundary_code": "6300700013",
+   "district": "萬華區",
+   "village": "新忠里",
+   "registered_population": 3164,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 3164,
+   "metro_net_presence_800": -129,
+   "daytime_sensitivity_population_800": 3035
+  },
+  {
+   "boundary_code": "6300700014",
+   "district": "萬華區",
+   "village": "新和里",
+   "registered_population": 7646,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 7646,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 7646
+  },
+  {
+   "boundary_code": "6300700015",
+   "district": "萬華區",
+   "village": "糖廍里",
+   "registered_population": 4859,
+   "metro_net_presence_500": -575,
+   "daytime_sensitivity_population_500": 4284,
+   "metro_net_presence_800": -317,
+   "daytime_sensitivity_population_800": 4542
+  },
+  {
+   "boundary_code": "6300700016",
+   "district": "萬華區",
+   "village": "和平里",
+   "registered_population": 5822,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 5822,
+   "metro_net_presence_800": -152,
+   "daytime_sensitivity_population_800": 5670
+  },
+  {
+   "boundary_code": "6300700017",
+   "district": "萬華區",
+   "village": "綠堤里",
+   "registered_population": 3770,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 3770,
+   "metro_net_presence_800": -74,
+   "daytime_sensitivity_population_800": 3696
+  },
+  {
+   "boundary_code": "6300700018",
+   "district": "萬華區",
+   "village": "華江里",
+   "registered_population": 7825,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 7825,
+   "metro_net_presence_800": -204,
+   "daytime_sensitivity_population_800": 7621
+  },
+  {
+   "boundary_code": "6300700019",
+   "district": "萬華區",
+   "village": "柳鄉里",
+   "registered_population": 4530,
+   "metro_net_presence_500": -179,
+   "daytime_sensitivity_population_500": 4351,
+   "metro_net_presence_800": -207,
+   "daytime_sensitivity_population_800": 4323
+  },
+  {
+   "boundary_code": "6300700020",
+   "district": "萬華區",
+   "village": "日善里",
+   "registered_population": 3450,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 3450,
+   "metro_net_presence_800": -113,
+   "daytime_sensitivity_population_800": 3337
+  },
+  {
+   "boundary_code": "6300700021",
+   "district": "萬華區",
+   "village": "新安里",
+   "registered_population": 5120,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 5120,
+   "metro_net_presence_800": -191,
+   "daytime_sensitivity_population_800": 4929
+  },
+  {
+   "boundary_code": "6300700022",
+   "district": "萬華區",
+   "village": "忠德里",
+   "registered_population": 4091,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 4091,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 4091
+  },
+  {
+   "boundary_code": "6300700023",
+   "district": "萬華區",
+   "village": "孝德里",
+   "registered_population": 2967,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 2967,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 2967
+  },
+  {
+   "boundary_code": "6300700024",
+   "district": "萬華區",
+   "village": "和德里",
+   "registered_population": 5426,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 5426,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 5426
+  },
+  {
+   "boundary_code": "6300700025",
+   "district": "萬華區",
+   "village": "錦德里",
+   "registered_population": 4938,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 4938,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 4938
+  },
+  {
+   "boundary_code": "6300700026",
+   "district": "萬華區",
+   "village": "全德里",
+   "registered_population": 3916,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 3916,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 3916
+  },
+  {
+   "boundary_code": "6300700027",
+   "district": "萬華區",
+   "village": "保德里",
+   "registered_population": 3002,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 3002,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 3002
+  },
+  {
+   "boundary_code": "6300700028",
+   "district": "萬華區",
+   "village": "銘德里",
+   "registered_population": 4126,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 4126,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 4126
+  },
+  {
+   "boundary_code": "6300700029",
+   "district": "萬華區",
+   "village": "榮德里",
+   "registered_population": 3088,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 3088,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 3088
+  },
+  {
+   "boundary_code": "6300700030",
+   "district": "萬華區",
+   "village": "壽德里",
+   "registered_population": 4414,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 4414,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 4414
+  },
+  {
+   "boundary_code": "6300700031",
+   "district": "萬華區",
+   "village": "興德里",
+   "registered_population": 4087,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 4087,
+   "metro_net_presence_800": -1,
+   "daytime_sensitivity_population_800": 4086
+  },
+  {
+   "boundary_code": "6300700032",
+   "district": "萬華區",
+   "village": "華中里",
+   "registered_population": 5395,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 5395,
+   "metro_net_presence_800": -26,
+   "daytime_sensitivity_population_800": 5369
+  },
+  {
+   "boundary_code": "6300700033",
+   "district": "萬華區",
+   "village": "日祥里",
+   "registered_population": 6517,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 6517,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 6517
+  },
+  {
+   "boundary_code": "6300700034",
+   "district": "萬華區",
+   "village": "忠貞里",
+   "registered_population": 4246,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 4246,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 4246
+  },
+  {
+   "boundary_code": "6300700035",
+   "district": "萬華區",
+   "village": "凌霄里",
+   "registered_population": 3214,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 3214,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 3214
+  },
+  {
+   "boundary_code": "6300700036",
+   "district": "萬華區",
+   "village": "騰雲里",
+   "registered_population": 2718,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 2718,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 2718
+  },
+  {
+   "boundary_code": "6300800001",
+   "district": "文山區",
+   "village": "景行里",
+   "registered_population": 8017,
+   "metro_net_presence_500": -764,
+   "daytime_sensitivity_population_500": 7253,
+   "metro_net_presence_800": -75,
+   "daytime_sensitivity_population_800": 7942
+  },
+  {
+   "boundary_code": "6300800002",
+   "district": "文山區",
+   "village": "景東里",
+   "registered_population": 6937,
+   "metro_net_presence_500": -264,
+   "daytime_sensitivity_population_500": 6673,
+   "metro_net_presence_800": -229,
+   "daytime_sensitivity_population_800": 6708
+  },
+  {
+   "boundary_code": "6300800003",
+   "district": "文山區",
+   "village": "景美里",
+   "registered_population": 5030,
+   "metro_net_presence_500": -479,
+   "daytime_sensitivity_population_500": 4551,
+   "metro_net_presence_800": -15,
+   "daytime_sensitivity_population_800": 5015
+  },
+  {
+   "boundary_code": "6300800004",
+   "district": "文山區",
+   "village": "景慶里",
+   "registered_population": 6113,
+   "metro_net_presence_500": -466,
+   "daytime_sensitivity_population_500": 5647,
+   "metro_net_presence_800": -581,
+   "daytime_sensitivity_population_800": 5532
+  },
+  {
+   "boundary_code": "6300800005",
+   "district": "文山區",
+   "village": "景仁里",
+   "registered_population": 5968,
+   "metro_net_presence_500": -697,
+   "daytime_sensitivity_population_500": 5271,
+   "metro_net_presence_800": -694,
+   "daytime_sensitivity_population_800": 5274
+  },
+  {
+   "boundary_code": "6300800006",
+   "district": "文山區",
+   "village": "景華里",
+   "registered_population": 5419,
+   "metro_net_presence_500": -207,
+   "daytime_sensitivity_population_500": 5212,
+   "metro_net_presence_800": -542,
+   "daytime_sensitivity_population_800": 4877
+  },
+  {
+   "boundary_code": "6300800007",
+   "district": "文山區",
+   "village": "萬有里",
+   "registered_population": 5397,
+   "metro_net_presence_500": -509,
+   "daytime_sensitivity_population_500": 4888,
+   "metro_net_presence_800": -532,
+   "daytime_sensitivity_population_800": 4865
+  },
+  {
+   "boundary_code": "6300800008",
+   "district": "文山區",
+   "village": "萬祥里",
+   "registered_population": 4261,
+   "metro_net_presence_500": -670,
+   "daytime_sensitivity_population_500": 3591,
+   "metro_net_presence_800": -347,
+   "daytime_sensitivity_population_800": 3914
+  },
+  {
+   "boundary_code": "6300800009",
+   "district": "文山區",
+   "village": "萬隆里",
+   "registered_population": 6750,
+   "metro_net_presence_500": -1061,
+   "daytime_sensitivity_population_500": 5689,
+   "metro_net_presence_800": -607,
+   "daytime_sensitivity_population_800": 6143
+  },
+  {
+   "boundary_code": "6300800010",
+   "district": "文山區",
+   "village": "萬年里",
+   "registered_population": 4823,
+   "metro_net_presence_500": -432,
+   "daytime_sensitivity_population_500": 4391,
+   "metro_net_presence_800": 94,
+   "daytime_sensitivity_population_800": 4917
+  },
+  {
+   "boundary_code": "6300800011",
+   "district": "文山區",
+   "village": "萬和里",
+   "registered_population": 3750,
+   "metro_net_presence_500": -295,
+   "daytime_sensitivity_population_500": 3455,
+   "metro_net_presence_800": -305,
+   "daytime_sensitivity_population_800": 3445
+  },
+  {
+   "boundary_code": "6300800012",
+   "district": "文山區",
+   "village": "萬盛里",
+   "registered_population": 4462,
+   "metro_net_presence_500": -491,
+   "daytime_sensitivity_population_500": 3971,
+   "metro_net_presence_800": -363,
+   "daytime_sensitivity_population_800": 4099
+  },
+  {
+   "boundary_code": "6300800013",
+   "district": "文山區",
+   "village": "興豐里",
+   "registered_population": 4822,
+   "metro_net_presence_500": -227,
+   "daytime_sensitivity_population_500": 4595,
+   "metro_net_presence_800": -374,
+   "daytime_sensitivity_population_800": 4448
+  },
+  {
+   "boundary_code": "6300800014",
+   "district": "文山區",
+   "village": "興光里",
+   "registered_population": 3756,
+   "metro_net_presence_500": -1268,
+   "daytime_sensitivity_population_500": 2488,
+   "metro_net_presence_800": -540,
+   "daytime_sensitivity_population_800": 3216
+  },
+  {
+   "boundary_code": "6300800015",
+   "district": "文山區",
+   "village": "興家里",
+   "registered_population": 6898,
+   "metro_net_presence_500": -308,
+   "daytime_sensitivity_population_500": 6590,
+   "metro_net_presence_800": -715,
+   "daytime_sensitivity_population_800": 6183
+  },
+  {
+   "boundary_code": "6300800016",
+   "district": "文山區",
+   "village": "興得里",
+   "registered_population": 5747,
+   "metro_net_presence_500": -428,
+   "daytime_sensitivity_population_500": 5319,
+   "metro_net_presence_800": -495,
+   "daytime_sensitivity_population_800": 5252
+  },
+  {
+   "boundary_code": "6300800017",
+   "district": "文山區",
+   "village": "興業里",
+   "registered_population": 4744,
+   "metro_net_presence_500": -212,
+   "daytime_sensitivity_population_500": 4532,
+   "metro_net_presence_800": -575,
+   "daytime_sensitivity_population_800": 4169
+  },
+  {
+   "boundary_code": "6300800018",
+   "district": "文山區",
+   "village": "興安里",
+   "registered_population": 6528,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 6528,
+   "metro_net_presence_800": -290,
+   "daytime_sensitivity_population_800": 6238
+  },
+  {
+   "boundary_code": "6300800019",
+   "district": "文山區",
+   "village": "興福里",
+   "registered_population": 5385,
+   "metro_net_presence_500": -51,
+   "daytime_sensitivity_population_500": 5334,
+   "metro_net_presence_800": -273,
+   "daytime_sensitivity_population_800": 5112
+  },
+  {
+   "boundary_code": "6300800020",
+   "district": "文山區",
+   "village": "興旺里",
+   "registered_population": 7777,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 7777,
+   "metro_net_presence_800": -378,
+   "daytime_sensitivity_population_800": 7399
+  },
+  {
+   "boundary_code": "6300800021",
+   "district": "文山區",
+   "village": "興泰里",
+   "registered_population": 3834,
+   "metro_net_presence_500": -914,
+   "daytime_sensitivity_population_500": 2920,
+   "metro_net_presence_800": -589,
+   "daytime_sensitivity_population_800": 3245
+  },
+  {
+   "boundary_code": "6300800022",
+   "district": "文山區",
+   "village": "興昌里",
+   "registered_population": 6160,
+   "metro_net_presence_500": -1469,
+   "daytime_sensitivity_population_500": 4691,
+   "metro_net_presence_800": -678,
+   "daytime_sensitivity_population_800": 5482
+  },
+  {
+   "boundary_code": "6300800023",
+   "district": "文山區",
+   "village": "試院里",
+   "registered_population": 6547,
+   "metro_net_presence_500": -116,
+   "daytime_sensitivity_population_500": 6431,
+   "metro_net_presence_800": -1088,
+   "daytime_sensitivity_population_800": 5459
+  },
+  {
+   "boundary_code": "6300800024",
+   "district": "文山區",
+   "village": "華興里",
+   "registered_population": 8948,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 8948,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 8948
+  },
+  {
+   "boundary_code": "6300800025",
+   "district": "文山區",
+   "village": "明義里",
+   "registered_population": 4300,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 4300,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 4300
+  },
+  {
+   "boundary_code": "6300800026",
+   "district": "文山區",
+   "village": "明興里",
+   "registered_population": 6257,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 6257,
+   "metro_net_presence_800": -39,
+   "daytime_sensitivity_population_800": 6218
+  },
+  {
+   "boundary_code": "6300800027",
+   "district": "文山區",
+   "village": "木柵里",
+   "registered_population": 9617,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 9617,
+   "metro_net_presence_800": -426,
+   "daytime_sensitivity_population_800": 9191
+  },
+  {
+   "boundary_code": "6300800028",
+   "district": "文山區",
+   "village": "木新里",
+   "registered_population": 9777,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 9777,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 9777
+  },
+  {
+   "boundary_code": "6300800029",
+   "district": "文山區",
+   "village": "順興里",
+   "registered_population": 6849,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 6849,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 6849
+  },
+  {
+   "boundary_code": "6300800030",
+   "district": "文山區",
+   "village": "樟林里",
+   "registered_population": 7753,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 7753,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 7753
+  },
+  {
+   "boundary_code": "6300800031",
+   "district": "文山區",
+   "village": "樟新里",
+   "registered_population": 5367,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 5367,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 5367
+  },
+  {
+   "boundary_code": "6300800032",
+   "district": "文山區",
+   "village": "樟腳里",
+   "registered_population": 5135,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 5135,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 5135
+  },
+  {
+   "boundary_code": "6300800033",
+   "district": "文山區",
+   "village": "萬芳里",
+   "registered_population": 7439,
+   "metro_net_presence_500": -1673,
+   "daytime_sensitivity_population_500": 5766,
+   "metro_net_presence_800": -678,
+   "daytime_sensitivity_population_800": 6761
+  },
+  {
+   "boundary_code": "6300800034",
+   "district": "文山區",
+   "village": "博嘉里",
+   "registered_population": 5584,
+   "metro_net_presence_500": -24,
+   "daytime_sensitivity_population_500": 5560,
+   "metro_net_presence_800": -31,
+   "daytime_sensitivity_population_800": 5553
+  },
+  {
+   "boundary_code": "6300800035",
+   "district": "文山區",
+   "village": "萬興里",
+   "registered_population": 8069,
+   "metro_net_presence_500": 781,
+   "daytime_sensitivity_population_500": 8850,
+   "metro_net_presence_800": 511,
+   "daytime_sensitivity_population_800": 8580
+  },
+  {
+   "boundary_code": "6300800036",
+   "district": "文山區",
+   "village": "指南里",
+   "registered_population": 4044,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 4044,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 4044
+  },
+  {
+   "boundary_code": "6300800037",
+   "district": "文山區",
+   "village": "老泉里",
+   "registered_population": 821,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 821,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 821
+  },
+  {
+   "boundary_code": "6300800038",
+   "district": "文山區",
+   "village": "忠順里",
+   "registered_population": 3997,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 3997,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 3997
+  },
+  {
+   "boundary_code": "6300800039",
+   "district": "文山區",
+   "village": "萬美里",
+   "registered_population": 6616,
+   "metro_net_presence_500": -379,
+   "daytime_sensitivity_population_500": 6237,
+   "metro_net_presence_800": -747,
+   "daytime_sensitivity_population_800": 5869
+  },
+  {
+   "boundary_code": "6300800040",
+   "district": "文山區",
+   "village": "政大里",
+   "registered_population": 7668,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 7668,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 7668
+  },
+  {
+   "boundary_code": "6300800041",
+   "district": "文山區",
+   "village": "樟文里",
+   "registered_population": 5713,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 5713,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 5713
+  },
+  {
+   "boundary_code": "6300800042",
+   "district": "文山區",
+   "village": "興邦里",
+   "registered_population": 4615,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 4615,
+   "metro_net_presence_800": -221,
+   "daytime_sensitivity_population_800": 4394
+  },
+  {
+   "boundary_code": "6300800043",
+   "district": "文山區",
+   "village": "樟樹里",
+   "registered_population": 4326,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 4326,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 4326
+  },
+  {
+   "boundary_code": "6300900001",
+   "district": "南港區",
+   "village": "南港里",
+   "registered_population": 6212,
+   "metro_net_presence_500": 150,
+   "daytime_sensitivity_population_500": 6362,
+   "metro_net_presence_800": -272,
+   "daytime_sensitivity_population_800": 5940
+  },
+  {
+   "boundary_code": "6300900002",
+   "district": "南港區",
+   "village": "中南里",
+   "registered_population": 3176,
+   "metro_net_presence_500": 456,
+   "daytime_sensitivity_population_500": 3632,
+   "metro_net_presence_800": 674,
+   "daytime_sensitivity_population_800": 3850
+  },
+  {
+   "boundary_code": "6300900003",
+   "district": "南港區",
+   "village": "新富里",
+   "registered_population": 3552,
+   "metro_net_presence_500": 802,
+   "daytime_sensitivity_population_500": 4354,
+   "metro_net_presence_800": 550,
+   "daytime_sensitivity_population_800": 4102
+  },
+  {
+   "boundary_code": "6300900004",
+   "district": "南港區",
+   "village": "三重里",
+   "registered_population": 7544,
+   "metro_net_presence_500": 6018,
+   "daytime_sensitivity_population_500": 13562,
+   "metro_net_presence_800": 3435,
+   "daytime_sensitivity_population_800": 10979
+  },
+  {
+   "boundary_code": "6300900005",
+   "district": "南港區",
+   "village": "東新里",
+   "registered_population": 7249,
+   "metro_net_presence_500": -543,
+   "daytime_sensitivity_population_500": 6706,
+   "metro_net_presence_800": -558,
+   "daytime_sensitivity_population_800": 6691
+  },
+  {
+   "boundary_code": "6300900006",
+   "district": "南港區",
+   "village": "新光里",
+   "registered_population": 5171,
+   "metro_net_presence_500": 1814,
+   "daytime_sensitivity_population_500": 6985,
+   "metro_net_presence_800": 1397,
+   "daytime_sensitivity_population_800": 6568
+  },
+  {
+   "boundary_code": "6300900007",
+   "district": "南港區",
+   "village": "東明里",
+   "registered_population": 5169,
+   "metro_net_presence_500": -1651,
+   "daytime_sensitivity_population_500": 3518,
+   "metro_net_presence_800": -452,
+   "daytime_sensitivity_population_800": 4717
+  },
+  {
+   "boundary_code": "6300900008",
+   "district": "南港區",
+   "village": "西新里",
+   "registered_population": 4191,
+   "metro_net_presence_500": 1229,
+   "daytime_sensitivity_population_500": 5420,
+   "metro_net_presence_800": 851,
+   "daytime_sensitivity_population_800": 5042
+  },
+  {
+   "boundary_code": "6300900009",
+   "district": "南港區",
+   "village": "玉成里",
+   "registered_population": 4270,
+   "metro_net_presence_500": -71,
+   "daytime_sensitivity_population_500": 4199,
+   "metro_net_presence_800": 76,
+   "daytime_sensitivity_population_800": 4346
+  },
+  {
+   "boundary_code": "6300900010",
+   "district": "南港區",
+   "village": "合成里",
+   "registered_population": 6192,
+   "metro_net_presence_500": -618,
+   "daytime_sensitivity_population_500": 5574,
+   "metro_net_presence_800": -175,
+   "daytime_sensitivity_population_800": 6017
+  },
+  {
+   "boundary_code": "6300900011",
+   "district": "南港區",
+   "village": "成福里",
+   "registered_population": 6876,
+   "metro_net_presence_500": -150,
+   "daytime_sensitivity_population_500": 6726,
+   "metro_net_presence_800": 84,
+   "daytime_sensitivity_population_800": 6960
+  },
+  {
+   "boundary_code": "6300900012",
+   "district": "南港區",
+   "village": "萬福里",
+   "registered_population": 3888,
+   "metro_net_presence_500": -441,
+   "daytime_sensitivity_population_500": 3447,
+   "metro_net_presence_800": -183,
+   "daytime_sensitivity_population_800": 3705
+  },
+  {
+   "boundary_code": "6300900013",
+   "district": "南港區",
+   "village": "鴻福里",
+   "registered_population": 4084,
+   "metro_net_presence_500": -463,
+   "daytime_sensitivity_population_500": 3621,
+   "metro_net_presence_800": -210,
+   "daytime_sensitivity_population_800": 3874
+  },
+  {
+   "boundary_code": "6300900014",
+   "district": "南港區",
+   "village": "百福里",
+   "registered_population": 4821,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 4821,
+   "metro_net_presence_800": -114,
+   "daytime_sensitivity_population_800": 4707
+  },
+  {
+   "boundary_code": "6300900015",
+   "district": "南港區",
+   "village": "聯成里",
+   "registered_population": 4401,
+   "metro_net_presence_500": 164,
+   "daytime_sensitivity_population_500": 4565,
+   "metro_net_presence_800": 103,
+   "daytime_sensitivity_population_800": 4504
+  },
+  {
+   "boundary_code": "6300900016",
+   "district": "南港區",
+   "village": "舊莊里",
+   "registered_population": 8510,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 8510,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 8510
+  },
+  {
+   "boundary_code": "6300900017",
+   "district": "南港區",
+   "village": "中研里",
+   "registered_population": 8696,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 8696,
+   "metro_net_presence_800": -86,
+   "daytime_sensitivity_population_800": 8610
+  },
+  {
+   "boundary_code": "6300900018",
+   "district": "南港區",
+   "village": "九如里",
+   "registered_population": 5969,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 5969,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 5969
+  },
+  {
+   "boundary_code": "6300900019",
+   "district": "南港區",
+   "village": "仁福里",
+   "registered_population": 5153,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 5153,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 5153
+  },
+  {
+   "boundary_code": "6300900020",
+   "district": "南港區",
+   "village": "重陽里",
+   "registered_population": 6258,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 6258,
+   "metro_net_presence_800": 176,
+   "daytime_sensitivity_population_800": 6434
+  },
+  {
+   "boundary_code": "6301000001",
+   "district": "內湖區",
+   "village": "西湖里",
+   "registered_population": 6656,
+   "metro_net_presence_500": 4798,
+   "daytime_sensitivity_population_500": 11454,
+   "metro_net_presence_800": 2642,
+   "daytime_sensitivity_population_800": 9298
+  },
+  {
+   "boundary_code": "6301000002",
+   "district": "內湖區",
+   "village": "西康里",
+   "registered_population": 9375,
+   "metro_net_presence_500": 2429,
+   "daytime_sensitivity_population_500": 11804,
+   "metro_net_presence_800": 2016,
+   "daytime_sensitivity_population_800": 11391
+  },
+  {
+   "boundary_code": "6301000003",
+   "district": "內湖區",
+   "village": "西安里",
+   "registered_population": 6292,
+   "metro_net_presence_500": 93,
+   "daytime_sensitivity_population_500": 6385,
+   "metro_net_presence_800": 1108,
+   "daytime_sensitivity_population_800": 7400
+  },
+  {
+   "boundary_code": "6301000005",
+   "district": "內湖區",
+   "village": "港墘里",
+   "registered_population": 5810,
+   "metro_net_presence_500": 4580,
+   "daytime_sensitivity_population_500": 10390,
+   "metro_net_presence_800": 3547,
+   "daytime_sensitivity_population_800": 9357
+  },
+  {
+   "boundary_code": "6301000006",
+   "district": "內湖區",
+   "village": "港都里",
+   "registered_population": 5030,
+   "metro_net_presence_500": 1353,
+   "daytime_sensitivity_population_500": 6383,
+   "metro_net_presence_800": 681,
+   "daytime_sensitivity_population_800": 5711
+  },
+  {
+   "boundary_code": "6301000007",
+   "district": "內湖區",
+   "village": "港富里",
+   "registered_population": 9223,
+   "metro_net_presence_500": 1118,
+   "daytime_sensitivity_population_500": 10341,
+   "metro_net_presence_800": 1012,
+   "daytime_sensitivity_population_800": 10235
+  },
+  {
+   "boundary_code": "6301000008",
+   "district": "內湖區",
+   "village": "港華里",
+   "registered_population": 8947,
+   "metro_net_presence_500": 944,
+   "daytime_sensitivity_population_500": 9891,
+   "metro_net_presence_800": 1730,
+   "daytime_sensitivity_population_800": 10677
+  },
+  {
+   "boundary_code": "6301000009",
+   "district": "內湖區",
+   "village": "內湖里",
+   "registered_population": 6281,
+   "metro_net_presence_500": -1022,
+   "daytime_sensitivity_population_500": 5259,
+   "metro_net_presence_800": -619,
+   "daytime_sensitivity_population_800": 5662
+  },
+  {
+   "boundary_code": "6301000010",
+   "district": "內湖區",
+   "village": "湖濱里",
+   "registered_population": 8206,
+   "metro_net_presence_500": -134,
+   "daytime_sensitivity_population_500": 8072,
+   "metro_net_presence_800": 188,
+   "daytime_sensitivity_population_800": 8394
+  },
+  {
+   "boundary_code": "6301000011",
+   "district": "內湖區",
+   "village": "紫星里",
+   "registered_population": 7493,
+   "metro_net_presence_500": -520,
+   "daytime_sensitivity_population_500": 6973,
+   "metro_net_presence_800": -690,
+   "daytime_sensitivity_population_800": 6803
+  },
+  {
+   "boundary_code": "6301000012",
+   "district": "內湖區",
+   "village": "大湖里",
+   "registered_population": 4967,
+   "metro_net_presence_500": -1382,
+   "daytime_sensitivity_population_500": 3585,
+   "metro_net_presence_800": -318,
+   "daytime_sensitivity_population_800": 4649
+  },
+  {
+   "boundary_code": "6301000013",
+   "district": "內湖區",
+   "village": "金龍里",
+   "registered_population": 4836,
+   "metro_net_presence_500": -629,
+   "daytime_sensitivity_population_500": 4207,
+   "metro_net_presence_800": -442,
+   "daytime_sensitivity_population_800": 4394
+  },
+  {
+   "boundary_code": "6301000014",
+   "district": "內湖區",
+   "village": "金瑞里",
+   "registered_population": 6337,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 6337,
+   "metro_net_presence_800": -174,
+   "daytime_sensitivity_population_800": 6163
+  },
+  {
+   "boundary_code": "6301000015",
+   "district": "內湖區",
+   "village": "碧山里",
+   "registered_population": 6829,
+   "metro_net_presence_500": -222,
+   "daytime_sensitivity_population_500": 6607,
+   "metro_net_presence_800": -562,
+   "daytime_sensitivity_population_800": 6267
+  },
+  {
+   "boundary_code": "6301000016",
+   "district": "內湖區",
+   "village": "紫雲里",
+   "registered_population": 5378,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 5378,
+   "metro_net_presence_800": -836,
+   "daytime_sensitivity_population_800": 4542
+  },
+  {
+   "boundary_code": "6301000017",
+   "district": "內湖區",
+   "village": "清白里",
+   "registered_population": 8320,
+   "metro_net_presence_500": -1354,
+   "daytime_sensitivity_population_500": 6966,
+   "metro_net_presence_800": -1293,
+   "daytime_sensitivity_population_800": 7027
+  },
+  {
+   "boundary_code": "6301000018",
+   "district": "內湖區",
+   "village": "葫洲里",
+   "registered_population": 7120,
+   "metro_net_presence_500": -1028,
+   "daytime_sensitivity_population_500": 6092,
+   "metro_net_presence_800": -950,
+   "daytime_sensitivity_population_800": 6170
+  },
+  {
+   "boundary_code": "6301000019",
+   "district": "內湖區",
+   "village": "紫陽里",
+   "registered_population": 7789,
+   "metro_net_presence_500": -337,
+   "daytime_sensitivity_population_500": 7452,
+   "metro_net_presence_800": -109,
+   "daytime_sensitivity_population_800": 7680
+  },
+  {
+   "boundary_code": "6301000020",
+   "district": "內湖區",
+   "village": "瑞陽里",
+   "registered_population": 7127,
+   "metro_net_presence_500": -281,
+   "daytime_sensitivity_population_500": 6846,
+   "metro_net_presence_800": 330,
+   "daytime_sensitivity_population_800": 7457
+  },
+  {
+   "boundary_code": "6301000021",
+   "district": "內湖區",
+   "village": "瑞光里",
+   "registered_population": 4114,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 4114,
+   "metro_net_presence_800": 206,
+   "daytime_sensitivity_population_800": 4320
+  },
+  {
+   "boundary_code": "6301000022",
+   "district": "內湖區",
+   "village": "五分里",
+   "registered_population": 10460,
+   "metro_net_presence_500": -1655,
+   "daytime_sensitivity_population_500": 8805,
+   "metro_net_presence_800": -423,
+   "daytime_sensitivity_population_800": 10037
+  },
+  {
+   "boundary_code": "6301000023",
+   "district": "內湖區",
+   "village": "東湖里",
+   "registered_population": 7612,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 7612,
+   "metro_net_presence_800": -445,
+   "daytime_sensitivity_population_800": 7167
+  },
+  {
+   "boundary_code": "6301000024",
+   "district": "內湖區",
+   "village": "樂康里",
+   "registered_population": 7457,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 7457,
+   "metro_net_presence_800": -436,
+   "daytime_sensitivity_population_800": 7021
+  },
+  {
+   "boundary_code": "6301000025",
+   "district": "內湖區",
+   "village": "內溝里",
+   "registered_population": 4366,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 4366,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 4366
+  },
+  {
+   "boundary_code": "6301000026",
+   "district": "內湖區",
+   "village": "週美里",
+   "registered_population": 9534,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 9534,
+   "metro_net_presence_800": -13,
+   "daytime_sensitivity_population_800": 9521
+  },
+  {
+   "boundary_code": "6301000027",
+   "district": "內湖區",
+   "village": "行善里",
+   "registered_population": 6996,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 6996,
+   "metro_net_presence_800": -83,
+   "daytime_sensitivity_population_800": 6913
+  },
+  {
+   "boundary_code": "6301000028",
+   "district": "內湖區",
+   "village": "石潭里",
+   "registered_population": 4173,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 4173,
+   "metro_net_presence_800": 15,
+   "daytime_sensitivity_population_800": 4188
+  },
+  {
+   "boundary_code": "6301000029",
+   "district": "內湖區",
+   "village": "湖興里",
+   "registered_population": 8339,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 8339,
+   "metro_net_presence_800": -23,
+   "daytime_sensitivity_population_800": 8316
+  },
+  {
+   "boundary_code": "6301000030",
+   "district": "內湖區",
+   "village": "湖元里",
+   "registered_population": 6553,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 6553,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 6553
+  },
+  {
+   "boundary_code": "6301000031",
+   "district": "內湖區",
+   "village": "安湖里",
+   "registered_population": 7037,
+   "metro_net_presence_500": -752,
+   "daytime_sensitivity_population_500": 6285,
+   "metro_net_presence_800": -622,
+   "daytime_sensitivity_population_800": 6415
+  },
+  {
+   "boundary_code": "6301000032",
+   "district": "內湖區",
+   "village": "秀湖里",
+   "registered_population": 5677,
+   "metro_net_presence_500": -545,
+   "daytime_sensitivity_population_500": 5132,
+   "metro_net_presence_800": -882,
+   "daytime_sensitivity_population_800": 4795
+  },
+  {
+   "boundary_code": "6301000033",
+   "district": "內湖區",
+   "village": "安泰里",
+   "registered_population": 5119,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 5119,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 5119
+  },
+  {
+   "boundary_code": "6301000034",
+   "district": "內湖區",
+   "village": "金湖里",
+   "registered_population": 9719,
+   "metro_net_presence_500": -281,
+   "daytime_sensitivity_population_500": 9438,
+   "metro_net_presence_800": -291,
+   "daytime_sensitivity_population_800": 9428
+  },
+  {
+   "boundary_code": "6301000035",
+   "district": "內湖區",
+   "village": "康寧里",
+   "registered_population": 8457,
+   "metro_net_presence_500": -610,
+   "daytime_sensitivity_population_500": 7847,
+   "metro_net_presence_800": -754,
+   "daytime_sensitivity_population_800": 7703
+  },
+  {
+   "boundary_code": "6301000036",
+   "district": "內湖區",
+   "village": "明湖里",
+   "registered_population": 5258,
+   "metro_net_presence_500": -898,
+   "daytime_sensitivity_population_500": 4360,
+   "metro_net_presence_800": -701,
+   "daytime_sensitivity_population_800": 4557
+  },
+  {
+   "boundary_code": "6301000037",
+   "district": "內湖區",
+   "village": "蘆洲里",
+   "registered_population": 1131,
+   "metro_net_presence_500": -40,
+   "daytime_sensitivity_population_500": 1091,
+   "metro_net_presence_800": 221,
+   "daytime_sensitivity_population_800": 1352
+  },
+  {
+   "boundary_code": "6301000038",
+   "district": "內湖區",
+   "village": "麗山里",
+   "registered_population": 5889,
+   "metro_net_presence_500": 1789,
+   "daytime_sensitivity_population_500": 7678,
+   "metro_net_presence_800": 1436,
+   "daytime_sensitivity_population_800": 7325
+  },
+  {
+   "boundary_code": "6301000039",
+   "district": "內湖區",
+   "village": "寶湖里",
+   "registered_population": 10017,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 10017,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 10017
+  },
+  {
+   "boundary_code": "6301000040",
+   "district": "內湖區",
+   "village": "南湖里",
+   "registered_population": 5493,
+   "metro_net_presence_500": -978,
+   "daytime_sensitivity_population_500": 4515,
+   "metro_net_presence_800": -731,
+   "daytime_sensitivity_population_800": 4762
+  },
+  {
+   "boundary_code": "6301100001",
+   "district": "士林區",
+   "village": "仁勇里",
+   "registered_population": 3501,
+   "metro_net_presence_500": 438,
+   "daytime_sensitivity_population_500": 3939,
+   "metro_net_presence_800": 325,
+   "daytime_sensitivity_population_800": 3826
+  },
+  {
+   "boundary_code": "6301100002",
+   "district": "士林區",
+   "village": "義信里",
+   "registered_population": 3006,
+   "metro_net_presence_500": 425,
+   "daytime_sensitivity_population_500": 3431,
+   "metro_net_presence_800": 401,
+   "daytime_sensitivity_population_800": 3407
+  },
+  {
+   "boundary_code": "6301100003",
+   "district": "士林區",
+   "village": "福林里",
+   "registered_population": 2750,
+   "metro_net_presence_500": 1877,
+   "daytime_sensitivity_population_500": 4627,
+   "metro_net_presence_800": 1621,
+   "daytime_sensitivity_population_800": 4371
+  },
+  {
+   "boundary_code": "6301100004",
+   "district": "士林區",
+   "village": "福德里",
+   "registered_population": 5186,
+   "metro_net_presence_500": 802,
+   "daytime_sensitivity_population_500": 5988,
+   "metro_net_presence_800": 550,
+   "daytime_sensitivity_population_800": 5736
+  },
+  {
+   "boundary_code": "6301100005",
+   "district": "士林區",
+   "village": "福志里",
+   "registered_population": 6880,
+   "metro_net_presence_500": 166,
+   "daytime_sensitivity_population_500": 7046,
+   "metro_net_presence_800": 335,
+   "daytime_sensitivity_population_800": 7215
+  },
+  {
+   "boundary_code": "6301100006",
+   "district": "士林區",
+   "village": "舊佳里",
+   "registered_population": 5422,
+   "metro_net_presence_500": 417,
+   "daytime_sensitivity_population_500": 5839,
+   "metro_net_presence_800": 268,
+   "daytime_sensitivity_population_800": 5690
+  },
+  {
+   "boundary_code": "6301100007",
+   "district": "士林區",
+   "village": "福佳里",
+   "registered_population": 7387,
+   "metro_net_presence_500": 281,
+   "daytime_sensitivity_population_500": 7668,
+   "metro_net_presence_800": 337,
+   "daytime_sensitivity_population_800": 7724
+  },
+  {
+   "boundary_code": "6301100008",
+   "district": "士林區",
+   "village": "後港里",
+   "registered_population": 7462,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 7462,
+   "metro_net_presence_800": 111,
+   "daytime_sensitivity_population_800": 7573
+  },
+  {
+   "boundary_code": "6301100009",
+   "district": "士林區",
+   "village": "福中里",
+   "registered_population": 6188,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 6188,
+   "metro_net_presence_800": 77,
+   "daytime_sensitivity_population_800": 6265
+  },
+  {
+   "boundary_code": "6301100010",
+   "district": "士林區",
+   "village": "前港里",
+   "registered_population": 4222,
+   "metro_net_presence_500": 301,
+   "daytime_sensitivity_population_500": 4523,
+   "metro_net_presence_800": 199,
+   "daytime_sensitivity_population_800": 4421
+  },
+  {
+   "boundary_code": "6301100011",
+   "district": "士林區",
+   "village": "百齡里",
+   "registered_population": 6247,
+   "metro_net_presence_500": 15,
+   "daytime_sensitivity_population_500": 6262,
+   "metro_net_presence_800": 75,
+   "daytime_sensitivity_population_800": 6322
+  },
+  {
+   "boundary_code": "6301100012",
+   "district": "士林區",
+   "village": "承德里",
+   "registered_population": 5119,
+   "metro_net_presence_500": 422,
+   "daytime_sensitivity_population_500": 5541,
+   "metro_net_presence_800": 173,
+   "daytime_sensitivity_population_800": 5292
+  },
+  {
+   "boundary_code": "6301100013",
+   "district": "士林區",
+   "village": "福華里",
+   "registered_population": 5750,
+   "metro_net_presence_500": 20,
+   "daytime_sensitivity_population_500": 5770,
+   "metro_net_presence_800": 85,
+   "daytime_sensitivity_population_800": 5835
+  },
+  {
+   "boundary_code": "6301100014",
+   "district": "士林區",
+   "village": "明勝里",
+   "registered_population": 4463,
+   "metro_net_presence_500": 29,
+   "daytime_sensitivity_population_500": 4492,
+   "metro_net_presence_800": 206,
+   "daytime_sensitivity_population_800": 4669
+  },
+  {
+   "boundary_code": "6301100015",
+   "district": "士林區",
+   "village": "福順里",
+   "registered_population": 5079,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 5079,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 5079
+  },
+  {
+   "boundary_code": "6301100016",
+   "district": "士林區",
+   "village": "富光里",
+   "registered_population": 5497,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 5497,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 5497
+  },
+  {
+   "boundary_code": "6301100017",
+   "district": "士林區",
+   "village": "葫蘆里",
+   "registered_population": 6917,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 6917,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 6917
+  },
+  {
+   "boundary_code": "6301100018",
+   "district": "士林區",
+   "village": "葫東里",
+   "registered_population": 3655,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 3655,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 3655
+  },
+  {
+   "boundary_code": "6301100019",
+   "district": "士林區",
+   "village": "社子里",
+   "registered_population": 5980,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 5980,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 5980
+  },
+  {
+   "boundary_code": "6301100020",
+   "district": "士林區",
+   "village": "社新里",
+   "registered_population": 8453,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 8453,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 8453
+  },
+  {
+   "boundary_code": "6301100021",
+   "district": "士林區",
+   "village": "社園里",
+   "registered_population": 6701,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 6701,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 6701
+  },
+  {
+   "boundary_code": "6301100022",
+   "district": "士林區",
+   "village": "永倫里",
+   "registered_population": 6402,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 6402,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 6402
+  },
+  {
+   "boundary_code": "6301100023",
+   "district": "士林區",
+   "village": "福安里",
+   "registered_population": 4514,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 4514,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 4514
+  },
+  {
+   "boundary_code": "6301100024",
+   "district": "士林區",
+   "village": "富洲里",
+   "registered_population": 5663,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 5663,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 5663
+  },
+  {
+   "boundary_code": "6301100025",
+   "district": "士林區",
+   "village": "岩山里",
+   "registered_population": 3179,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 3179,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 3179
+  },
+  {
+   "boundary_code": "6301100026",
+   "district": "士林區",
+   "village": "名山里",
+   "registered_population": 6813,
+   "metro_net_presence_500": -64,
+   "daytime_sensitivity_population_500": 6749,
+   "metro_net_presence_800": -61,
+   "daytime_sensitivity_population_800": 6752
+  },
+  {
+   "boundary_code": "6301100027",
+   "district": "士林區",
+   "village": "德行里",
+   "registered_population": 4286,
+   "metro_net_presence_500": -135,
+   "daytime_sensitivity_population_500": 4151,
+   "metro_net_presence_800": -69,
+   "daytime_sensitivity_population_800": 4217
+  },
+  {
+   "boundary_code": "6301100028",
+   "district": "士林區",
+   "village": "德華里",
+   "registered_population": 5179,
+   "metro_net_presence_500": -163,
+   "daytime_sensitivity_population_500": 5016,
+   "metro_net_presence_800": -151,
+   "daytime_sensitivity_population_800": 5028
+  },
+  {
+   "boundary_code": "6301100029",
+   "district": "士林區",
+   "village": "聖山里",
+   "registered_population": 4901,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 4901,
+   "metro_net_presence_800": -10,
+   "daytime_sensitivity_population_800": 4891
+  },
+  {
+   "boundary_code": "6301100030",
+   "district": "士林區",
+   "village": "忠誠里",
+   "registered_population": 5358,
+   "metro_net_presence_500": -68,
+   "daytime_sensitivity_population_500": 5290,
+   "metro_net_presence_800": -99,
+   "daytime_sensitivity_population_800": 5259
+  },
+  {
+   "boundary_code": "6301100031",
+   "district": "士林區",
+   "village": "芝山里",
+   "registered_population": 7127,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 7127,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 7127
+  },
+  {
+   "boundary_code": "6301100032",
+   "district": "士林區",
+   "village": "東山里",
+   "registered_population": 4810,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 4810,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 4810
+  },
+  {
+   "boundary_code": "6301100033",
+   "district": "士林區",
+   "village": "三玉里",
+   "registered_population": 5626,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 5626,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 5626
+  },
+  {
+   "boundary_code": "6301100034",
+   "district": "士林區",
+   "village": "蘭雅里",
+   "registered_population": 8401,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 8401,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 8401
+  },
+  {
+   "boundary_code": "6301100035",
+   "district": "士林區",
+   "village": "蘭興里",
+   "registered_population": 6103,
+   "metro_net_presence_500": -193,
+   "daytime_sensitivity_population_500": 5910,
+   "metro_net_presence_800": -275,
+   "daytime_sensitivity_population_800": 5828
+  },
+  {
+   "boundary_code": "6301100036",
+   "district": "士林區",
+   "village": "天福里",
+   "registered_population": 6102,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 6102,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 6102
+  },
+  {
+   "boundary_code": "6301100037",
+   "district": "士林區",
+   "village": "天祿里",
+   "registered_population": 4928,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 4928,
+   "metro_net_presence_800": -12,
+   "daytime_sensitivity_population_800": 4916
+  },
+  {
+   "boundary_code": "6301100038",
+   "district": "士林區",
+   "village": "天壽里",
+   "registered_population": 5153,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 5153,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 5153
+  },
+  {
+   "boundary_code": "6301100039",
+   "district": "士林區",
+   "village": "天和里",
+   "registered_population": 6997,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 6997,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 6997
+  },
+  {
+   "boundary_code": "6301100040",
+   "district": "士林區",
+   "village": "天山里",
+   "registered_population": 6581,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 6581,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 6581
+  },
+  {
+   "boundary_code": "6301100041",
+   "district": "士林區",
+   "village": "天玉里",
+   "registered_population": 8646,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 8646,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 8646
+  },
+  {
+   "boundary_code": "6301100042",
+   "district": "士林區",
+   "village": "天母里",
+   "registered_population": 6406,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 6406,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 6406
+  },
+  {
+   "boundary_code": "6301100043",
+   "district": "士林區",
+   "village": "永福里",
+   "registered_population": 1126,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 1126,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 1126
+  },
+  {
+   "boundary_code": "6301100044",
+   "district": "士林區",
+   "village": "公館里",
+   "registered_population": 1244,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 1244,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 1244
+  },
+  {
+   "boundary_code": "6301100045",
+   "district": "士林區",
+   "village": "新安里",
+   "registered_population": 1792,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 1792,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 1792
+  },
+  {
+   "boundary_code": "6301100046",
+   "district": "士林區",
+   "village": "陽明里",
+   "registered_population": 2872,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 2872,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 2872
+  },
+  {
+   "boundary_code": "6301100047",
+   "district": "士林區",
+   "village": "菁山里",
+   "registered_population": 1411,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 1411,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 1411
+  },
+  {
+   "boundary_code": "6301100048",
+   "district": "士林區",
+   "village": "平等里",
+   "registered_population": 1374,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 1374,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 1374
+  },
+  {
+   "boundary_code": "6301100049",
+   "district": "士林區",
+   "village": "溪山里",
+   "registered_population": 1425,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 1425,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 1425
+  },
+  {
+   "boundary_code": "6301100050",
+   "district": "士林區",
+   "village": "翠山里",
+   "registered_population": 2482,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 2482,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 2482
+  },
+  {
+   "boundary_code": "6301100051",
+   "district": "士林區",
+   "village": "臨溪里",
+   "registered_population": 2635,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 2635,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 2635
+  },
+  {
+   "boundary_code": "6301200001",
+   "district": "北投區",
+   "village": "建民里",
+   "registered_population": 4764,
+   "metro_net_presence_500": -150,
+   "daytime_sensitivity_population_500": 4614,
+   "metro_net_presence_800": -183,
+   "daytime_sensitivity_population_800": 4581
+  },
+  {
+   "boundary_code": "6301200002",
+   "district": "北投區",
+   "village": "文林里",
+   "registered_population": 4210,
+   "metro_net_presence_500": -231,
+   "daytime_sensitivity_population_500": 3979,
+   "metro_net_presence_800": -52,
+   "daytime_sensitivity_population_800": 4158
+  },
+  {
+   "boundary_code": "6301200003",
+   "district": "北投區",
+   "village": "石牌里",
+   "registered_population": 4911,
+   "metro_net_presence_500": -348,
+   "daytime_sensitivity_population_500": 4563,
+   "metro_net_presence_800": -73,
+   "daytime_sensitivity_population_800": 4838
+  },
+  {
+   "boundary_code": "6301200004",
+   "district": "北投區",
+   "village": "福興里",
+   "registered_population": 6945,
+   "metro_net_presence_500": 134,
+   "daytime_sensitivity_population_500": 7079,
+   "metro_net_presence_800": 19,
+   "daytime_sensitivity_population_800": 6964
+  },
+  {
+   "boundary_code": "6301200005",
+   "district": "北投區",
+   "village": "榮光里",
+   "registered_population": 7417,
+   "metro_net_presence_500": 94,
+   "daytime_sensitivity_population_500": 7511,
+   "metro_net_presence_800": -79,
+   "daytime_sensitivity_population_800": 7338
+  },
+  {
+   "boundary_code": "6301200006",
+   "district": "北投區",
+   "village": "榮華里",
+   "registered_population": 7238,
+   "metro_net_presence_500": 3,
+   "daytime_sensitivity_population_500": 7241,
+   "metro_net_presence_800": 39,
+   "daytime_sensitivity_population_800": 7277
+  },
+  {
+   "boundary_code": "6301200007",
+   "district": "北投區",
+   "village": "裕民里",
+   "registered_population": 7547,
+   "metro_net_presence_500": -264,
+   "daytime_sensitivity_population_500": 7283,
+   "metro_net_presence_800": -73,
+   "daytime_sensitivity_population_800": 7474
+  },
+  {
+   "boundary_code": "6301200008",
+   "district": "北投區",
+   "village": "振華里",
+   "registered_population": 7204,
+   "metro_net_presence_500": 191,
+   "daytime_sensitivity_population_500": 7395,
+   "metro_net_presence_800": 78,
+   "daytime_sensitivity_population_800": 7282
+  },
+  {
+   "boundary_code": "6301200009",
+   "district": "北投區",
+   "village": "永和里",
+   "registered_population": 9164,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 9164,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 9164
+  },
+  {
+   "boundary_code": "6301200010",
+   "district": "北投區",
+   "village": "永欣里",
+   "registered_population": 8145,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 8145,
+   "metro_net_presence_800": 63,
+   "daytime_sensitivity_population_800": 8208
+  },
+  {
+   "boundary_code": "6301200011",
+   "district": "北投區",
+   "village": "永明里",
+   "registered_population": 4675,
+   "metro_net_presence_500": 192,
+   "daytime_sensitivity_population_500": 4867,
+   "metro_net_presence_800": 22,
+   "daytime_sensitivity_population_800": 4697
+  },
+  {
+   "boundary_code": "6301200012",
+   "district": "北投區",
+   "village": "東華里",
+   "registered_population": 4205,
+   "metro_net_presence_500": -544,
+   "daytime_sensitivity_population_500": 3661,
+   "metro_net_presence_800": -315,
+   "daytime_sensitivity_population_800": 3890
+  },
+  {
+   "boundary_code": "6301200013",
+   "district": "北投區",
+   "village": "吉利里",
+   "registered_population": 6931,
+   "metro_net_presence_500": 207,
+   "daytime_sensitivity_population_500": 7138,
+   "metro_net_presence_800": -243,
+   "daytime_sensitivity_population_800": 6688
+  },
+  {
+   "boundary_code": "6301200014",
+   "district": "北投區",
+   "village": "吉慶里",
+   "registered_population": 5246,
+   "metro_net_presence_500": 43,
+   "daytime_sensitivity_population_500": 5289,
+   "metro_net_presence_800": 72,
+   "daytime_sensitivity_population_800": 5318
+  },
+  {
+   "boundary_code": "6301200015",
+   "district": "北投區",
+   "village": "尊賢里",
+   "registered_population": 4575,
+   "metro_net_presence_500": -352,
+   "daytime_sensitivity_population_500": 4223,
+   "metro_net_presence_800": -456,
+   "daytime_sensitivity_population_800": 4119
+  },
+  {
+   "boundary_code": "6301200016",
+   "district": "北投區",
+   "village": "立賢里",
+   "registered_population": 5299,
+   "metro_net_presence_500": -204,
+   "daytime_sensitivity_population_500": 5095,
+   "metro_net_presence_800": -282,
+   "daytime_sensitivity_population_800": 5017
+  },
+  {
+   "boundary_code": "6301200017",
+   "district": "北投區",
+   "village": "立農里",
+   "registered_population": 9251,
+   "metro_net_presence_500": -1772,
+   "daytime_sensitivity_population_500": 7479,
+   "metro_net_presence_800": -1208,
+   "daytime_sensitivity_population_800": 8043
+  },
+  {
+   "boundary_code": "6301200018",
+   "district": "北投區",
+   "village": "八仙里",
+   "registered_population": 5206,
+   "metro_net_presence_500": -159,
+   "daytime_sensitivity_population_500": 5047,
+   "metro_net_presence_800": -140,
+   "daytime_sensitivity_population_800": 5066
+  },
+  {
+   "boundary_code": "6301200019",
+   "district": "北投區",
+   "village": "洲美里",
+   "registered_population": 2340,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 2340,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 2340
+  },
+  {
+   "boundary_code": "6301200020",
+   "district": "北投區",
+   "village": "奇岩里",
+   "registered_population": 11027,
+   "metro_net_presence_500": -672,
+   "daytime_sensitivity_population_500": 10355,
+   "metro_net_presence_800": -1024,
+   "daytime_sensitivity_population_800": 10003
+  },
+  {
+   "boundary_code": "6301200021",
+   "district": "北投區",
+   "village": "清江里",
+   "registered_population": 8123,
+   "metro_net_presence_500": -910,
+   "daytime_sensitivity_population_500": 7213,
+   "metro_net_presence_800": -1547,
+   "daytime_sensitivity_population_800": 6576
+  },
+  {
+   "boundary_code": "6301200022",
+   "district": "北投區",
+   "village": "中央里",
+   "registered_population": 7475,
+   "metro_net_presence_500": -3707,
+   "daytime_sensitivity_population_500": 3768,
+   "metro_net_presence_800": -1342,
+   "daytime_sensitivity_population_800": 6133
+  },
+  {
+   "boundary_code": "6301200023",
+   "district": "北投區",
+   "village": "長安里",
+   "registered_population": 5758,
+   "metro_net_presence_500": 89,
+   "daytime_sensitivity_population_500": 5847,
+   "metro_net_presence_800": -687,
+   "daytime_sensitivity_population_800": 5071
+  },
+  {
+   "boundary_code": "6301200024",
+   "district": "北投區",
+   "village": "大同里",
+   "registered_population": 5591,
+   "metro_net_presence_500": -1390,
+   "daytime_sensitivity_population_500": 4201,
+   "metro_net_presence_800": -599,
+   "daytime_sensitivity_population_800": 4992
+  },
+  {
+   "boundary_code": "6301200025",
+   "district": "北投區",
+   "village": "溫泉里",
+   "registered_population": 6110,
+   "metro_net_presence_500": 55,
+   "daytime_sensitivity_population_500": 6165,
+   "metro_net_presence_800": -843,
+   "daytime_sensitivity_population_800": 5267
+  },
+  {
+   "boundary_code": "6301200026",
+   "district": "北投區",
+   "village": "林泉里",
+   "registered_population": 3007,
+   "metro_net_presence_500": 27,
+   "daytime_sensitivity_population_500": 3034,
+   "metro_net_presence_800": 41,
+   "daytime_sensitivity_population_800": 3048
+  },
+  {
+   "boundary_code": "6301200027",
+   "district": "北投區",
+   "village": "中心里",
+   "registered_population": 6279,
+   "metro_net_presence_500": 89,
+   "daytime_sensitivity_population_500": 6368,
+   "metro_net_presence_800": -31,
+   "daytime_sensitivity_population_800": 6248
+  },
+  {
+   "boundary_code": "6301200028",
+   "district": "北投區",
+   "village": "中庸里",
+   "registered_population": 3647,
+   "metro_net_presence_500": 41,
+   "daytime_sensitivity_population_500": 3688,
+   "metro_net_presence_800": -166,
+   "daytime_sensitivity_population_800": 3481
+  },
+  {
+   "boundary_code": "6301200029",
+   "district": "北投區",
+   "village": "開明里",
+   "registered_population": 6096,
+   "metro_net_presence_500": 36,
+   "daytime_sensitivity_population_500": 6132,
+   "metro_net_presence_800": 47,
+   "daytime_sensitivity_population_800": 6143
+  },
+  {
+   "boundary_code": "6301200030",
+   "district": "北投區",
+   "village": "中和里",
+   "registered_population": 4529,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 4529,
+   "metro_net_presence_800": 8,
+   "daytime_sensitivity_population_800": 4537
+  },
+  {
+   "boundary_code": "6301200031",
+   "district": "北投區",
+   "village": "智仁里",
+   "registered_population": 5518,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 5518,
+   "metro_net_presence_800": 5,
+   "daytime_sensitivity_population_800": 5523
+  },
+  {
+   "boundary_code": "6301200032",
+   "district": "北投區",
+   "village": "秀山里",
+   "registered_population": 3008,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 3008,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 3008
+  },
+  {
+   "boundary_code": "6301200033",
+   "district": "北投區",
+   "village": "文化里",
+   "registered_population": 3714,
+   "metro_net_presence_500": 4,
+   "daytime_sensitivity_population_500": 3718,
+   "metro_net_presence_800": -252,
+   "daytime_sensitivity_population_800": 3462
+  },
+  {
+   "boundary_code": "6301200034",
+   "district": "北投區",
+   "village": "豐年里",
+   "registered_population": 3883,
+   "metro_net_presence_500": -467,
+   "daytime_sensitivity_population_500": 3416,
+   "metro_net_presence_800": -584,
+   "daytime_sensitivity_population_800": 3299
+  },
+  {
+   "boundary_code": "6301200035",
+   "district": "北投區",
+   "village": "稻香里",
+   "registered_population": 5375,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 5375,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 5375
+  },
+  {
+   "boundary_code": "6301200036",
+   "district": "北投區",
+   "village": "桃源里",
+   "registered_population": 5605,
+   "metro_net_presence_500": -1099,
+   "daytime_sensitivity_population_500": 4506,
+   "metro_net_presence_800": -951,
+   "daytime_sensitivity_population_800": 4654
+  },
+  {
+   "boundary_code": "6301200037",
+   "district": "北投區",
+   "village": "一德里",
+   "registered_population": 8499,
+   "metro_net_presence_500": 3104,
+   "daytime_sensitivity_population_500": 11603,
+   "metro_net_presence_800": 2470,
+   "daytime_sensitivity_population_800": 10969
+  },
+  {
+   "boundary_code": "6301200038",
+   "district": "北投區",
+   "village": "關渡里",
+   "registered_population": 9949,
+   "metro_net_presence_500": 627,
+   "daytime_sensitivity_population_500": 10576,
+   "metro_net_presence_800": 972,
+   "daytime_sensitivity_population_800": 10921
+  },
+  {
+   "boundary_code": "6301200039",
+   "district": "北投區",
+   "village": "泉源里",
+   "registered_population": 2178,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 2178,
+   "metro_net_presence_800": 4,
+   "daytime_sensitivity_population_800": 2182
+  },
+  {
+   "boundary_code": "6301200040",
+   "district": "北投區",
+   "village": "湖山里",
+   "registered_population": 1388,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 1388,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 1388
+  },
+  {
+   "boundary_code": "6301200041",
+   "district": "北投區",
+   "village": "大屯里",
+   "registered_population": 1121,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 1121,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 1121
+  },
+  {
+   "boundary_code": "6301200042",
+   "district": "北投區",
+   "village": "湖田里",
+   "registered_population": 817,
+   "metro_net_presence_500": 0,
+   "daytime_sensitivity_population_500": 817,
+   "metro_net_presence_800": 0,
+   "daytime_sensitivity_population_800": 817
+  }
+ ]
+}

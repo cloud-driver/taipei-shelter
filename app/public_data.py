@@ -66,6 +66,14 @@ SOURCES = {
         'published_version': '見路網快照timestamp',
         'license': 'ODbL 1.0',
     },
+    'osm_reviewed': {
+        'title': 'OSM 公園面代表點（逐筆人工審核）',
+        'agency': 'OpenStreetMap contributors；安行專案人工審核',
+        'page': 'https://www.openstreetmap.org/copyright',
+        'url': 'https://overpass-api.de/api/interpreter',
+        'published_version': '見 data/public/reviewed-coordinates.json',
+        'license': 'ODbL 1.0',
+    },
 }
 
 
@@ -99,6 +107,9 @@ def csv_rows(raw):
     raise ValueError('Unsupported published file encoding')
 
 
+YES_NO = {'是': True, '否': False}
+
+
 def number(value):
     value = str(value or '').replace(',', '').strip()
     try:
@@ -106,6 +117,16 @@ def number(value):
         return n if n >= 0 else None
     except ValueError:
         return None
+
+
+def decimal(value):
+    """Parse a published non-negative decimal such as an area in m²; None when absent."""
+    value = str(value or '').replace(',', '').strip()
+    try:
+        n = float(value)
+    except ValueError:
+        return None
+    return n if n >= 0 else None
 
 
 def valid_coordinate(lat, lon):
@@ -189,7 +210,13 @@ def canonical_name(value):
     return re.sub(r'[\s()（）·・]', '', value)
 
 
-def make_catalog(raw_dir, pois=None):
+def make_catalog(raw_dir, pois=None, reviewed=None):
+    """Build the catalog from raw official files.
+
+    ``reviewed`` maps a registry id to a person-confirmed coordinate (see
+    ``data/public/reviewed-coordinates.json``). It is used only when no official or same-name
+    match was found, never to override one.
+    """
     raw_dir = Path(raw_dir)
     issues = []
     items = []
@@ -317,6 +344,22 @@ def make_catalog(raw_dir, pois=None):
                     point = (statistics.median(lats), statistics.median(lons))
                     source = 'osm'
                     method = 'OSM 同名設施匹配位置，非已查核入口'
+        review = (reviewed or {}).get(row['收容所編號'])
+        if review and point:
+            issues.append(
+                {
+                    'source': 'reviewed',
+                    'id': row['收容所編號'],
+                    'name': name,
+                    'reason': '已有其他來源座標，人工審核座標未使用',
+                }
+            )
+        elif review:
+            point = (review['lat'], review['lon'])
+            source = 'osm_reviewed'
+            method = (
+                f'人工審核 OSM {review["osm"]} 公園面代表點（{review["reviewed_at"]}），非入口查核'
+            )
         role = {'是': 'primary', '備用': 'backup'}.get(row.get('震災'), 'not_applicable')
         suspended = '暫停用' in name or '暫停用' in row.get('備考', '')
         items.append(
@@ -338,12 +381,20 @@ def make_catalog(raw_dir, pois=None):
                 'status': 'closed' if suspended else 'unknown',
                 'notes': row.get('備考', ''),
                 'suspended': suspended,
-                'accessible_facility': {'是': True, '否': False}.get(row.get('無障礙設施')),
+                # Indoor/outdoor split the two scenarios (docs/SCENARIOS.md). A site may be both.
+                'indoor': YES_NO.get(row.get('室內')),
+                'outdoor': YES_NO.get(row.get('室外')),
+                'facility_type': row.get('類型') or None,
+                'service_area': row.get('服務里別') or None,
+                'floor_area_m2': decimal(row.get('收容所面積(平方公尺)')),
+                'accessible_facility': YES_NO.get(row.get('無障礙設施')),
                 'entrance_verified': False,
                 'source': 'education',
                 'coordinate_source': source,
                 'coordinate_method': method,
-                'location_quality': 'matched' if point else 'unlocated',
+                'location_quality': (
+                    'reviewed' if source == 'osm_reviewed' else 'matched' if point else 'unlocated'
+                ),
             }
         )
     park_districts = {
@@ -376,6 +427,10 @@ def make_catalog(raw_dir, pois=None):
                 'earthquake': True,
                 'earthquake_role': 'disaster_park',
                 'status': 'unknown',
+                # A disaster park is open ground by definition; the parks API has no such field.
+                'indoor': False,
+                'outdoor': True,
+                'facility_type': '防災公園',
                 'accessible_facility': None,
                 'entrance_verified': False,
                 'source': 'parks',

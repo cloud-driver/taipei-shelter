@@ -1,0 +1,3894 @@
+openapi: 3.1.0
+info:
+  title: 安行 ANXING App API
+  version: 0.2.0
+  description: 臺北市 App 整合契約，涵蓋地震報告同步與演練導航。業務規則與驗收見 ANXING-API-v0.2.md。
+servers:
+- url: /api/v1
+  description: 由部署環境提供 HTTPS 主機名稱。
+security:
+- AppBearer: []
+tags:
+- name: 帳號
+- name: 推播
+- name: 事件
+- name: 地震
+- name: 場所
+- name: 導航
+- name: 報到
+- name: 路況
+- name: 管理
+- name: 部署
+paths:
+  /health:
+    get:
+      tags:
+      - 部署
+      operationId: getHealth
+      summary: 檢查 API 就緒狀態
+      description: 供 Linux 健康檢查。資料庫和已設定的路網快照可讀時回 200。
+      responses:
+        '200':
+          description: 服務就緒
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+              example:
+                status: ready
+                api_version: 0.2.0
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: 含使用者資料時使用 no-store。
+        '429':
+          $ref: '#/components/responses/HTTP429'
+        '503':
+          $ref: '#/components/responses/HTTP503'
+      security: []
+  /auth/google:
+    post:
+      tags:
+      - 帳號
+      operationId: signInWithGoogle
+      summary: 用 Google 登入
+      description: 用官方登入 SDK 取得 Google ID token。後端驗證後建立或取得使用者，簽發綁定此安裝 ID 的 App 工作階段。
+      responses:
+        '200':
+          description: 登入完成
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+              example:
+                token_type: Bearer
+                access_token: example_access_token
+                access_expires_at: '2027-01-11T02:19:00Z'
+                refresh_token: example_refresh_token
+                refresh_expires_at: '2027-02-10T02:04:00Z'
+                user:
+                  user_id: 9dd1a61b-5379-4dca-923f-4b4be53d2178
+                  role: member
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: 含使用者資料時使用 no-store。
+        '400':
+          $ref: '#/components/responses/HTTP400'
+        '401':
+          $ref: '#/components/responses/HTTP401'
+        '403':
+          $ref: '#/components/responses/HTTP403'
+        '422':
+          $ref: '#/components/responses/HTTP422'
+        '429':
+          $ref: '#/components/responses/HTTP429'
+        '503':
+          $ref: '#/components/responses/HTTP503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GoogleLogin'
+            example:
+              id_token: example_google_id_token
+              device_id: 0f508894-c2ed-4a5f-aeff-50f83b5d0c56
+      security: []
+      x-error-codes:
+        '401':
+        - GOOGLE_TOKEN_INVALID
+        '403':
+        - ACCOUNT_DISABLED
+  /auth/refresh:
+    post:
+      tags:
+      - 帳號
+      operationId: refreshSession
+      summary: 更新 App 工作階段
+      description: 用目前的 refresh token 取得並輪替兩種 token。App 同一時間只送一個刷新請求。
+      responses:
+        '200':
+          description: 工作階段已更新
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+              example:
+                token_type: Bearer
+                access_token: example_new_access_token
+                access_expires_at: '2027-01-11T02:34:00Z'
+                refresh_token: example_new_refresh_token
+                refresh_expires_at: '2027-02-10T02:04:00Z'
+                user:
+                  user_id: 9dd1a61b-5379-4dca-923f-4b4be53d2178
+                  role: member
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: 含使用者資料時使用 no-store。
+        '400':
+          $ref: '#/components/responses/HTTP400'
+        '401':
+          $ref: '#/components/responses/HTTP401'
+        '422':
+          $ref: '#/components/responses/HTTP422'
+        '429':
+          $ref: '#/components/responses/HTTP429'
+        '503':
+          $ref: '#/components/responses/HTTP503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+            example:
+              refresh_token: example_refresh_token
+      security: []
+      x-error-codes:
+        '401':
+        - REFRESH_INVALID
+  /auth/logout:
+    post:
+      tags:
+      - 帳號
+      operationId: signOut
+      summary: 登出目前裝置
+      description: 撤銷目前工作階段，並解除同一帳號在此裝置的推播註冊。
+      responses:
+        '204':
+          description: 已登出
+        '401':
+          $ref: '#/components/responses/HTTP401'
+        '429':
+          $ref: '#/components/responses/HTTP429'
+        '503':
+          $ref: '#/components/responses/HTTP503'
+      x-error-codes:
+        '401':
+        - AUTH_REQUIRED
+        - SESSION_EXPIRED
+  /me:
+    get:
+      tags:
+      - 帳號
+      operationId: getCurrentUser
+      summary: 取得目前使用者
+      description: 供 App 啟動或恢復時確認登入狀態與角色。
+      responses:
+        '200':
+          description: 目前使用者
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              example:
+                user_id: 9dd1a61b-5379-4dca-923f-4b4be53d2178
+                role: member
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: 含使用者資料時使用 no-store。
+        '401':
+          $ref: '#/components/responses/HTTP401'
+        '429':
+          $ref: '#/components/responses/HTTP429'
+        '503':
+          $ref: '#/components/responses/HTTP503'
+      x-error-codes:
+        '401':
+        - AUTH_REQUIRED
+        - SESSION_EXPIRED
+  /devices/{device_id}:
+    put:
+      tags:
+      - 推播
+      operationId: registerPushDevice
+      summary: 註冊或更新推播裝置
+      description: 取得通知權限及 FCM token 後寫入。地震推播獨立開關。FCM token 或偏好更新時用同一路徑覆寫。
+      responses:
+        '200':
+          description: 註冊完成
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+              example:
+                device_id: 0f508894-c2ed-4a5f-aeff-50f83b5d0c56
+                platform: android
+                registered_at: '2027-01-11T02:04:00Z'
+                earthquake_notifications: true
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: 含使用者資料時使用 no-store。
+        '400':
+          $ref: '#/components/responses/HTTP400'
+        '401':
+          $ref: '#/components/responses/HTTP401'
+        '403':
+          $ref: '#/components/responses/HTTP403'
+        '422':
+          $ref: '#/components/responses/HTTP422'
+        '429':
+          $ref: '#/components/responses/HTTP429'
+        '503':
+          $ref: '#/components/responses/HTTP503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeviceInput'
+            example:
+              platform: android
+              push_token: example_fcm_token
+              earthquake_notifications: true
+      parameters:
+      - name: device_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: 與登入時相同的 App 安裝 ID。
+      x-error-codes:
+        '401':
+        - AUTH_REQUIRED
+        - SESSION_EXPIRED
+    delete:
+      tags:
+      - 推播
+      operationId: removePushDevice
+      summary: 移除推播註冊
+      description: 通知權限關閉或停用推播時呼叫。該裝置尚未註冊時仍回 204。
+      responses:
+        '204':
+          description: 推播註冊已移除
+        '401':
+          $ref: '#/components/responses/HTTP401'
+        '403':
+          $ref: '#/components/responses/HTTP403'
+        '422':
+          $ref: '#/components/responses/HTTP422'
+        '429':
+          $ref: '#/components/responses/HTTP429'
+        '503':
+          $ref: '#/components/responses/HTTP503'
+      parameters:
+      - name: device_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: 與登入時相同的 App 安裝 ID。
+      x-error-codes:
+        '401':
+        - AUTH_REQUIRED
+        - SESSION_EXPIRED
+  /events/active:
+    get:
+      tags:
+      - 事件
+      operationId: getActiveEvent
+      summary: 取得目前演練事件
+      description: 回傳目前事件、固定的路網與名冊版本、路線狀態版本及本次演練參數。
+      responses:
+        '200':
+          description: 目前演練事件
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+              example:
+                event_id: 5666f19d-0527-40c6-a120-7f717ed34666
+                mode: drill
+                title: 臺北市避難演練
+                starts_at: '2027-01-11T01:30:00Z'
+                ends_at: '2027-01-11T05:00:00Z'
+                graph_version: osm-demo-20270111
+                catalog_version: shelters-demo-20270111
+                routing_revision: 12
+                policy:
+                  crowd_level_5_threshold: 3
+                  crowd_window_seconds: 900
+                  rating_window_seconds: 1800
+                  route_lifetime_seconds: 3600
+                  congestion_ttl_seconds: 1800
+                  congestion_multiplier: 2
+                  route_poll_seconds: 15
+                  road_congestion_high_multiplier: 2.5
+                  road_congestion_reporter_threshold: 2
+                  road_congestion_level_threshold: 4
+                  arrival_radius_m: 75
+                  departure_radius_m: 120
+                  gps_max_accuracy_m: 30
+                  gps_max_age_seconds: 60
+                  gps_min_sample_gap_seconds: 5
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: 含使用者資料時使用 no-store。
+        '401':
+          $ref: '#/components/responses/HTTP401'
+        '404':
+          $ref: '#/components/responses/HTTP404'
+        '429':
+          $ref: '#/components/responses/HTTP429'
+        '503':
+          $ref: '#/components/responses/HTTP503'
+      x-error-codes:
+        '401':
+        - AUTH_REQUIRED
+        - SESSION_EXPIRED
+        '404':
+        - NO_ACTIVE_EVENT
+  /earthquakes:
+    get:
+      tags:
+      - 地震
+      operationId: listEarthquakes
+      summary: 查詢氣象署地震報告
+      description: 依發震時間由新到舊回傳同步結果。taipei_only 為 true 時只列氣象署有回報臺北市震度大於 0 的地震。
+      responses:
+        '200':
+          description: 地震報告列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EarthquakePage'
+              example:
+                items:
+                - earthquake_id: 352d5c40-e9f7-465a-8672-b9660b521d25
+                  source: CWA
+                  source_dataset: E-A0015-001
+                  source_report_no: '116001'
+                  source_url: null
+                  occurred_at: '2027-01-11T01:55:00Z'
+                  issued_at: '2027-01-11T01:58:00Z'
+                  synced_at: '2027-01-11T01:59:00Z'
+                  version: 1
+                  epicenter:
+                    lat: 24.12
+                    lon: 121.75
+                  location_text: 臺灣東部海域（範例）
+                  magnitude: 5.1
+                  magnitude_type: ML
+                  depth_km: 22.4
+                  intensities:
+                  - area: 臺北市地區
+                    county: 臺北市
+                    intensity: '2'
+                  - area: 花蓮縣地區
+                    county: 花蓮縣
+                    intensity: '4'
+                next_cursor: null
+                last_complete_sync_at: '2027-01-11T02:04:00Z'
+                sync_status: fresh
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: 含使用者資料時使用 no-store。
+        '400':
+          $ref: '#/components/responses/HTTP400'
+        '401':
+          $ref: '#/components/responses/HTTP401'
+        '422':
+          $ref: '#/components/responses/HTTP422'
+        '429':
+          $ref: '#/components/responses/HTTP429'
+        '503':
+          $ref: '#/components/responses/HTTP503'
+      parameters:
+      - name: taipei_only
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+        description: 只顯示臺北市有感報告。
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+        description: 每頁筆數。
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 512
+        description: 前次回傳的 next_cursor。
+      x-error-codes:
+        '401':
+        - AUTH_REQUIRED
+        - SESSION_EXPIRED
+  /earthquakes/{earthquake_id}:
+    get:
+      tags:
+      - 地震
+      operationId: getEarthquake
+      summary: 取得地震報告明細
+      description: 包含發震時間、震央、規模、深度、各地區震度及來源。可用於地震報告推播開啟頁。
+      responses:
+        '200':
+          description: 地震報告明細
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Earthquake'
+              example:
+                earthquake_id: 352d5c40-e9f7-465a-8672-b9660b521d25
+                source: CWA
+                source_dataset: E-A0015-001
+                source_report_no: '116001'
+                source_url: null
+                occurred_at: '2027-01-11T01:55:00Z'
+                issued_at: '2027-01-11T01:58:00Z'
+                synced_at: '2027-01-11T01:59:00Z'
+                version: 1
+                epicenter:
+                  lat: 24.12
+                  lon: 121.75
+                location_text: 臺灣東部海域（範例）
+                magnitude: 5.1
+                magnitude_type: ML
+                depth_km: 22.4
+                intensities:
+                - area: 臺北市地區
+                  county: 臺北市
+                  intensity: '2'
+                - area: 花蓮縣地區
+                  county: 花蓮縣
+                  intensity: '4'
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: 含使用者資料時使用 no-store。
+        '401':
+          $ref: '#/components/responses/HTTP401'
+        '404':
+          $ref: '#/components/responses/HTTP404'
+        '422':
+          $ref: '#/components/responses/HTTP422'
+        '429':
+          $ref: '#/components/responses/HTTP429'
+        '503':
+          $ref: '#/components/responses/HTTP503'
+      parameters:
+      - name: earthquake_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: 安行地震報告 ID。
+      x-error-codes:
+        '401':
+        - AUTH_REQUIRED
+        - SESSION_EXPIRED
+  /shelters:
+    get:
+      tags:
+      - 場所
+      operationId: listShelters
+      summary: 查詢演練場所
+      description: 依行政區選填篩選，回傳場所狀態及是否可選為導航目的地。首次請求省略游標。
+      responses:
+        '200':
+          description: 場所列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShelterPage'
+              example:
+                items:
+                - shelter_id: drill-shelter-01
+                  name: 演練場所 A
+                  district: 大安區
+                  location:
+                    lat: 25.0426
+                    lon: 121.5348
+                  operational_status: open
+                  status_source: drill
+                  crowd_status: unknown
+                  navigation_enabled: true
+                  navigation_disabled_reason: null
+                  entrance_step_free: unknown
+                  status_updated_at: '2027-01-11T02:04:00Z'
+                  entrance:
+                    location:
+                      lat: 25.0426
+                      lon: 121.5348
+                    stairs: unknown
+                    verification: map_reference
+                    source: OSM 演練入口
+                    verified_at: null
+                next_cursor: null
+                routing_revision: 12
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: 含使用者資料時使用 no-store。
+        '400':
+          $ref: '#/components/responses/HTTP400'
+        '401':
+          $ref: '#/components/responses/HTTP401'
+        '404':
+          $ref: '#/components/responses/HTTP404'
+        '409':
+          $ref: '#/components/responses/HTTP409'
+        '422':
+          $ref: '#/components/responses/HTTP422'
+        '429':
+          $ref: '#/components/responses/HTTP429'
+        '503':
+          $ref: '#/components/responses/HTTP503'
+      parameters:
+      - name: event_id
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: 目前演練事件 ID。
+      - name: district
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - 北投區
+          - 士林區
+          - 內湖區
+          - 中山區
+          - 松山區
+          - 南港區
+          - 信義區
+          - 大安區
+          - 中正區
+          - 萬華區
+          - 大同區
+          - 文山區
+        description: 臺北市行政區。
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+        description: 每頁筆數。
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 512
+        description: 前次回傳的 next_cursor。
+      x-error-codes:
+        '401':
+        - AUTH_REQUIRED
+        - SESSION_EXPIRED
+        '409':
+        - EVENT_NOT_ACTIVE
+  /shelters/{shelter_id}/occupancy:
+    get:
+      tags:
+      - 場所
+      operationId: getShelterOccupancy
+      summary: 查詢避難所在場帳號與擁擠統計
+      description: 回傳已到達尚未離開的 App 帳號數、1–5 級彙總及目前推薦狀態。
+      responses:
+        '200':
+          description: 場所即時統計
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShelterOccupancy'
+              example:
+                event_id: 5666f19d-0527-40c6-a120-7f717ed34666
+                shelter_id: drill-shelter-01
+                active_app_users: 4
+                rating_counts:
+                  level_1: 0
+                  level_2: 0
+                  level_3: 0
+                  level_4: 0
+                  level_5: 3
+                rating_window_started_at: '2027-01-11T01:55:00Z'
+                crowd_status: paused
+                navigation_enabled: false
+                routing_revision: 13
+                as_of: '2027-01-11T02:10:00Z'
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: 含使用者資料時使用 no-store。
+        '401':
+          $ref: '#/components/responses/HTTP401'
+        '404':
+          $ref: '#/components/responses/HTTP404'
+        '409':
+          $ref: '#/components/responses/HTTP409'
+        '422':
+          $ref: '#/components/responses/HTTP422'
+        '429':
+          $ref: '#/components/responses/HTTP429'
+        '503':
+          $ref: '#/components/responses/HTTP503'
+      parameters:
+      - name: shelter_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[A-Za-z0-9._:-]+$
+          minLength: 1
+          maxLength: 120
+        description: 名冊場所 ID。
+      - name: event_id
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: 目前演練事件 ID。
+      x-error-codes:
+        '401':
+        - AUTH_REQUIRED
+        - SESSION_EXPIRED
+        '409':
+        - EVENT_NOT_ACTIVE
+  /routes:
+    post:
+      tags:
+      - 導航
+      operationId: createRoute
+      summary: 建立 App 內步行路線或重算
+      description: 省略目的地時選最近的可導航場所。重算帶目前位置與 previous_route_id；成功後才取代舊路線。
+      responses:
+        '201':
+          description: 已建立路線
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Route'
+              example:
+                route_id: 7cbd4486-dc72-4f1a-8616-8e44af268546
+                event_id: 5666f19d-0527-40c6-a120-7f717ed34666
+                shelter_id: drill-shelter-01
+                shelter_name: 演練場所 A
+                graph_version: osm-demo-20270111
+                routing_revision: 12
+                status: active
+                reroute_reason: null
+                check_in_id: null
+                distance_m: 88.5
+                duration_seconds: 74
+                geometry:
+                  type: LineString
+                  coordinates:
+                  - - 121.5354
+                    - 25.0422
+                  - - 121.5348
+                    - 25.0426
+                steps:
+                - name: 演練步道
+                  start:
+                    lat: 25.0422
+                    lon: 121.5354
+                  maneuver: depart
+                  distance_m: 88.5
+                  edge_ids:
+                  - sample-edge-01
+                  has_stairs: false
+                warnings:
+                - 入口條件待查核。
+                attribution: © OpenStreetMap contributors
+                created_at: '2027-01-11T02:04:00Z'
+                valid_until: '2027-01-11T03:04:00Z'
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: 含使用者資料時使用 no-store。
+        '400':
+          $ref: '#/components/responses/HTTP400'
+        '401':
+          $ref: '#/components/responses/HTTP401'
+        '404':
+          $ref: '#/components/responses/HTTP404'
+        '409':
+          $ref: '#/components/responses/HTTP409'
+        '422':
+          $ref: '#/components/responses/HTTP422'
+        '429':
+          $ref: '#/components/responses/HTTP429'
+        '503':
+          $ref: '#/components/responses/HTTP503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RouteInput'
+            example:
+              event_id: 5666f19d-0527-40c6-a120-7f717ed34666
+              origin:
+                lat: 25.0422
+                lon: 121.5354
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: 一次操作一個 UUID，重送同一操作時沿用。
+      x-error-codes:
+        '401':
+        - AUTH_REQUIRED
+        - SESSION_EXPIRED
+        '409':
+        - EVENT_NOT_ACTIVE
+        - DESTINATION_UNAVAILABLE
+        - NO_ROUTE
+        - ROUTE_NOT_ACTIVE
+        - ROUTING_STATE_CHANGED
+        - IDEMPOTENCY_KEY_REUSED
+        - REQUEST_IN_PROGRESS
+        '422':
+        - OUTSIDE_TAIPEI
+  /routes/{route_id}:
+    get:
+      tags:
+      - 導航
+      operationId: getRoute
+      summary: 取得本人的路線及目前狀態
+      description: 原路線幾何會保留。App 依 status 判斷是否繼續顯示既有路線或提示改道。
+      responses:
+        '200':
+          description: 目前路線狀態
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Route'
+              example:
+                route_id: 7cbd4486-dc72-4f1a-8616-8e44af268546
+                event_id: 5666f19d-0527-40c6-a120-7f717ed34666
+                shelter_id: drill-shelter-01
+                shelter_name: 演練場所 A
+                graph_version: osm-demo-20270111
+                routing_revision: 13
+                status: reroute_required
+                reroute_reason: road_closed
+                check_in_id: null
+                distance_m: 88.5
+                duration_seconds: 74
+                geometry:
+                  type: LineString
+                  coordinates:
+                  - - 121.5354
+                    - 25.0422
+                  - - 121.5348
+                    - 25.0426
+                steps:
+                - name: 演練步道
+                  start:
+                    lat: 25.0422
+                    lon: 121.5354
+                  maneuver: depart
+                  distance_m: 88.5
+                  edge_ids:
+                  - sample-edge-01
+                  has_stairs: false
+                warnings:
+                - 入口條件待查核。
+                attribution: © OpenStreetMap contributors
+                created_at: '2027-01-11T02:04:00Z'
+                valid_until: '2027-01-11T03:04:00Z'
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: 含使用者資料時使用 no-store。
+        '401':
+          $ref: '#/components/responses/HTTP401'
+        '404':
+          $ref: '#/components/responses/HTTP404'
+        '422':
+          $ref: '#/components/responses/HTTP422'
+        '429':
+          $ref: '#/components/responses/HTTP429'
+        '503':
+          $ref: '#/components/responses/HTTP503'
+      parameters:
+      - name: route_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: 本人取得的路線 ID。
+      x-error-codes:
+        '401':
+        - AUTH_REQUIRED
+        - SESSION_EXPIRED
+  /check-ins:
+    post:
+      tags:
+      - 報到
+      operationId: createCheckIn
+      summary: GPS 或手動報到
+      description: 從本人路線取得事件與場所。GPS 報到須提供兩筆定位。建立報到、完成路線及排入評分通知使用同一交易。
+      responses:
+        '201':
+          description: 首次報到
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckIn'
+              example:
+                check_in_id: a63a973e-9440-4a72-b956-b28217b9d78f
+                event_id: 5666f19d-0527-40c6-a120-7f717ed34666
+                route_id: 7cbd4486-dc72-4f1a-8616-8e44af268546
+                shelter_id: drill-shelter-01
+                shelter_name: 演練場所 A
+                checked_in_at: '2027-01-11T02:06:00Z'
+                arrival_method: manual
+                status: present
+                departed_at: null
+                departure_method: null
+                rating_deadline: '2027-01-11T02:36:00Z'
+                rating_level: null
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: 含使用者資料時使用 no-store。
+        '200':
+          description: 此路線已報到或同一場所已有在場紀錄
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckIn'
+              example:
+                check_in_id: a63a973e-9440-4a72-b956-b28217b9d78f
+                event_id: 5666f19d-0527-40c6-a120-7f717ed34666
+                route_id: 7cbd4486-dc72-4f1a-8616-8e44af268546
+                shelter_id: drill-shelter-01
+                shelter_name: 演練場所 A
+                checked_in_at: '2027-01-11T02:06:00Z'
+                arrival_method: manual
+                status: present
+                departed_at: null
+                departure_method: null
+                rating_deadline: '2027-01-11T02:36:00Z'
+                rating_level: null
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: 含使用者資料時使用 no-store。
+        '400':
+          $ref: '#/components/responses/HTTP400'
+        '401':
+          $ref: '#/components/responses/HTTP401'
+        '404':
+          $ref: '#/components/responses/HTTP404'
+        '409':
+          $ref: '#/components/responses/HTTP409'
+        '422':
+          $ref: '#/components/responses/HTTP422'
+        '429':
+          $ref: '#/components/responses/HTTP429'
+        '503':
+          $ref: '#/components/responses/HTTP503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckInInput'
+            example:
+              route_id: 7cbd4486-dc72-4f1a-8616-8e44af268546
+              method: manual
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: 一次操作一個 UUID，重送同一操作時沿用。
+      x-error-codes:
+        '401':
+        - AUTH_REQUIRED
+        - SESSION_EXPIRED
+        '409':
+        - EVENT_NOT_ACTIVE
+        - ROUTE_NOT_ACTIVE
+        - ACTIVE_PRESENCE_EXISTS
+        - IDEMPOTENCY_KEY_REUSED
+        - REQUEST_IN_PROGRESS
+        '422':
+        - GPS_FIX_INVALID
+        - GPS_OUTSIDE_ARRIVAL_ZONE
+  /me/presence:
+    get:
+      tags:
+      - 報到
+      operationId: getMyPresence
+      summary: 找回本人目前在場紀錄
+      description: 供 App 重開或換裝置後恢復離場畫面。沒有在場紀錄時 check_in 為 null。
+      responses:
+        '200':
+          description: 本人目前在場狀態
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentPresence'
+              example:
+                check_in:
+                  check_in_id: a63a973e-9440-4a72-b956-b28217b9d78f
+                  event_id: 5666f19d-0527-40c6-a120-7f717ed34666
+                  route_id: 7cbd4486-dc72-4f1a-8616-8e44af268546
+                  shelter_id: drill-shelter-01
+                  shelter_name: 演練場所 A
+                  checked_in_at: '2027-01-11T02:06:00Z'
+                  arrival_method: manual
+                  status: present
+                  departed_at: null
+                  departure_method: null
+                  rating_deadline: '2027-01-11T02:36:00Z'
+                  rating_level: null
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: 含使用者資料時使用 no-store。
+        '401':
+          $ref: '#/components/responses/HTTP401'
+        '404':
+          $ref: '#/components/responses/HTTP404'
+        '422':
+          $ref: '#/components/responses/HTTP422'
+        '429':
+          $ref: '#/components/responses/HTTP429'
+        '503':
+          $ref: '#/components/responses/HTTP503'
+      parameters:
+      - name: event_id
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: 目前演練事件 ID。
+      x-error-codes:
+        '401':
+        - AUTH_REQUIRED
+        - SESSION_EXPIRED
+  /check-ins/{check_in_id}:
+    get:
+      tags:
+      - 報到
+      operationId: getCheckIn
+      summary: 查詢本人報到與評分
+      description: 由推播進入評分頁或重開 App 時，用此資源確認是否已評分及截止時間。
+      responses:
+        '200':
+          description: 目前報到
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckIn'
+              example:
+                check_in_id: a63a973e-9440-4a72-b956-b28217b9d78f
+                event_id: 5666f19d-0527-40c6-a120-7f717ed34666
+                route_id: 7cbd4486-dc72-4f1a-8616-8e44af268546
+                shelter_id: drill-shelter-01
+                shelter_name: 演練場所 A
+                checked_in_at: '2027-01-11T02:06:00Z'
+                arrival_method: manual
+                status: present
+                departed_at: null
+                departure_method: null
+                rating_deadline: '2027-01-11T02:36:00Z'
+                rating_level: null
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: 含使用者資料時使用 no-store。
+        '401':
+          $ref: '#/components/responses/HTTP401'
+        '404':
+          $ref: '#/components/responses/HTTP404'
+        '422':
+          $ref: '#/components/responses/HTTP422'
+        '429':
+          $ref: '#/components/responses/HTTP429'
+        '503':
+          $ref: '#/components/responses/HTTP503'
+      parameters:
+      - name: check_in_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: 本人取得的報到 ID。
+      x-error-codes:
+        '401':
+        - AUTH_REQUIRED
+        - SESSION_EXPIRED
+  /check-ins/{check_in_id}/departure:
+    put:
+      tags:
+      - 報到
+      operationId: recordDeparture
+      summary: GPS 或手動離場
+      description: 本人可結束在場紀錄。GPS 離場須提供兩筆定位。已離場時回傳已記錄的離場狀態。
+      responses:
+        '200':
+          description: 離場已記錄
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckIn'
+              example:
+                check_in_id: a63a973e-9440-4a72-b956-b28217b9d78f
+                event_id: 5666f19d-0527-40c6-a120-7f717ed34666
+                route_id: 7cbd4486-dc72-4f1a-8616-8e44af268546
+                shelter_id: drill-shelter-01
+                shelter_name: 演練場所 A
+                checked_in_at: '2027-01-11T02:06:00Z'
+                arrival_method: manual
+                status: departed
+                departed_at: '2027-01-11T02:18:00Z'
+                departure_method: manual
+                rating_deadline: '2027-01-11T02:36:00Z'
+                rating_level: null
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: 含使用者資料時使用 no-store。
+        '400':
+          $ref: '#/components/responses/HTTP400'
+        '401':
+          $ref: '#/components/responses/HTTP401'
+        '404':
+          $ref: '#/components/responses/HTTP404'
+        '422':
+          $ref: '#/components/responses/HTTP422'
+        '429':
+          $ref: '#/components/responses/HTTP429'
+        '503':
+          $ref: '#/components/responses/HTTP503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DepartureInput'
+            example:
+              method: manual
+      parameters:
+      - name: check_in_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: 本人取得的報到 ID。
+      x-error-codes:
+        '401':
+        - AUTH_REQUIRED
+        - SESSION_EXPIRED
+        '422':
+        - GPS_FIX_INVALID
+        - GPS_INSIDE_DEPARTURE_ZONE
+  /check-ins/{check_in_id}/crowd-rating:
+    put:
+      tags:
+      - 報到
+      operationId: submitCrowdRating
+      summary: 送出擁擠度
+      description: 提交 1 到 5 級。每筆報到只接受一個分數；相同分數重送回 200。
+      responses:
+        '200':
+          description: 評分已記錄
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckIn'
+              example:
+                check_in_id: a63a973e-9440-4a72-b956-b28217b9d78f
+                event_id: 5666f19d-0527-40c6-a120-7f717ed34666
+                route_id: 7cbd4486-dc72-4f1a-8616-8e44af268546
+                shelter_id: drill-shelter-01
+                shelter_name: 演練場所 A
+                checked_in_at: '2027-01-11T02:06:00Z'
+                arrival_method: manual
+                status: present
+                departed_at: null
+                departure_method: null
+                rating_deadline: '2027-01-11T02:36:00Z'
+                rating_level: 5
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: 含使用者資料時使用 no-store。
+        '400':
+          $ref: '#/components/responses/HTTP400'
+        '401':
+          $ref: '#/components/responses/HTTP401'
+        '404':
+          $ref: '#/components/responses/HTTP404'
+        '409':
+          $ref: '#/components/responses/HTTP409'
+        '422':
+          $ref: '#/components/responses/HTTP422'
+        '429':
+          $ref: '#/components/responses/HTTP429'
+        '503':
+          $ref: '#/components/responses/HTTP503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RatingInput'
+            example:
+              level: 5
+      parameters:
+      - name: check_in_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: 本人取得的報到 ID。
+      x-error-codes:
+        '401':
+        - AUTH_REQUIRED
+        - SESSION_EXPIRED
+        '409':
+        - RATING_WINDOW_CLOSED
+        - RATING_ALREADY_SUBMITTED
+  /road-segments/nearby:
+    get:
+      tags:
+      - 路況
+      operationId: findNearbyRoadSegments
+      summary: 找出地圖點選位置附近路段
+      description: 以點到路段幾何的距離由近至遠回傳 60 公尺內的步行路段，由使用者選定後再回報。
+      responses:
+        '200':
+          description: 候選路段
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoadSegments'
+              example:
+                graph_version: osm-demo-20270111
+                items:
+                - edge_id: sample-edge-01
+                  name: 演練步道
+                  distance_m: 0
+                  matched_location:
+                    lat: 25.0422
+                    lon: 121.5354
+                  geometry:
+                    type: LineString
+                    coordinates:
+                    - - 121.5354
+                      - 25.0422
+                    - - 121.5348
+                      - 25.0426
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: 含使用者資料時使用 no-store。
+        '401':
+          $ref: '#/components/responses/HTTP401'
+        '404':
+          $ref: '#/components/responses/HTTP404'
+        '409':
+          $ref: '#/components/responses/HTTP409'
+        '422':
+          $ref: '#/components/responses/HTTP422'
+        '429':
+          $ref: '#/components/responses/HTTP429'
+        '503':
+          $ref: '#/components/responses/HTTP503'
+      parameters:
+      - name: event_id
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: 目前演練事件 ID。
+      - name: graph_version
+        in: query
+        required: true
+        schema:
+          type: string
+          pattern: ^[A-Za-z0-9._:-]+$
+          minLength: 1
+          maxLength: 120
+        description: 事件固定的路網版本。
+      - name: lat
+        in: query
+        required: true
+        schema:
+          type: number
+          minimum: -90
+          maximum: 90
+        description: 點選緯度。
+      - name: lon
+        in: query
+        required: true
+        schema:
+          type: number
+          minimum: -180
+          maximum: 180
+        description: 點選經度。
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 10
+          default: 5
+        description: 最多候選數。
+      x-error-codes:
+        '401':
+        - AUTH_REQUIRED
+        - SESSION_EXPIRED
+        '409':
+        - EVENT_NOT_ACTIVE
+        - GRAPH_VERSION_MISMATCH
+        '422':
+        - OUTSIDE_TAIPEI
+  /road-reports:
+    post:
+      tags:
+      - 路況
+      operationId: createRoadReport
+      summary: 回報道路封閉或擁擠
+      description: 封閉與擁擠均須審核。擁擠須送 1–5 級，可附 GPS fix 由後端核對選定路段。短時間重複送出回傳既有回報。
+      responses:
+        '201':
+          description: 已建立待審核回報
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoadReport'
+              example:
+                report_id: 550b0195-d3e1-4726-adda-dbb38c5fa7a1
+                event_id: 5666f19d-0527-40c6-a120-7f717ed34666
+                graph_version: osm-demo-20270111
+                edge_id: sample-edge-01
+                kind: closure
+                congestion_level: null
+                status: pending
+                observed_at: '2027-01-11T02:04:00Z'
+                created_at: '2027-01-11T02:04:00Z'
+                version: 1
+                expires_at: null
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: 含使用者資料時使用 no-store。
+        '200':
+          description: 符合重複回報條件
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoadReport'
+              example:
+                report_id: 550b0195-d3e1-4726-adda-dbb38c5fa7a1
+                event_id: 5666f19d-0527-40c6-a120-7f717ed34666
+                graph_version: osm-demo-20270111
+                edge_id: sample-edge-01
+                kind: closure
+                congestion_level: null
+                status: pending
+                observed_at: '2027-01-11T02:04:00Z'
+                created_at: '2027-01-11T02:04:00Z'
+                version: 1
+                expires_at: null
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: 含使用者資料時使用 no-store。
+        '400':
+          $ref: '#/components/responses/HTTP400'
+        '401':
+          $ref: '#/components/responses/HTTP401'
+        '404':
+          $ref: '#/components/responses/HTTP404'
+        '409':
+          $ref: '#/components/responses/HTTP409'
+        '422':
+          $ref: '#/components/responses/HTTP422'
+        '429':
+          $ref: '#/components/responses/HTTP429'
+        '503':
+          $ref: '#/components/responses/HTTP503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoadReportInput'
+            example:
+              event_id: 5666f19d-0527-40c6-a120-7f717ed34666
+              graph_version: osm-demo-20270111
+              edge_id: sample-edge-01
+              kind: closure
+              observed_at: '2027-01-11T02:04:00Z'
+              note: 演練設定的路障
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: 一次操作一個 UUID，重送同一操作時沿用。
+      x-error-codes:
+        '401':
+        - AUTH_REQUIRED
+        - SESSION_EXPIRED
+        '409':
+        - EVENT_NOT_ACTIVE
+        - GRAPH_VERSION_MISMATCH
+        - IDEMPOTENCY_KEY_REUSED
+        - REQUEST_IN_PROGRESS
+        '422':
+        - GPS_FIX_INVALID
+        - GPS_EDGE_MISMATCH
+        - OUTSIDE_TAIPEI
+  /road-reports/{report_id}:
+    get:
+      tags:
+      - 路況
+      operationId: getRoadReport
+      summary: 查詢本人的路況回報
+      description: 回傳目前審核狀態。
+      responses:
+        '200':
+          description: 回報狀態
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoadReport'
+              example:
+                report_id: 550b0195-d3e1-4726-adda-dbb38c5fa7a1
+                event_id: 5666f19d-0527-40c6-a120-7f717ed34666
+                graph_version: osm-demo-20270111
+                edge_id: sample-edge-01
+                kind: closure
+                congestion_level: null
+                status: pending
+                observed_at: '2027-01-11T02:04:00Z'
+                created_at: '2027-01-11T02:04:00Z'
+                version: 1
+                expires_at: null
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: 含使用者資料時使用 no-store。
+        '401':
+          $ref: '#/components/responses/HTTP401'
+        '404':
+          $ref: '#/components/responses/HTTP404'
+        '422':
+          $ref: '#/components/responses/HTTP422'
+        '429':
+          $ref: '#/components/responses/HTTP429'
+        '503':
+          $ref: '#/components/responses/HTTP503'
+      parameters:
+      - name: report_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: 道路回報 ID。
+      x-error-codes:
+        '401':
+        - AUTH_REQUIRED
+        - SESSION_EXPIRED
+  /road-segments/{edge_id}/traffic:
+    get:
+      tags:
+      - 路況
+      operationId: getRoadSegmentTraffic
+      summary: 查詢道路災情和動態權重
+      description: 回傳有效確認封閉筆數、各擁擠級距帳號數及生效路段權重。封閉路段的 weight_multiplier 為 null。
+      responses:
+        '200':
+          description: 路段目前狀態
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoadTraffic'
+              example:
+                event_id: 5666f19d-0527-40c6-a120-7f717ed34666
+                graph_version: osm-demo-20270111
+                edge_id: sample-edge-01
+                status: congested
+                confirmed_closure_count: 0
+                congestion_counts:
+                  level_1: 0
+                  level_2: 0
+                  level_3: 0
+                  level_4: 1
+                  level_5: 1
+                effective_congestion_level: 5
+                weight_multiplier: 2.5
+                routing_revision: 13
+                as_of: '2027-01-11T02:04:00Z'
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: 含使用者資料時使用 no-store。
+        '401':
+          $ref: '#/components/responses/HTTP401'
+        '404':
+          $ref: '#/components/responses/HTTP404'
+        '409':
+          $ref: '#/components/responses/HTTP409'
+        '422':
+          $ref: '#/components/responses/HTTP422'
+        '429':
+          $ref: '#/components/responses/HTTP429'
+        '503':
+          $ref: '#/components/responses/HTTP503'
+      parameters:
+      - name: edge_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[A-Za-z0-9._:-]+$
+          minLength: 1
+          maxLength: 120
+        description: OSM 路段 ID。
+      - name: event_id
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: 目前演練事件 ID。
+      - name: graph_version
+        in: query
+        required: true
+        schema:
+          type: string
+          pattern: ^[A-Za-z0-9._:-]+$
+          minLength: 1
+          maxLength: 120
+        description: 事件固定的路網版本。
+      x-error-codes:
+        '401':
+        - AUTH_REQUIRED
+        - SESSION_EXPIRED
+        '409':
+        - EVENT_NOT_ACTIVE
+        - GRAPH_VERSION_MISMATCH
+  /events/{event_id}/announcements:
+    get:
+      tags:
+      - 事件
+      operationId: listAnnouncements
+      summary: 讀取演練公告
+      description: 由新到舊分頁。推播遺失、裝置重新連線或由通知開啟時，可透過此列表查詢。
+      responses:
+        '200':
+          description: 公告列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnouncementPage'
+              example:
+                items:
+                - announcement_id: 2d93b9da-9e70-42fd-a529-e1dd576a3c48
+                  event_id: 5666f19d-0527-40c6-a120-7f717ed34666
+                  title: 演練路線異動
+                  body: 演練中路段狀態已更新，請開啟 App 查看目前路線。
+                  published_at: '2027-01-11T02:07:00Z'
+                next_cursor: null
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: 含使用者資料時使用 no-store。
+        '400':
+          $ref: '#/components/responses/HTTP400'
+        '401':
+          $ref: '#/components/responses/HTTP401'
+        '404':
+          $ref: '#/components/responses/HTTP404'
+        '422':
+          $ref: '#/components/responses/HTTP422'
+        '429':
+          $ref: '#/components/responses/HTTP429'
+        '503':
+          $ref: '#/components/responses/HTTP503'
+      parameters:
+      - name: event_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: 演練事件 ID。
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+        description: 每頁筆數。
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 512
+        description: 前次回傳的 next_cursor。
+      - name: announcement_id
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+        description: 選填，直接讀取一筆指定公告。
+      x-error-codes:
+        '401':
+        - AUTH_REQUIRED
+        - SESSION_EXPIRED
+  /admin/road-reports:
+    get:
+      tags:
+      - 管理
+      operationId: listRoadReportsForReview
+      summary: 列出待審核路況
+      description: 管理員依事件及選填的審核狀態查詢，預設回傳待審核回報。
+      responses:
+        '200':
+          description: 管理端回報列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminRoadReportPage'
+              example:
+                items:
+                - report_id: 550b0195-d3e1-4726-adda-dbb38c5fa7a1
+                  event_id: 5666f19d-0527-40c6-a120-7f717ed34666
+                  graph_version: osm-demo-20270111
+                  edge_id: sample-edge-01
+                  kind: closure
+                  congestion_level: null
+                  status: pending
+                  observed_at: '2027-01-11T02:04:00Z'
+                  created_at: '2027-01-11T02:04:00Z'
+                  version: 1
+                  expires_at: null
+                  note: 演練設定的路障
+                  review_reason: null
+                next_cursor: null
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: 含使用者資料時使用 no-store。
+        '400':
+          $ref: '#/components/responses/HTTP400'
+        '401':
+          $ref: '#/components/responses/HTTP401'
+        '403':
+          $ref: '#/components/responses/HTTP403'
+        '404':
+          $ref: '#/components/responses/HTTP404'
+        '422':
+          $ref: '#/components/responses/HTTP422'
+        '429':
+          $ref: '#/components/responses/HTTP429'
+        '503':
+          $ref: '#/components/responses/HTTP503'
+      parameters:
+      - name: event_id
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: 目前演練事件 ID。
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - pending
+          - confirmed
+          - rejected
+          - resolved
+          - expired
+          default: pending
+        description: 審核狀態。
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+        description: 每頁筆數。
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 512
+        description: 前次回傳的 next_cursor。
+      x-required-role: admin
+      x-error-codes:
+        '401':
+        - AUTH_REQUIRED
+        - SESSION_EXPIRED
+  /admin/road-reports/{report_id}:
+    patch:
+      tags:
+      - 管理
+      operationId: reviewRoadReport
+      summary: 確認、駁回或解除路況
+      description: 用 expected_version 防止多人審核覆寫。有效路況有變時更新 routing_revision 並通知受影響使用者。
+      responses:
+        '200':
+          description: 審核完成
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminRoadReport'
+              example:
+                report_id: 550b0195-d3e1-4726-adda-dbb38c5fa7a1
+                event_id: 5666f19d-0527-40c6-a120-7f717ed34666
+                graph_version: osm-demo-20270111
+                edge_id: sample-edge-01
+                kind: closure
+                congestion_level: null
+                status: confirmed
+                observed_at: '2027-01-11T02:04:00Z'
+                created_at: '2027-01-11T02:04:00Z'
+                version: 2
+                expires_at: null
+                note: 演練設定的路障
+                review_reason: 演練查核完成
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: 含使用者資料時使用 no-store。
+        '400':
+          $ref: '#/components/responses/HTTP400'
+        '401':
+          $ref: '#/components/responses/HTTP401'
+        '403':
+          $ref: '#/components/responses/HTTP403'
+        '404':
+          $ref: '#/components/responses/HTTP404'
+        '409':
+          $ref: '#/components/responses/HTTP409'
+        '422':
+          $ref: '#/components/responses/HTTP422'
+        '429':
+          $ref: '#/components/responses/HTTP429'
+        '503':
+          $ref: '#/components/responses/HTTP503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoadReviewInput'
+            example:
+              status: confirmed
+              expected_version: 1
+              reason: 演練查核完成
+      parameters:
+      - name: report_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: 道路回報 ID。
+      x-required-role: admin
+      x-error-codes:
+        '401':
+        - AUTH_REQUIRED
+        - SESSION_EXPIRED
+        '409':
+        - EVENT_NOT_ACTIVE
+        - INVALID_TRANSITION
+        - VERSION_CONFLICT
+  /admin/shelters/{shelter_id}/crowd-override:
+    patch:
+      tags:
+      - 管理
+      operationId: overrideShelterCrowdState
+      summary: 人工調整場所擁擠狀態
+      description: 暫停、解除擁擠限制或回到自動判斷。變更會留下操作者、時間、期限及理由。
+      responses:
+        '200':
+          description: 已更新場所擁擠設定
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CrowdOverride'
+              example:
+                shelter:
+                  shelter_id: drill-shelter-01
+                  name: 演練場所 A
+                  district: 大安區
+                  location:
+                    lat: 25.0426
+                    lon: 121.5348
+                  operational_status: open
+                  status_source: drill
+                  crowd_status: paused
+                  navigation_enabled: false
+                  navigation_disabled_reason: crowd_paused
+                  entrance_step_free: unknown
+                  status_updated_at: '2027-01-11T02:04:00Z'
+                  entrance:
+                    location:
+                      lat: 25.0426
+                      lon: 121.5348
+                    stairs: unknown
+                    verification: map_reference
+                    source: OSM 演練入口
+                    verified_at: null
+                action: force_pause
+                expires_at: '2027-01-11T02:19:00Z'
+                routing_revision: 13
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: 含使用者資料時使用 no-store。
+        '400':
+          $ref: '#/components/responses/HTTP400'
+        '401':
+          $ref: '#/components/responses/HTTP401'
+        '403':
+          $ref: '#/components/responses/HTTP403'
+        '404':
+          $ref: '#/components/responses/HTTP404'
+        '409':
+          $ref: '#/components/responses/HTTP409'
+        '422':
+          $ref: '#/components/responses/HTTP422'
+        '429':
+          $ref: '#/components/responses/HTTP429'
+        '503':
+          $ref: '#/components/responses/HTTP503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CrowdOverrideInput'
+            example:
+              event_id: 5666f19d-0527-40c6-a120-7f717ed34666
+              action: force_pause
+              expires_at: '2027-01-11T02:19:00Z'
+              reason: 演練中暫停引導
+      parameters:
+      - name: shelter_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[A-Za-z0-9._:-]+$
+          minLength: 1
+          maxLength: 120
+        description: 演練名冊場所 ID。
+      x-required-role: admin
+      x-error-codes:
+        '401':
+        - AUTH_REQUIRED
+        - SESSION_EXPIRED
+        '409':
+        - EVENT_NOT_ACTIVE
+  /admin/events/{event_id}/announcements:
+    post:
+      tags:
+      - 管理
+      operationId: publishAnnouncement
+      summary: 發布演練公告
+      description: 建立 App 公告，並排入推播給事件中有進行中路線或已報到的使用者。
+      responses:
+        '201':
+          description: 公告已發佈
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Announcement'
+              example:
+                announcement_id: 2d93b9da-9e70-42fd-a529-e1dd576a3c48
+                event_id: 5666f19d-0527-40c6-a120-7f717ed34666
+                title: 演練路線異動
+                body: 演練中路段狀態已更新，請開啟 App 查看目前路線。
+                published_at: '2027-01-11T02:07:00Z'
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: 含使用者資料時使用 no-store。
+        '400':
+          $ref: '#/components/responses/HTTP400'
+        '401':
+          $ref: '#/components/responses/HTTP401'
+        '403':
+          $ref: '#/components/responses/HTTP403'
+        '404':
+          $ref: '#/components/responses/HTTP404'
+        '409':
+          $ref: '#/components/responses/HTTP409'
+        '422':
+          $ref: '#/components/responses/HTTP422'
+        '429':
+          $ref: '#/components/responses/HTTP429'
+        '503':
+          $ref: '#/components/responses/HTTP503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnnouncementInput'
+            example:
+              title: 演練路線異動
+              body: 演練中路段狀態已更新，請開啟 App 查看目前路線。
+      parameters:
+      - name: event_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: 目前演練事件 ID。
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: 一次操作一個 UUID，重送同一操作時沿用。
+      x-required-role: admin
+      x-error-codes:
+        '401':
+        - AUTH_REQUIRED
+        - SESSION_EXPIRED
+        '409':
+        - EVENT_NOT_ACTIVE
+        - IDEMPOTENCY_KEY_REUSED
+        - REQUEST_IN_PROGRESS
+  /admin/users:
+    get:
+      tags:
+      - 管理
+      operationId: listAdminUsers
+      summary: 查詢帳號與角色
+      description: 管理員依帳號 ID、角色或狀態篩選。
+      responses:
+        '200':
+          description: 帳號列表
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUserPage'
+              example:
+                items:
+                - user_id: 9dd1a61b-5379-4dca-923f-4b4be53d2178
+                  role: member
+                  status: active
+                  version: 1
+                next_cursor: null
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: 含使用者資料時使用 no-store。
+        '400':
+          $ref: '#/components/responses/HTTP400'
+        '401':
+          $ref: '#/components/responses/HTTP401'
+        '403':
+          $ref: '#/components/responses/HTTP403'
+        '422':
+          $ref: '#/components/responses/HTTP422'
+        '429':
+          $ref: '#/components/responses/HTTP429'
+        '503':
+          $ref: '#/components/responses/HTTP503'
+      parameters:
+      - name: user_id
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+        description: 依安行帳號 ID 篩選。
+      - name: role
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - member
+          - admin
+        description: 依角色篩選。
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - active
+          - disabled
+        description: 依帳號狀態篩選。
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+        description: 每頁筆數。
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 512
+        description: 前次回傳的 next_cursor。
+      x-required-role: admin
+      x-error-codes:
+        '401':
+        - AUTH_REQUIRED
+        - SESSION_EXPIRED
+  /admin/users/{user_id}/access:
+    patch:
+      tags:
+      - 管理
+      operationId: updateUserAccess
+      summary: 設定帳號狀態與管理角色
+      description: 設定 member 或 admin 及啟用狀態，必須帶目前版本和理由。異動後撤銷受影響帳號的工作階段。
+      responses:
+        '200':
+          description: 帳號權限已更新
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUser'
+              example:
+                user_id: 9dd1a61b-5379-4dca-923f-4b4be53d2178
+                role: admin
+                status: active
+                version: 2
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+              description: 含使用者資料時使用 no-store。
+        '400':
+          $ref: '#/components/responses/HTTP400'
+        '401':
+          $ref: '#/components/responses/HTTP401'
+        '403':
+          $ref: '#/components/responses/HTTP403'
+        '404':
+          $ref: '#/components/responses/HTTP404'
+        '409':
+          $ref: '#/components/responses/HTTP409'
+        '422':
+          $ref: '#/components/responses/HTTP422'
+        '429':
+          $ref: '#/components/responses/HTTP429'
+        '503':
+          $ref: '#/components/responses/HTTP503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccountAccessInput'
+            example:
+              role: admin
+              status: active
+              expected_version: 1
+              reason: 新增演練管理人員
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: 欲調整的安行帳號 ID。
+      x-required-role: admin
+      x-error-codes:
+        '401':
+        - AUTH_REQUIRED
+        - SESSION_EXPIRED
+        '409':
+        - VERSION_CONFLICT
+        - LAST_ACTIVE_ADMIN
+components:
+  securitySchemes:
+    AppBearer:
+      type: http
+      scheme: bearer
+      description: 由安行登入 API 簽發的 access token。
+  responses:
+    HTTP400:
+      description: 無法讀取 JSON 或查詢游標。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: BAD_REQUEST
+            message: 無法讀取 JSON 或查詢游標。
+            request_id: fa709e52-8b42-4565-a94a-664bcd3bd244
+      headers:
+        Cache-Control:
+          schema:
+            type: string
+          description: 含使用者資料時使用 no-store。
+    HTTP401:
+      description: 請先登入或更新登入狀態。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: AUTH_REQUIRED
+            message: 請先登入或更新登入狀態。
+            request_id: fa709e52-8b42-4565-a94a-664bcd3bd244
+      headers:
+        Cache-Control:
+          schema:
+            type: string
+          description: 含使用者資料時使用 no-store。
+    HTTP403:
+      description: 此操作需要管理員權限。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: FORBIDDEN
+            message: 此操作需要管理員權限。
+            request_id: fa709e52-8b42-4565-a94a-664bcd3bd244
+      headers:
+        Cache-Control:
+          schema:
+            type: string
+          description: 含使用者資料時使用 no-store。
+    HTTP404:
+      description: 查無指定資源。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: NOT_FOUND
+            message: 查無指定資源。
+            request_id: fa709e52-8b42-4565-a94a-664bcd3bd244
+      headers:
+        Cache-Control:
+          schema:
+            type: string
+          description: 含使用者資料時使用 no-store。
+    HTTP409:
+      description: 目前資源狀態不允許這項操作。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: CONFLICT
+            message: 目前資源狀態不允許這項操作。
+            request_id: fa709e52-8b42-4565-a94a-664bcd3bd244
+      headers:
+        Cache-Control:
+          schema:
+            type: string
+          description: 含使用者資料時使用 no-store。
+    HTTP422:
+      description: 欄位格式或範圍不符。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: VALIDATION_ERROR
+            message: 欄位格式或範圍不符。
+            request_id: fa709e52-8b42-4565-a94a-664bcd3bd244
+      headers:
+        Cache-Control:
+          schema:
+            type: string
+          description: 含使用者資料時使用 no-store。
+    HTTP429:
+      description: 請稍候再試。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: RATE_LIMITED
+            message: 請稍候再試。
+            request_id: fa709e52-8b42-4565-a94a-664bcd3bd244
+      headers:
+        Cache-Control:
+          schema:
+            type: string
+          description: 含使用者資料時使用 no-store。
+        Retry-After:
+          schema:
+            type: integer
+            minimum: 1
+          description: 建議等待秒數。
+    HTTP503:
+      description: 服務暫時無法處理。
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: SERVICE_UNAVAILABLE
+            message: 服務暫時無法處理。
+            request_id: fa709e52-8b42-4565-a94a-664bcd3bd244
+      headers:
+        Cache-Control:
+          schema:
+            type: string
+          description: 含使用者資料時使用 no-store。
+        Retry-After:
+          schema:
+            type: integer
+            minimum: 1
+          description: 建議等待秒數。
+  schemas:
+    Coordinates:
+      type: object
+      additionalProperties: false
+      required:
+      - lat
+      - lon
+      properties:
+        lat:
+          type: number
+          minimum: -90
+          maximum: 90
+        lon:
+          type: number
+          minimum: -180
+          maximum: 180
+    LineString:
+      type: object
+      additionalProperties: false
+      required:
+      - type
+      - coordinates
+      properties:
+        type:
+          type: string
+          enum:
+          - LineString
+        coordinates:
+          type: array
+          items:
+            type: array
+            prefixItems:
+            - type: number
+              minimum: -180
+              maximum: 180
+            - type: number
+              minimum: -90
+              maximum: 90
+            items: false
+            minItems: 2
+            maxItems: 2
+          minItems: 2
+          description: GeoJSON WGS84，每一點依 [lon, lat] 排列。
+    Error:
+      type: object
+      additionalProperties: false
+      required:
+      - code
+      - message
+      - request_id
+      properties:
+        code:
+          type: string
+          pattern: ^[A-Z][A-Z0-9_]*$
+          maxLength: 80
+        message:
+          type: string
+          minLength: 1
+          maxLength: 200
+        request_id:
+          type: string
+          format: uuid
+        details:
+          type: object
+          additionalProperties: true
+    Health:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - api_version
+      properties:
+        status:
+          type: string
+          enum:
+          - ready
+        api_version:
+          type: string
+    User:
+      type: object
+      additionalProperties: false
+      required:
+      - user_id
+      - role
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        role:
+          type: string
+          enum:
+          - member
+          - admin
+    GoogleLogin:
+      type: object
+      additionalProperties: false
+      required:
+      - id_token
+      - device_id
+      properties:
+        id_token:
+          type: string
+          minLength: 1
+          maxLength: 8192
+          writeOnly: true
+        device_id:
+          type: string
+          format: uuid
+    RefreshRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - refresh_token
+      properties:
+        refresh_token:
+          type: string
+          minLength: 1
+          maxLength: 8192
+          writeOnly: true
+    Session:
+      type: object
+      additionalProperties: false
+      required:
+      - token_type
+      - access_token
+      - access_expires_at
+      - refresh_token
+      - refresh_expires_at
+      - user
+      properties:
+        token_type:
+          type: string
+          enum:
+          - Bearer
+        access_token:
+          type: string
+          minLength: 1
+        access_expires_at:
+          type: string
+          format: date-time
+          pattern: Z$
+        refresh_token:
+          type: string
+          minLength: 1
+        refresh_expires_at:
+          type: string
+          format: date-time
+          pattern: Z$
+        user:
+          $ref: '#/components/schemas/User'
+    DeviceInput:
+      type: object
+      additionalProperties: false
+      required:
+      - platform
+      - push_token
+      - earthquake_notifications
+      properties:
+        platform:
+          type: string
+          enum:
+          - ios
+          - android
+        push_token:
+          type: string
+          minLength: 1
+          maxLength: 8192
+          writeOnly: true
+        earthquake_notifications:
+          type: boolean
+    Device:
+      type: object
+      additionalProperties: false
+      required:
+      - device_id
+      - platform
+      - registered_at
+      - earthquake_notifications
+      properties:
+        device_id:
+          type: string
+          format: uuid
+        platform:
+          type: string
+          enum:
+          - ios
+          - android
+        registered_at:
+          type: string
+          format: date-time
+          pattern: Z$
+        earthquake_notifications:
+          type: boolean
+    Policy:
+      type: object
+      additionalProperties: false
+      required:
+      - crowd_level_5_threshold
+      - crowd_window_seconds
+      - rating_window_seconds
+      - route_lifetime_seconds
+      - congestion_ttl_seconds
+      - congestion_multiplier
+      - road_congestion_high_multiplier
+      - road_congestion_reporter_threshold
+      - road_congestion_level_threshold
+      - route_poll_seconds
+      - arrival_radius_m
+      - departure_radius_m
+      - gps_max_accuracy_m
+      - gps_max_age_seconds
+      - gps_min_sample_gap_seconds
+      properties:
+        crowd_level_5_threshold:
+          type: integer
+          minimum: 2
+        crowd_window_seconds:
+          type: integer
+          minimum: 1
+        rating_window_seconds:
+          type: integer
+          minimum: 1
+        route_lifetime_seconds:
+          type: integer
+          minimum: 1
+        congestion_ttl_seconds:
+          type: integer
+          minimum: 1
+        congestion_multiplier:
+          type: number
+          minimum: 1
+        road_congestion_high_multiplier:
+          type: number
+          minimum: 1
+        road_congestion_reporter_threshold:
+          type: integer
+          minimum: 1
+        road_congestion_level_threshold:
+          type: integer
+          const: 4
+        route_poll_seconds:
+          type: integer
+          minimum: 1
+        arrival_radius_m:
+          type: integer
+          minimum: 1
+        departure_radius_m:
+          type: integer
+          minimum: 1
+        gps_max_accuracy_m:
+          type: integer
+          minimum: 1
+        gps_max_age_seconds:
+          type: integer
+          minimum: 1
+        gps_min_sample_gap_seconds:
+          type: integer
+          minimum: 1
+    Event:
+      type: object
+      additionalProperties: false
+      required:
+      - event_id
+      - mode
+      - title
+      - starts_at
+      - ends_at
+      - graph_version
+      - catalog_version
+      - routing_revision
+      - policy
+      properties:
+        event_id:
+          type: string
+          format: uuid
+        mode:
+          type: string
+          enum:
+          - drill
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        starts_at:
+          type: string
+          format: date-time
+          pattern: Z$
+        ends_at:
+          type: string
+          format: date-time
+          pattern: Z$
+        graph_version:
+          type: string
+          pattern: ^[A-Za-z0-9._:-]+$
+          minLength: 1
+          maxLength: 120
+        catalog_version:
+          type: string
+          pattern: ^[A-Za-z0-9._:-]+$
+          minLength: 1
+          maxLength: 120
+        routing_revision:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        policy:
+          $ref: '#/components/schemas/Policy'
+    ShelterEntrance:
+      type: object
+      additionalProperties: false
+      required:
+      - location
+      - stairs
+      - verification
+      - source
+      - verified_at
+      properties:
+        location:
+          $ref: '#/components/schemas/Coordinates'
+        stairs:
+          type: string
+          enum:
+          - 'yes'
+          - 'no'
+          - unknown
+        verification:
+          type: string
+          enum:
+          - field_verified
+          - map_reference
+        source:
+          type: string
+          minLength: 1
+          maxLength: 200
+        verified_at:
+          anyOf:
+          - type: string
+            format: date-time
+            pattern: Z$
+          - type: 'null'
+    Shelter:
+      type: object
+      additionalProperties: false
+      required:
+      - shelter_id
+      - name
+      - district
+      - location
+      - operational_status
+      - status_source
+      - crowd_status
+      - navigation_enabled
+      - navigation_disabled_reason
+      - entrance_step_free
+      - entrance
+      - status_updated_at
+      properties:
+        shelter_id:
+          type: string
+          pattern: ^[A-Za-z0-9._:-]+$
+          minLength: 1
+          maxLength: 120
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        district:
+          type: string
+          enum:
+          - 北投區
+          - 士林區
+          - 內湖區
+          - 中山區
+          - 松山區
+          - 南港區
+          - 信義區
+          - 大安區
+          - 中正區
+          - 萬華區
+          - 大同區
+          - 文山區
+        location:
+          anyOf:
+          - $ref: '#/components/schemas/Coordinates'
+          - type: 'null'
+        operational_status:
+          type: string
+          enum:
+          - open
+          - closed
+          - unknown
+        status_source:
+          type: string
+          enum:
+          - drill
+          - catalog
+        crowd_status:
+          type: string
+          enum:
+          - unknown
+          - reported
+          - paused
+        navigation_enabled:
+          type: boolean
+        navigation_disabled_reason:
+          anyOf:
+          - type: string
+            enum:
+            - closed
+            - unknown_status
+            - unmapped
+            - crowd_paused
+          - type: 'null'
+        entrance_step_free:
+          type: string
+          enum:
+          - 'yes'
+          - 'no'
+          - unknown
+        entrance:
+          anyOf:
+          - $ref: '#/components/schemas/ShelterEntrance'
+          - type: 'null'
+        status_updated_at:
+          type: string
+          format: date-time
+          pattern: Z$
+    ShelterPage:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - next_cursor
+      - routing_revision
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Shelter'
+        next_cursor:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 512
+          - type: 'null'
+        routing_revision:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+    RouteInput:
+      type: object
+      additionalProperties: false
+      required:
+      - event_id
+      - origin
+      properties:
+        event_id:
+          type: string
+          format: uuid
+        origin:
+          $ref: '#/components/schemas/Coordinates'
+        destination_shelter_id:
+          type: string
+          pattern: ^[A-Za-z0-9._:-]+$
+          minLength: 1
+          maxLength: 120
+        previous_route_id:
+          type: string
+          format: uuid
+    RouteStep:
+      type: object
+      additionalProperties: false
+      required:
+      - name
+      - start
+      - maneuver
+      - distance_m
+      - edge_ids
+      - has_stairs
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        start:
+          $ref: '#/components/schemas/Coordinates'
+        maneuver:
+          type: string
+          enum:
+          - depart
+          - continue
+          - turn_left
+          - turn_right
+          - u_turn
+        distance_m:
+          type: number
+          minimum: 0
+        edge_ids:
+          type: array
+          items:
+            type: string
+            pattern: ^[A-Za-z0-9._:-]+$
+            minLength: 1
+            maxLength: 120
+          minItems: 1
+        has_stairs:
+          type: boolean
+    Route:
+      type: object
+      additionalProperties: false
+      required:
+      - route_id
+      - event_id
+      - shelter_id
+      - shelter_name
+      - graph_version
+      - routing_revision
+      - status
+      - reroute_reason
+      - check_in_id
+      - distance_m
+      - duration_seconds
+      - geometry
+      - steps
+      - warnings
+      - attribution
+      - created_at
+      - valid_until
+      properties:
+        route_id:
+          type: string
+          format: uuid
+        event_id:
+          type: string
+          format: uuid
+        shelter_id:
+          type: string
+          pattern: ^[A-Za-z0-9._:-]+$
+          minLength: 1
+          maxLength: 120
+        shelter_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        graph_version:
+          type: string
+          pattern: ^[A-Za-z0-9._:-]+$
+          minLength: 1
+          maxLength: 120
+        routing_revision:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        status:
+          type: string
+          enum:
+          - active
+          - reroute_required
+          - superseded
+          - completed
+          - expired
+        reroute_reason:
+          anyOf:
+          - type: string
+            enum:
+            - road_closed
+            - road_congested
+            - shelter_crowded
+            - shelter_unavailable
+          - type: 'null'
+        check_in_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+        distance_m:
+          type: number
+          minimum: 0
+        duration_seconds:
+          type: integer
+          minimum: 0
+        geometry:
+          $ref: '#/components/schemas/LineString'
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/RouteStep'
+        warnings:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 200
+        attribution:
+          type: string
+          minLength: 1
+          maxLength: 200
+        created_at:
+          type: string
+          format: date-time
+          pattern: Z$
+        valid_until:
+          type: string
+          format: date-time
+          pattern: Z$
+    GpsFix:
+      type: object
+      additionalProperties: false
+      required:
+      - location
+      - accuracy_m
+      - observed_at
+      properties:
+        location:
+          $ref: '#/components/schemas/Coordinates'
+        accuracy_m:
+          type: number
+          exclusiveMinimum: 0
+        observed_at:
+          type: string
+          format: date-time
+          pattern: Z$
+    CheckInInput:
+      type: object
+      additionalProperties: false
+      required:
+      - route_id
+      - method
+      properties:
+        route_id:
+          type: string
+          format: uuid
+        method:
+          type: string
+          enum:
+          - manual
+          - gps
+        fixes:
+          type: array
+          items:
+            $ref: '#/components/schemas/GpsFix'
+          minItems: 2
+          maxItems: 2
+      allOf:
+      - if:
+          properties:
+            method:
+              const: gps
+        then:
+          required:
+          - fixes
+        else:
+          not:
+            required:
+            - fixes
+    DepartureInput:
+      type: object
+      additionalProperties: false
+      required:
+      - method
+      properties:
+        method:
+          type: string
+          enum:
+          - manual
+          - gps
+        fixes:
+          type: array
+          items:
+            $ref: '#/components/schemas/GpsFix'
+          minItems: 2
+          maxItems: 2
+      allOf:
+      - if:
+          properties:
+            method:
+              const: gps
+        then:
+          required:
+          - fixes
+        else:
+          not:
+            required:
+            - fixes
+    CheckIn:
+      type: object
+      additionalProperties: false
+      required:
+      - check_in_id
+      - event_id
+      - route_id
+      - shelter_id
+      - shelter_name
+      - checked_in_at
+      - arrival_method
+      - status
+      - departed_at
+      - departure_method
+      - rating_deadline
+      - rating_level
+      properties:
+        check_in_id:
+          type: string
+          format: uuid
+        event_id:
+          type: string
+          format: uuid
+        route_id:
+          type: string
+          format: uuid
+        shelter_id:
+          type: string
+          pattern: ^[A-Za-z0-9._:-]+$
+          minLength: 1
+          maxLength: 120
+        shelter_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        checked_in_at:
+          type: string
+          format: date-time
+          pattern: Z$
+        arrival_method:
+          type: string
+          enum:
+          - manual
+          - gps
+        status:
+          type: string
+          enum:
+          - present
+          - departed
+        departed_at:
+          anyOf:
+          - type: string
+            format: date-time
+            pattern: Z$
+          - type: 'null'
+        departure_method:
+          anyOf:
+          - type: string
+            enum:
+            - manual
+            - gps
+            - event_ended
+          - type: 'null'
+        rating_deadline:
+          type: string
+          format: date-time
+          pattern: Z$
+        rating_level:
+          anyOf:
+          - type: integer
+            minimum: 1
+            maximum: 5
+          - type: 'null'
+    CurrentPresence:
+      type: object
+      additionalProperties: false
+      required:
+      - check_in
+      properties:
+        check_in:
+          anyOf:
+          - $ref: '#/components/schemas/CheckIn'
+          - type: 'null'
+    RatingCounts:
+      type: object
+      additionalProperties: false
+      required:
+      - level_1
+      - level_2
+      - level_3
+      - level_4
+      - level_5
+      properties:
+        level_1:
+          type: integer
+          minimum: 0
+        level_2:
+          type: integer
+          minimum: 0
+        level_3:
+          type: integer
+          minimum: 0
+        level_4:
+          type: integer
+          minimum: 0
+        level_5:
+          type: integer
+          minimum: 0
+    ShelterOccupancy:
+      type: object
+      additionalProperties: false
+      required:
+      - event_id
+      - shelter_id
+      - active_app_users
+      - rating_counts
+      - rating_window_started_at
+      - crowd_status
+      - navigation_enabled
+      - routing_revision
+      - as_of
+      properties:
+        event_id:
+          type: string
+          format: uuid
+        shelter_id:
+          type: string
+          pattern: ^[A-Za-z0-9._:-]+$
+          minLength: 1
+          maxLength: 120
+        active_app_users:
+          type: integer
+          minimum: 0
+        rating_counts:
+          $ref: '#/components/schemas/RatingCounts'
+        rating_window_started_at:
+          type: string
+          format: date-time
+          pattern: Z$
+        crowd_status:
+          type: string
+          enum:
+          - unknown
+          - reported
+          - paused
+        navigation_enabled:
+          type: boolean
+        routing_revision:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        as_of:
+          type: string
+          format: date-time
+          pattern: Z$
+    RatingInput:
+      type: object
+      additionalProperties: false
+      required:
+      - level
+      properties:
+        level:
+          type: integer
+          minimum: 1
+          maximum: 5
+    RoadSegment:
+      type: object
+      additionalProperties: false
+      required:
+      - edge_id
+      - name
+      - distance_m
+      - matched_location
+      - geometry
+      properties:
+        edge_id:
+          type: string
+          pattern: ^[A-Za-z0-9._:-]+$
+          minLength: 1
+          maxLength: 120
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        distance_m:
+          type: number
+          minimum: 0
+          maximum: 60
+        matched_location:
+          $ref: '#/components/schemas/Coordinates'
+        geometry:
+          $ref: '#/components/schemas/LineString'
+    RoadSegments:
+      type: object
+      additionalProperties: false
+      required:
+      - graph_version
+      - items
+      properties:
+        graph_version:
+          type: string
+          pattern: ^[A-Za-z0-9._:-]+$
+          minLength: 1
+          maxLength: 120
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoadSegment'
+          maxItems: 10
+    RoadReportInput:
+      type: object
+      additionalProperties: false
+      required:
+      - event_id
+      - graph_version
+      - edge_id
+      - kind
+      - observed_at
+      properties:
+        event_id:
+          type: string
+          format: uuid
+        graph_version:
+          type: string
+          pattern: ^[A-Za-z0-9._:-]+$
+          minLength: 1
+          maxLength: 120
+        edge_id:
+          type: string
+          pattern: ^[A-Za-z0-9._:-]+$
+          minLength: 1
+          maxLength: 120
+        kind:
+          type: string
+          enum:
+          - closure
+          - congestion
+        congestion_level:
+          type: integer
+          minimum: 1
+          maximum: 5
+        gps_fix:
+          $ref: '#/components/schemas/GpsFix'
+        observed_at:
+          type: string
+          format: date-time
+          pattern: Z$
+        note:
+          type: string
+          minLength: 1
+          maxLength: 280
+      allOf:
+      - if:
+          properties:
+            kind:
+              const: congestion
+        then:
+          required:
+          - congestion_level
+        else:
+          not:
+            required:
+            - congestion_level
+    RoadReport:
+      type: object
+      additionalProperties: false
+      required:
+      - report_id
+      - event_id
+      - graph_version
+      - edge_id
+      - kind
+      - congestion_level
+      - status
+      - observed_at
+      - created_at
+      - version
+      - expires_at
+      properties:
+        report_id:
+          type: string
+          format: uuid
+        event_id:
+          type: string
+          format: uuid
+        graph_version:
+          type: string
+          pattern: ^[A-Za-z0-9._:-]+$
+          minLength: 1
+          maxLength: 120
+        edge_id:
+          type: string
+          pattern: ^[A-Za-z0-9._:-]+$
+          minLength: 1
+          maxLength: 120
+        kind:
+          type: string
+          enum:
+          - closure
+          - congestion
+        congestion_level:
+          anyOf:
+          - type: integer
+            minimum: 1
+            maximum: 5
+          - type: 'null'
+        status:
+          type: string
+          enum:
+          - pending
+          - confirmed
+          - rejected
+          - resolved
+          - expired
+        observed_at:
+          type: string
+          format: date-time
+          pattern: Z$
+        created_at:
+          type: string
+          format: date-time
+          pattern: Z$
+        version:
+          type: integer
+          minimum: 1
+        expires_at:
+          anyOf:
+          - type: string
+            format: date-time
+            pattern: Z$
+          - type: 'null'
+    AdminRoadReport:
+      type: object
+      additionalProperties: false
+      required:
+      - report_id
+      - event_id
+      - graph_version
+      - edge_id
+      - kind
+      - congestion_level
+      - status
+      - observed_at
+      - created_at
+      - version
+      - expires_at
+      - note
+      - review_reason
+      properties:
+        report_id:
+          type: string
+          format: uuid
+        event_id:
+          type: string
+          format: uuid
+        graph_version:
+          type: string
+          pattern: ^[A-Za-z0-9._:-]+$
+          minLength: 1
+          maxLength: 120
+        edge_id:
+          type: string
+          pattern: ^[A-Za-z0-9._:-]+$
+          minLength: 1
+          maxLength: 120
+        kind:
+          type: string
+          enum:
+          - closure
+          - congestion
+        congestion_level:
+          anyOf:
+          - type: integer
+            minimum: 1
+            maximum: 5
+          - type: 'null'
+        status:
+          type: string
+          enum:
+          - pending
+          - confirmed
+          - rejected
+          - resolved
+          - expired
+        observed_at:
+          type: string
+          format: date-time
+          pattern: Z$
+        created_at:
+          type: string
+          format: date-time
+          pattern: Z$
+        version:
+          type: integer
+          minimum: 1
+        expires_at:
+          anyOf:
+          - type: string
+            format: date-time
+            pattern: Z$
+          - type: 'null'
+        note:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 280
+          - type: 'null'
+        review_reason:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 200
+          - type: 'null'
+    AdminRoadReportPage:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - next_cursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminRoadReport'
+        next_cursor:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 512
+          - type: 'null'
+    RoadTraffic:
+      type: object
+      additionalProperties: false
+      required:
+      - event_id
+      - graph_version
+      - edge_id
+      - status
+      - confirmed_closure_count
+      - congestion_counts
+      - effective_congestion_level
+      - weight_multiplier
+      - routing_revision
+      - as_of
+      properties:
+        event_id:
+          type: string
+          format: uuid
+        graph_version:
+          type: string
+          pattern: ^[A-Za-z0-9._:-]+$
+          minLength: 1
+          maxLength: 120
+        edge_id:
+          type: string
+          pattern: ^[A-Za-z0-9._:-]+$
+          minLength: 1
+          maxLength: 120
+        status:
+          type: string
+          enum:
+          - clear
+          - closed
+          - congested
+        confirmed_closure_count:
+          type: integer
+          minimum: 0
+        congestion_counts:
+          $ref: '#/components/schemas/RatingCounts'
+        effective_congestion_level:
+          anyOf:
+          - type: integer
+            minimum: 4
+            maximum: 5
+          - type: 'null'
+        weight_multiplier:
+          anyOf:
+          - type: number
+            minimum: 1
+          - type: 'null'
+        routing_revision:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        as_of:
+          type: string
+          format: date-time
+          pattern: Z$
+    RoadReviewInput:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - expected_version
+      - reason
+      properties:
+        status:
+          type: string
+          enum:
+          - confirmed
+          - rejected
+          - resolved
+        expected_version:
+          type: integer
+          minimum: 1
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 200
+    CrowdOverrideInput:
+      type: object
+      additionalProperties: false
+      required:
+      - event_id
+      - action
+      - expires_at
+      - reason
+      properties:
+        event_id:
+          type: string
+          format: uuid
+        action:
+          type: string
+          enum:
+          - auto
+          - force_pause
+          - force_allow
+        expires_at:
+          anyOf:
+          - type: string
+            format: date-time
+            pattern: Z$
+          - type: 'null'
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 200
+      allOf:
+      - if:
+          properties:
+            action:
+              const: auto
+        then:
+          properties:
+            expires_at:
+              type: 'null'
+        else:
+          properties:
+            expires_at:
+              type: string
+              format: date-time
+              pattern: Z$
+    CrowdOverride:
+      type: object
+      additionalProperties: false
+      required:
+      - shelter
+      - action
+      - expires_at
+      - routing_revision
+      properties:
+        shelter:
+          $ref: '#/components/schemas/Shelter'
+        action:
+          type: string
+          enum:
+          - auto
+          - force_pause
+          - force_allow
+        expires_at:
+          anyOf:
+          - type: string
+            format: date-time
+            pattern: Z$
+          - type: 'null'
+        routing_revision:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+    AnnouncementInput:
+      type: object
+      additionalProperties: false
+      required:
+      - title
+      - body
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 80
+        body:
+          type: string
+          minLength: 1
+          maxLength: 500
+    Announcement:
+      type: object
+      additionalProperties: false
+      required:
+      - title
+      - body
+      - announcement_id
+      - event_id
+      - published_at
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 80
+        body:
+          type: string
+          minLength: 1
+          maxLength: 500
+        announcement_id:
+          type: string
+          format: uuid
+        event_id:
+          type: string
+          format: uuid
+        published_at:
+          type: string
+          format: date-time
+          pattern: Z$
+    AnnouncementPage:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - next_cursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Announcement'
+        next_cursor:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 512
+          - type: 'null'
+    AdminUser:
+      type: object
+      additionalProperties: false
+      required:
+      - user_id
+      - role
+      - status
+      - version
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        role:
+          type: string
+          enum:
+          - member
+          - admin
+        status:
+          type: string
+          enum:
+          - active
+          - disabled
+        version:
+          type: integer
+          minimum: 1
+    AdminUserPage:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - next_cursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminUser'
+        next_cursor:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 512
+          - type: 'null'
+    AccountAccessInput:
+      type: object
+      additionalProperties: false
+      required:
+      - role
+      - status
+      - expected_version
+      - reason
+      properties:
+        role:
+          type: string
+          enum:
+          - member
+          - admin
+        status:
+          type: string
+          enum:
+          - active
+          - disabled
+        expected_version:
+          type: integer
+          minimum: 1
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 200
+    EarthquakeArea:
+      type: object
+      additionalProperties: false
+      required:
+      - area
+      - county
+      - intensity
+      properties:
+        area:
+          type: string
+          minLength: 1
+          maxLength: 200
+        county:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 200
+          - type: 'null'
+        intensity:
+          anyOf:
+          - type: string
+            enum:
+            - '0'
+            - '1'
+            - '2'
+            - '3'
+            - '4'
+            - 5弱
+            - 5強
+            - 6弱
+            - 6強
+            - '7'
+          - type: 'null'
+    Earthquake:
+      type: object
+      additionalProperties: false
+      required:
+      - earthquake_id
+      - source
+      - source_dataset
+      - source_report_no
+      - source_url
+      - occurred_at
+      - issued_at
+      - synced_at
+      - version
+      - epicenter
+      - location_text
+      - magnitude
+      - magnitude_type
+      - depth_km
+      - intensities
+      properties:
+        earthquake_id:
+          type: string
+          format: uuid
+        source:
+          type: string
+          enum:
+          - CWA
+        source_dataset:
+          type: string
+          enum:
+          - E-A0015-001
+          - E-A0016-001
+        source_report_no:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 200
+          - type: 'null'
+        source_url:
+          anyOf:
+          - type: string
+            format: uri
+          - type: 'null'
+        occurred_at:
+          type: string
+          format: date-time
+          pattern: Z$
+        issued_at:
+          anyOf:
+          - type: string
+            format: date-time
+            pattern: Z$
+          - type: 'null'
+        synced_at:
+          type: string
+          format: date-time
+          pattern: Z$
+        version:
+          type: integer
+          minimum: 1
+        epicenter:
+          $ref: '#/components/schemas/Coordinates'
+        location_text:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 200
+          - type: 'null'
+        magnitude:
+          type: number
+        magnitude_type:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 200
+          - type: 'null'
+        depth_km:
+          type: number
+          minimum: 0
+        intensities:
+          type: array
+          items:
+            $ref: '#/components/schemas/EarthquakeArea'
+    EarthquakePage:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - next_cursor
+      - last_complete_sync_at
+      - sync_status
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Earthquake'
+        next_cursor:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 512
+          - type: 'null'
+        last_complete_sync_at:
+          type: string
+          format: date-time
+          pattern: Z$
+        sync_status:
+          type: string
+          enum:
+          - fresh
+          - stale
+    CrowdRatingPushData:
+      type: object
+      additionalProperties: false
+      required:
+      - notification_id
+      - event_id
+      - type
+      - check_in_id
+      properties:
+        notification_id:
+          type: string
+          format: uuid
+        event_id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum:
+          - crowd_rating_requested
+        check_in_id:
+          type: string
+          format: uuid
+    RoutePushData:
+      type: object
+      additionalProperties: false
+      required:
+      - notification_id
+      - event_id
+      - type
+      - route_id
+      - reason
+      - routing_revision
+      properties:
+        notification_id:
+          type: string
+          format: uuid
+        event_id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum:
+          - route_changed
+        route_id:
+          type: string
+          format: uuid
+        reason:
+          type: string
+          enum:
+          - road_closed
+          - road_congested
+          - shelter_crowded
+          - shelter_unavailable
+        routing_revision:
+          type: string
+          pattern: ^(0|[1-9][0-9]*)$
+    AnnouncementPushData:
+      type: object
+      additionalProperties: false
+      required:
+      - notification_id
+      - event_id
+      - type
+      - announcement_id
+      properties:
+        notification_id:
+          type: string
+          format: uuid
+        event_id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum:
+          - event_announcement
+        announcement_id:
+          type: string
+          format: uuid
+    EarthquakePushData:
+      type: object
+      additionalProperties: false
+      required:
+      - notification_id
+      - type
+      - earthquake_id
+      properties:
+        notification_id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum:
+          - earthquake_report
+        earthquake_id:
+          type: string
+          format: uuid
+    PushData:
+      description: FCM data 欄位，每個值皆為字串。App 使用資源 ID 向 API 查詢最新狀態。
+      oneOf:
+      - $ref: '#/components/schemas/CrowdRatingPushData'
+      - $ref: '#/components/schemas/RoutePushData'
+      - $ref: '#/components/schemas/AnnouncementPushData'
+      - $ref: '#/components/schemas/EarthquakePushData'
+  examples:
+    CrowdRatingPushData:
+      value:
+        type: crowd_rating_requested
+        notification_id: ad3fb5ad-f4dd-4ac9-8b93-3237c2ca71ba
+        event_id: 5666f19d-0527-40c6-a120-7f717ed34666
+        check_in_id: a63a973e-9440-4a72-b956-b28217b9d78f
+    RoutePushData:
+      value:
+        type: route_changed
+        notification_id: fa709e52-8b42-4565-a94a-664bcd3bd244
+        event_id: 5666f19d-0527-40c6-a120-7f717ed34666
+        route_id: 7cbd4486-dc72-4f1a-8616-8e44af268546
+        reason: road_closed
+        routing_revision: '13'
+    AnnouncementPushData:
+      value:
+        type: event_announcement
+        notification_id: 07d568df-11ed-4725-9979-d21d8dcc8ae2
+        event_id: 5666f19d-0527-40c6-a120-7f717ed34666
+        announcement_id: 2d93b9da-9e70-42fd-a529-e1dd576a3c48
+    EarthquakePushData:
+      value:
+        type: earthquake_report
+        notification_id: e2b30355-70af-480d-af03-2163676d4b27
+        earthquake_id: 352d5c40-e9f7-465a-8672-b9660b521d25

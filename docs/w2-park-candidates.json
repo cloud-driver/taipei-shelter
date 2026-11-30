@@ -1,0 +1,905 @@
+{
+  "osm_timestamp": "2026-11-30T01:53:35Z",
+  "osm_license": "ODbL 1.0, © OpenStreetMap contributors",
+  "note": "候選只供人工逐筆確認；確認前不得寫入名冊或當成可用目的地。",
+  "sites": [
+    {
+      "id": "SA103-0019",
+      "name": "大同251號綠地",
+      "district": "大同區",
+      "village": "老師里",
+      "address": "臺北市大同區環河北路與敦煌路口三角綠地",
+      "capacity": 152,
+      "review": "pending",
+      "candidates": [
+        {
+          "osm": "way/462608404",
+          "osm_url": "https://www.openstreetmap.org/way/462608404",
+          "osm_name": "大同公園",
+          "name_match": "partial",
+          "tags": {
+            "leisure": "park",
+            "name": "大同公園",
+            "name:zh": "大同公園"
+          },
+          "area_m2": 1328,
+          "lat": 25.068034,
+          "lon": 121.5121524,
+          "point_method": "polygon_centroid",
+          "point_in": "大同區國慶里",
+          "in_listed_district": true,
+          "in_listed_village": false
+        }
+      ]
+    },
+    {
+      "id": "SA104-0025",
+      "name": "下塔悠(公7)公園",
+      "district": "中山區",
+      "village": "金泰里",
+      "address": "臺北市中山區樂群一路旁,基隆河截彎取直範圍內",
+      "capacity": 2105,
+      "review": "pending",
+      "candidates": [
+        {
+          "osm": "relation/4730990",
+          "osm_url": "https://www.openstreetmap.org/relation/4730990",
+          "osm_name": "下塔悠公園",
+          "name_match": "exact",
+          "tags": {
+            "leisure": "park",
+            "name": "下塔悠公園"
+          },
+          "area_m2": 24149,
+          "lat": 25.0768372,
+          "lon": 121.5599444,
+          "point_method": "polygon_centroid",
+          "point_in": "中山區金泰里",
+          "in_listed_district": true,
+          "in_listed_village": true
+        }
+      ]
+    },
+    {
+      "id": "SA104-0026",
+      "name": "華山公園",
+      "district": "中山區",
+      "village": "正得、正守里",
+      "address": "臺北市中山區市民大道二段",
+      "capacity": 1271,
+      "review": "pending",
+      "candidates": [
+        {
+          "osm": "relation/5286459",
+          "osm_url": "https://www.openstreetmap.org/relation/5286459",
+          "osm_name": "華山公園",
+          "name_match": "exact",
+          "tags": {
+            "leisure": "park",
+            "name": "華山公園",
+            "name:zh": "華山公園"
+          },
+          "area_m2": 11952,
+          "lat": 25.047538,
+          "lon": 121.5268149,
+          "point_method": "polygon_centroid",
+          "point_in": "中山區正守里",
+          "in_listed_district": true,
+          "in_listed_village": true
+        },
+        {
+          "osm": "way/435671644",
+          "osm_url": "https://www.openstreetmap.org/way/435671644",
+          "osm_name": "華山公園",
+          "name_match": "exact",
+          "tags": {
+            "landuse": "grass",
+            "leisure": "park",
+            "name": "華山公園"
+          },
+          "area_m2": 7869,
+          "lat": 25.0473499,
+          "lon": 121.5233756,
+          "point_method": "polygon_centroid",
+          "point_in": "中正區梅花里",
+          "in_listed_district": false,
+          "in_listed_village": false
+        }
+      ]
+    },
+    {
+      "id": "SA104-0027",
+      "name": "金泰(公8)公園",
+      "district": "中山區",
+      "village": "金泰里",
+      "address": "臺北市中山區樂群一路旁,基隆河截彎取直範圍內",
+      "capacity": 3500,
+      "review": "pending",
+      "candidates": [
+        {
+          "osm": "way/183864396",
+          "osm_url": "https://www.openstreetmap.org/way/183864396",
+          "osm_name": "金泰公園",
+          "name_match": "exact",
+          "tags": {
+            "leisure": "park",
+            "name": "金泰公園",
+            "name:zh": "金泰公園"
+          },
+          "area_m2": 17742,
+          "lat": 25.076732,
+          "lon": 121.5655167,
+          "point_method": "polygon_centroid",
+          "point_in": "中山區金泰里",
+          "in_listed_district": true,
+          "in_listed_village": true
+        }
+      ]
+    },
+    {
+      "id": "SA105-1032",
+      "name": "民生公園",
+      "district": "松山區",
+      "village": "介壽里",
+      "address": "臺北市松山區民生東路五段36巷4弄與8弄間.",
+      "capacity": 1554,
+      "review": "pending",
+      "candidates": [
+        {
+          "osm": "way/368435594",
+          "osm_url": "https://www.openstreetmap.org/way/368435594",
+          "osm_name": "民生公園",
+          "name_match": "exact",
+          "tags": {
+            "alt_name": "松山區防災公園",
+            "leisure": "park",
+            "name": "民生公園",
+            "name:zh": "民生公園"
+          },
+          "area_m2": 9559,
+          "lat": 25.0574445,
+          "lon": 121.5580918,
+          "point_method": "polygon_centroid",
+          "point_in": "松山區介壽里",
+          "in_listed_district": true,
+          "in_listed_village": true
+        },
+        {
+          "osm": "way/279063281",
+          "osm_url": "https://www.openstreetmap.org/way/279063281",
+          "osm_name": "民生公園",
+          "name_match": "exact",
+          "tags": {
+            "leisure": "park",
+            "name": "民生公園"
+          },
+          "area_m2": 1773,
+          "lat": 25.0580759,
+          "lon": 121.5579191,
+          "point_method": "polygon_centroid",
+          "point_in": "松山區介壽里",
+          "in_listed_district": true,
+          "in_listed_village": true
+        },
+        {
+          "osm": "way/253207984",
+          "osm_url": "https://www.openstreetmap.org/way/253207984",
+          "osm_name": "富民生態公園",
+          "name_match": "partial",
+          "tags": {
+            "leisure": "park",
+            "name": "富民生態公園"
+          },
+          "area_m2": 6091,
+          "lat": 25.0602334,
+          "lon": 121.5645566,
+          "point_method": "polygon_centroid",
+          "point_in": "松山區富錦里",
+          "in_listed_district": true,
+          "in_listed_village": false
+        },
+        {
+          "osm": "way/1549092880",
+          "osm_url": "https://www.openstreetmap.org/way/1549092880",
+          "osm_name": "民生社區圓環綠地",
+          "name_match": "partial",
+          "tags": {
+            "leisure": "park",
+            "name": "民生社區圓環綠地"
+          },
+          "area_m2": 3648,
+          "lat": 25.0588829,
+          "lon": 121.5633373,
+          "point_method": "polygon_centroid",
+          "point_in": "松山區三民里",
+          "in_listed_district": true,
+          "in_listed_village": false
+        }
+      ]
+    },
+    {
+      "id": "SA108-0006",
+      "name": "青年公園棒球場",
+      "district": "萬華區",
+      "village": "騰雲里",
+      "address": "臺北市萬華區水源路199號",
+      "capacity": 50,
+      "review": "pending",
+      "candidates": [
+        {
+          "osm": "way/262721113",
+          "osm_url": "https://www.openstreetmap.org/way/262721113",
+          "osm_name": "青年公園",
+          "name_match": "partial",
+          "tags": {
+            "leisure": "park",
+            "name": "青年公園",
+            "name:zh": "青年公園"
+          },
+          "area_m2": 243885,
+          "lat": 25.0231607,
+          "lon": 121.5052573,
+          "point_method": "polygon_centroid",
+          "point_in": "萬華區騰雲里",
+          "in_listed_district": true,
+          "in_listed_village": true
+        },
+        {
+          "osm": "way/197611266",
+          "osm_url": "https://www.openstreetmap.org/way/197611266",
+          "osm_name": "青年公園運動園區棒球場",
+          "name_match": "subsequence",
+          "tags": {
+            "leisure": "sports_centre",
+            "name": "青年公園運動園區棒球場",
+            "sport": "baseball"
+          },
+          "area_m2": 8978,
+          "lat": 25.0234617,
+          "lon": 121.5037092,
+          "point_method": "polygon_centroid",
+          "point_in": "萬華區騰雲里",
+          "in_listed_district": true,
+          "in_listed_village": true
+        }
+      ]
+    },
+    {
+      "id": "SA110-0021",
+      "name": "景勤1號公園",
+      "district": "信義區",
+      "village": "景勤里",
+      "address": "臺北市信義區吳興街220巷59弄旁(陸軍保養廠)",
+      "capacity": 942,
+      "review": "pending",
+      "candidates": [
+        {
+          "osm": "way/234587009",
+          "osm_url": "https://www.openstreetmap.org/way/234587009",
+          "osm_name": "景勤一號公園",
+          "name_match": "core",
+          "tags": {
+            "leisure": "park",
+            "name": "景勤一號公園"
+          },
+          "area_m2": 10696,
+          "lat": 25.0272398,
+          "lon": 121.5614232,
+          "point_method": "polygon_centroid",
+          "point_in": "信義區景勤里",
+          "in_listed_district": true,
+          "in_listed_village": true
+        }
+      ]
+    },
+    {
+      "id": "SA110-0022",
+      "name": "景勤2號公園",
+      "district": "信義區",
+      "village": "景勤里",
+      "address": "臺北市信義區信安街、吳興街220巷交口",
+      "capacity": 1023,
+      "review": "pending",
+      "candidates": [
+        {
+          "osm": "way/234586708",
+          "osm_url": "https://www.openstreetmap.org/way/234586708",
+          "osm_name": "景勤2號公園",
+          "name_match": "exact",
+          "tags": {
+            "alt_name": "信義414號公園;信義414號防災公園",
+            "leisure": "park",
+            "name": "景勤2號公園",
+            "name:zh": "景勤二號公園",
+            "name:zh-Hant": "景勤二號公園"
+          },
+          "area_m2": 11713,
+          "lat": 25.0265076,
+          "lon": 121.5585218,
+          "point_method": "polygon_centroid",
+          "point_in": "信義區景勤里",
+          "in_listed_district": true,
+          "in_listed_village": true
+        }
+      ]
+    },
+    {
+      "id": "SA111-0035",
+      "name": "美崙公園",
+      "district": "士林區",
+      "village": "福佳里",
+      "address": "臺北市士林區美崙街152巷",
+      "capacity": 5233,
+      "review": "pending",
+      "candidates": [
+        {
+          "osm": "way/168955498",
+          "osm_url": "https://www.openstreetmap.org/way/168955498",
+          "osm_name": "美崙公園",
+          "name_match": "exact",
+          "tags": {
+            "alt_name": "美崙科學公園",
+            "leisure": "park",
+            "name": "美崙公園",
+            "name:zh": "美崙公園"
+          },
+          "area_m2": 58866,
+          "lat": 25.0976796,
+          "lon": 121.5176358,
+          "point_method": "polygon_centroid",
+          "point_in": "士林區福佳里",
+          "in_listed_district": true,
+          "in_listed_village": true
+        }
+      ]
+    },
+    {
+      "id": "SA111-0036",
+      "name": "前港公園",
+      "district": "士林區",
+      "village": "前港里",
+      "address": "臺北市士林區華齡街與前港街交叉口(百齡國小對面)",
+      "capacity": 3136,
+      "review": "pending",
+      "candidates": [
+        {
+          "osm": "way/259080206",
+          "osm_url": "https://www.openstreetmap.org/way/259080206",
+          "osm_name": "前港公園",
+          "name_match": "exact",
+          "tags": {
+            "leisure": "park",
+            "name": "前港公園",
+            "name:zh": "前港公園"
+          },
+          "area_m2": 33745,
+          "lat": 25.0858188,
+          "lon": 121.5204353,
+          "point_method": "polygon_centroid",
+          "point_in": "士林區前港里",
+          "in_listed_district": true,
+          "in_listed_village": true
+        }
+      ]
+    },
+    {
+      "id": "SA111-0037",
+      "name": "福林公園",
+      "district": "士林區",
+      "village": "福林里",
+      "address": "臺北市士林區福林路2號(中山北路與福林路交叉口).",
+      "capacity": 2284,
+      "review": "pending",
+      "candidates": [
+        {
+          "osm": "way/259080204",
+          "osm_url": "https://www.openstreetmap.org/way/259080204",
+          "osm_name": "福林公園",
+          "name_match": "exact",
+          "tags": {
+            "leisure": "park",
+            "name": "福林公園",
+            "name:zh": "福林公園"
+          },
+          "area_m2": 25735,
+          "lat": 25.0953794,
+          "lon": 121.5297788,
+          "point_method": "polygon_centroid",
+          "point_in": "士林區福林里",
+          "in_listed_district": true,
+          "in_listed_village": true
+        }
+      ]
+    },
+    {
+      "id": "SA111-0038",
+      "name": "忠誠公園",
+      "district": "士林區",
+      "village": "名山里",
+      "address": "臺北市士林區中山北路六段與忠誠路一段交叉口",
+      "capacity": 881,
+      "review": "pending",
+      "candidates": [
+        {
+          "osm": "way/250475186",
+          "osm_url": "https://www.openstreetmap.org/way/250475186",
+          "osm_name": "忠誠公園",
+          "name_match": "exact",
+          "tags": {
+            "leisure": "park",
+            "name": "忠誠公園",
+            "name:zh": "忠誠公園"
+          },
+          "area_m2": 15414,
+          "lat": 25.1033885,
+          "lon": 121.5258402,
+          "point_method": "polygon_centroid",
+          "point_in": "士林區名山里",
+          "in_listed_district": true,
+          "in_listed_village": true
+        }
+      ]
+    },
+    {
+      "id": "SA111-0039",
+      "name": "天和公園",
+      "district": "士林區",
+      "village": "天和里",
+      "address": "臺北市士林區天母東路69巷前",
+      "capacity": 234,
+      "review": "pending",
+      "candidates": [
+        {
+          "osm": "way/258626708",
+          "osm_url": "https://www.openstreetmap.org/way/258626708",
+          "osm_name": "天和公園",
+          "name_match": "exact",
+          "tags": {
+            "leisure": "park",
+            "name": "天和公園",
+            "name:zh": "天和公園"
+          },
+          "area_m2": 14529,
+          "lat": 25.1202083,
+          "lon": 121.5342352,
+          "point_method": "polygon_centroid",
+          "point_in": "士林區天和里",
+          "in_listed_district": true,
+          "in_listed_village": true
+        },
+        {
+          "osm": "way/259911543",
+          "osm_url": "https://www.openstreetmap.org/way/259911543",
+          "osm_name": "天和一號公園",
+          "name_match": "partial",
+          "tags": {
+            "leisure": "park",
+            "name": "天和一號公園"
+          },
+          "area_m2": 1804,
+          "lat": 25.118565,
+          "lon": 121.5346254,
+          "point_method": "polygon_centroid",
+          "point_in": "士林區天和里",
+          "in_listed_district": true,
+          "in_listed_village": true
+        }
+      ]
+    },
+    {
+      "id": "SA111-0040",
+      "name": "社子公園",
+      "district": "士林區",
+      "village": "社園里",
+      "address": "臺北市士林區永平街20巷11弄3號對面",
+      "capacity": 874,
+      "review": "pending",
+      "candidates": [
+        {
+          "osm": "way/299403735",
+          "osm_url": "https://www.openstreetmap.org/way/299403735",
+          "osm_name": "社子公園",
+          "name_match": "exact",
+          "tags": {
+            "leisure": "park",
+            "name": "社子公園",
+            "name:zh": "社子公園"
+          },
+          "area_m2": 9119,
+          "lat": 25.0907746,
+          "lon": 121.5063265,
+          "point_method": "polygon_centroid",
+          "point_in": "士林區社園里",
+          "in_listed_district": true,
+          "in_listed_village": true
+        },
+        {
+          "osm": "way/450704530",
+          "osm_url": "https://www.openstreetmap.org/way/450704530",
+          "osm_name": "百齡社子岸溜冰場",
+          "name_match": "partial",
+          "tags": {
+            "alt_name": "百齡社子岸溜冰場",
+            "leisure": "pitch",
+            "name": "輪鞋競速場",
+            "sport": "roller_skating;skateboard"
+          },
+          "area_m2": 3385,
+          "lat": 25.0854762,
+          "lon": 121.5132475,
+          "point_method": "polygon_centroid",
+          "point_in": "士林區葫東里",
+          "in_listed_district": true,
+          "in_listed_village": false
+        }
+      ]
+    },
+    {
+      "id": "SA112-0028",
+      "name": "北投一公園",
+      "district": "北投區",
+      "village": "中心、林泉、長安、溫泉里",
+      "address": "臺北市北投區中山路、光明路所圍範圍",
+      "capacity": 3015,
+      "review": "pending",
+      "candidates": [
+        {
+          "osm": "relation/7009035",
+          "osm_url": "https://www.openstreetmap.org/relation/7009035",
+          "osm_name": "北投公園",
+          "name_match": "partial",
+          "tags": {
+            "leisure": "park",
+            "name": "北投公園",
+            "name:zh": "北投公園"
+          },
+          "area_m2": 32318,
+          "lat": 25.1366059,
+          "lon": 121.5068758,
+          "point_method": "polygon_centroid",
+          "point_in": "北投區林泉里",
+          "in_listed_district": true,
+          "in_listed_village": true
+        }
+      ]
+    },
+    {
+      "id": "SA112-0029",
+      "name": "北投二公園",
+      "district": "北投區",
+      "village": "中心、林泉里",
+      "address": "臺北市北投區中山路5號附近",
+      "capacity": 1083,
+      "review": "pending",
+      "candidates": [
+        {
+          "osm": "relation/7009035",
+          "osm_url": "https://www.openstreetmap.org/relation/7009035",
+          "osm_name": "北投公園",
+          "name_match": "partial",
+          "tags": {
+            "leisure": "park",
+            "name": "北投公園",
+            "name:zh": "北投公園"
+          },
+          "area_m2": 32318,
+          "lat": 25.1366059,
+          "lon": 121.5068758,
+          "point_method": "polygon_centroid",
+          "point_in": "北投區林泉里",
+          "in_listed_district": true,
+          "in_listed_village": true
+        }
+      ]
+    },
+    {
+      "id": "SA112-0031",
+      "name": "七星公園",
+      "district": "北投區",
+      "village": "長安里",
+      "address": "臺北市北投區光明路、中山路交叉口(新北投捷運站南側)",
+      "capacity": 1046,
+      "review": "pending",
+      "candidates": [
+        {
+          "osm": "way/256190305",
+          "osm_url": "https://www.openstreetmap.org/way/256190305",
+          "osm_name": "七星公園",
+          "name_match": "exact",
+          "tags": {
+            "leisure": "park",
+            "name": "七星公園"
+          },
+          "area_m2": 14211,
+          "lat": 25.1363097,
+          "lon": 121.5025315,
+          "point_method": "polygon_centroid",
+          "point_in": "北投區中心里",
+          "in_listed_district": true,
+          "in_listed_village": false
+        },
+        {
+          "osm": "way/220903945",
+          "osm_url": "https://www.openstreetmap.org/way/220903945",
+          "osm_name": "七星公園",
+          "name_match": "exact",
+          "tags": {
+            "leisure": "park",
+            "name": "七星公園"
+          },
+          "area_m2": 11782,
+          "lat": 25.1641091,
+          "lon": 121.5573273,
+          "point_method": "polygon_centroid",
+          "point_in": "北投區湖田里",
+          "in_listed_district": true,
+          "in_listed_village": false
+        }
+      ]
+    },
+    {
+      "id": "SA112-0032",
+      "name": "石牌公園",
+      "district": "北投區",
+      "village": "吉利、尊賢里",
+      "address": "臺北市北投區石牌路1段39巷內",
+      "capacity": 2047,
+      "review": "pending",
+      "candidates": [
+        {
+          "osm": "way/259860102",
+          "osm_url": "https://www.openstreetmap.org/way/259860102",
+          "osm_name": "石牌公園",
+          "name_match": "exact",
+          "tags": {
+            "leisure": "park",
+            "name": "石牌公園"
+          },
+          "area_m2": 5273,
+          "lat": 25.1163318,
+          "lon": 121.5105249,
+          "point_method": "polygon_centroid",
+          "point_in": "北投區吉利里",
+          "in_listed_district": true,
+          "in_listed_village": true
+        },
+        {
+          "osm": "way/375338650",
+          "osm_url": "https://www.openstreetmap.org/way/375338650",
+          "osm_name": "石牌公園",
+          "name_match": "exact",
+          "tags": {
+            "leisure": "park",
+            "name": "石牌公園",
+            "name:zh": "石牌公園"
+          },
+          "area_m2": 3587,
+          "lat": 25.1176933,
+          "lon": 121.5095141,
+          "point_method": "polygon_centroid",
+          "point_in": "北投區吉利里",
+          "in_listed_district": true,
+          "in_listed_village": true
+        }
+      ]
+    },
+    {
+      "id": "SA112-0033",
+      "name": "立農公園",
+      "district": "北投區",
+      "village": "立農里",
+      "address": "臺北市北投區承德路7段、立農街1段22巷2弄旁",
+      "capacity": 1547,
+      "review": "pending",
+      "candidates": [
+        {
+          "osm": "relation/10036590",
+          "osm_url": "https://www.openstreetmap.org/relation/10036590",
+          "osm_name": "立農公園",
+          "name_match": "exact",
+          "tags": {
+            "leisure": "park",
+            "name": "立農公園"
+          },
+          "area_m2": 16678,
+          "lat": 25.1187989,
+          "lon": 121.5037104,
+          "point_method": "polygon_centroid",
+          "point_in": "北投區立農里",
+          "in_listed_district": true,
+          "in_listed_village": true
+        }
+      ]
+    },
+    {
+      "id": "SA112-0034",
+      "name": "振興公園",
+      "district": "北投區",
+      "village": "榮華里",
+      "address": "臺北市北投區天母西路、磺溪交叉口",
+      "capacity": 950,
+      "review": "pending",
+      "candidates": [
+        {
+          "osm": "way/361491769",
+          "osm_url": "https://www.openstreetmap.org/way/361491769",
+          "osm_name": "振興公園",
+          "name_match": "exact",
+          "tags": {
+            "leisure": "park",
+            "name": "振興公園",
+            "name:zh": "振興公園"
+          },
+          "area_m2": 10963,
+          "lat": 25.1176314,
+          "lon": 121.5230997,
+          "point_method": "polygon_centroid",
+          "point_in": "北投區榮華里",
+          "in_listed_district": true,
+          "in_listed_village": true
+        }
+      ]
+    },
+    {
+      "id": "SA114-0027",
+      "name": "碧湖公園",
+      "district": "內湖區",
+      "village": "湖濱里",
+      "address": "臺北市內湖區內湖路二段175號,國立台灣戲曲學院旁.",
+      "capacity": 552,
+      "review": "pending",
+      "candidates": [
+        {
+          "osm": "way/314211284",
+          "osm_url": "https://www.openstreetmap.org/way/314211284",
+          "osm_name": "碧湖公園",
+          "name_match": "exact",
+          "tags": {
+            "leisure": "park",
+            "name": "碧湖公園",
+            "name:zh": "碧湖公園"
+          },
+          "area_m2": 162650,
+          "lat": 25.0821803,
+          "lon": 121.5833586,
+          "point_method": "polygon_centroid",
+          "point_in": "內湖區湖濱里",
+          "in_listed_district": true,
+          "in_listed_village": true
+        },
+        {
+          "osm": "way/1065756109",
+          "osm_url": "https://www.openstreetmap.org/way/1065756109",
+          "osm_name": "碧湖國小籃球場",
+          "name_match": "partial",
+          "tags": {
+            "leisure": "pitch",
+            "name": "碧湖國小籃球場",
+            "sport": "basketball"
+          },
+          "area_m2": 939,
+          "lat": 25.084324,
+          "lon": 121.5913809,
+          "point_method": "polygon_centroid",
+          "point_in": "內湖區內湖里",
+          "in_listed_district": true,
+          "in_listed_village": false
+        },
+        {
+          "osm": "way/284788567",
+          "osm_url": "https://www.openstreetmap.org/way/284788567",
+          "osm_name": "碧湖國小小操場",
+          "name_match": "partial",
+          "tags": {
+            "leisure": "pitch",
+            "name": "碧湖國小小操場"
+          },
+          "area_m2": 781,
+          "lat": 25.0837544,
+          "lon": 121.5901801,
+          "point_method": "polygon_centroid",
+          "point_in": "內湖區內湖里",
+          "in_listed_district": true,
+          "in_listed_village": false
+        },
+        {
+          "osm": "way/557269463",
+          "osm_url": "https://www.openstreetmap.org/way/557269463",
+          "osm_name": "碧湖國小運動場",
+          "name_match": "partial",
+          "tags": {
+            "leisure": "pitch",
+            "name": "碧湖國小運動場"
+          },
+          "area_m2": 293,
+          "lat": 25.0849411,
+          "lon": 121.591037,
+          "point_method": "inside_grid_point",
+          "point_in": "內湖區內湖里",
+          "in_listed_district": true,
+          "in_listed_village": false
+        }
+      ]
+    },
+    {
+      "id": "SA115-0016",
+      "name": "玉成公園",
+      "district": "南港區",
+      "village": "鴻福里",
+      "address": "臺北市南港區中坡南路55號",
+      "capacity": 3523,
+      "review": "pending",
+      "candidates": [
+        {
+          "osm": "way/115493278",
+          "osm_url": "https://www.openstreetmap.org/way/115493278",
+          "osm_name": "玉成公園",
+          "name_match": "exact",
+          "tags": {
+            "leisure": "park",
+            "name": "玉成公園",
+            "name:zh": "玉成公園"
+          },
+          "area_m2": 41758,
+          "lat": 25.0424169,
+          "lon": 121.5856365,
+          "point_method": "polygon_centroid",
+          "point_in": "南港區鴻福里",
+          "in_listed_district": true,
+          "in_listed_village": true
+        },
+        {
+          "osm": "way/659661119",
+          "osm_url": "https://www.openstreetmap.org/way/659661119",
+          "osm_name": "玉成公園運動中心",
+          "name_match": "partial",
+          "tags": {
+            "leisure": "sports_centre",
+            "name": "玉成公園運動中心"
+          },
+          "area_m2": 5939,
+          "lat": 25.0422185,
+          "lon": 121.586002,
+          "point_method": "polygon_centroid",
+          "point_in": "南港區鴻福里",
+          "in_listed_district": true,
+          "in_listed_village": true
+        }
+      ]
+    },
+    {
+      "id": "SA116-0032",
+      "name": "興隆公園",
+      "district": "文山區",
+      "village": "興業里",
+      "address": "臺北市文山區興隆路二段154巷與仙岩路交叉口.",
+      "capacity": 1290,
+      "review": "pending",
+      "candidates": [
+        {
+          "osm": "way/54768343",
+          "osm_url": "https://www.openstreetmap.org/way/54768343",
+          "osm_name": "興隆公園",
+          "name_match": "exact",
+          "tags": {
+            "leisure": "park",
+            "name": "興隆公園",
+            "name:zh": "興隆公園"
+          },
+          "area_m2": 13428,
+          "lat": 25.000167,
+          "lon": 121.5512964,
+          "point_method": "polygon_centroid",
+          "point_in": "文山區興業里",
+          "in_listed_district": true,
+          "in_listed_village": true
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "sites": 23,
+    "with_candidate": 23,
+    "with_exact_or_core_in_listed_village": 18
+  }
+}
