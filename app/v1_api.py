@@ -232,8 +232,7 @@ def make_v1_router(db: Database):
                     for row in batch:
                         item = _earthquake(row)
                         if any(
-                            area['county'] == '臺北市'
-                            and area['intensity'] not in (None, '0')
+                            area['county'] == '臺北市' and area['intensity'] not in (None, '0')
                             for area in item['intensities']
                         ):
                             page.append(row)
@@ -451,8 +450,8 @@ def sync_earthquakes(db: Database, *, fetcher=None, sender=None):
         # Reconcile on every sync, not only when the CWA payload changed. This repairs
         # the crash window between persisting an earthquake and creating its outbox rows.
         conn.execute(
-            "INSERT OR IGNORE INTO push_deliveries "
-            "(earthquake_id,device_id,version,status,attempted_at) "
+            'INSERT OR IGNORE INTO push_deliveries '
+            '(earthquake_id,device_id,version,status,attempted_at) '
             "SELECT e.id,p.device_id,e.version,'pending',? "
             'FROM earthquakes e CROSS JOIN push_devices p '
             'JOIN app_users u ON u.id=p.user_id '
@@ -466,8 +465,7 @@ def sync_earthquakes(db: Database, *, fetcher=None, sender=None):
         # A stale sending lease is safe to retry after a process crash; FCM requests
         # have a 20 second timeout, so the 5 minute lease avoids overlapping live sends.
         conn.execute(
-            "UPDATE push_deliveries SET status='pending' "
-            "WHERE status='sending' AND attempted_at<?",
+            "UPDATE push_deliveries SET status='pending' WHERE status='sending' AND attempted_at<?",
             (now - 300,),
         )
         pending = conn.execute(
@@ -483,7 +481,7 @@ def sync_earthquakes(db: Database, *, fetcher=None, sender=None):
         for delivery in pending:
             conn.execute(
                 "UPDATE push_deliveries SET status='sending',attempted_at=? "
-                "WHERE earthquake_id=? AND device_id=? AND version=? "
+                'WHERE earthquake_id=? AND device_id=? AND version=? '
                 "AND status IN ('pending','failed')",
                 (
                     now,
@@ -500,7 +498,7 @@ def sync_earthquakes(db: Database, *, fetcher=None, sender=None):
             uuid.uuid5(
                 uuid.NAMESPACE_URL,
                 'anxing:earthquake:'
-                f"{delivery['earthquake_id']}:{delivery['device_id']}:{delivery['version']}",
+                f'{delivery["earthquake_id"]}:{delivery["device_id"]}:{delivery["version"]}',
             )
         )
         try:
