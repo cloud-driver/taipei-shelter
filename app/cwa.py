@@ -99,11 +99,19 @@ def normalize(dataset, item):
     normalized_areas = []
     for area in areas:
         intensity_value = _first(area, '震度', 'AreaIntensity', 'Intensity', 'intensity')
+        if intensity_value is None:
+            normalized_intensity = None
+        else:
+            normalized_intensity = str(intensity_value).strip()
+            if normalized_intensity.endswith('級'):
+                without_suffix = normalized_intensity[:-1].strip()
+                if without_suffix in {'0', '1', '2', '3', '4', '5弱', '5強', '6弱', '6強', '7'}:
+                    normalized_intensity = without_suffix
         normalized_areas.append(
             {
                 'area': str(_first(area, 'AreaDesc', 'areaDesc', 'area', default='')),
                 'county': _first(area, 'CountyName', 'countyName', 'county'),
-                'intensity': str(intensity_value) if intensity_value is not None else None,
+                'intensity': normalized_intensity,
             }
         )
     if not report_no:

@@ -353,3 +353,46 @@ def test_legacy_database_schema_can_be_upgraded_and_started(tmp_path):
     app = create_app(path, 'admin-token-for-test-123456789')
     with TestClient(app) as client:
         assert client.get('/api/v1/health').json()['status'] == 'ready'
+
+
+def test_cwa_normalizes_current_intensity_level_and_keeps_only_report_url():
+    current = {
+        'EarthquakeInfo': {
+            'EarthquakeNo': '202608100001',
+            'OriginTime': '2026-11-30T00:00:00+08:00',
+            'ReportTime': '2026-11-30T00:02:00+08:00',
+            'Epicenter': {
+                'Location': '臺東縣近海',
+                'EpicenterLatitude': 22.0,
+                'EpicenterLongitude': 121.0,
+            },
+            'FocalDepth': 18.0,
+            'EarthquakeMagnitude': {'MagnitudeType': '芮氏規模', 'MagnitudeValue': 5.5},
+        },
+        'Intensity': {
+            'ShakingArea': [
+                {
+                    'AreaDesc': '臺東縣地區',
+                    'CountyName': '臺東縣',
+                    'AreaIntensity': '4級',
+                    'EqStation': [
+                        {
+                            'StationName': '蘭嶼',
+                            'StationID': 'LAY',
+                            'WaveImageURI': (
+                                'https://scweb.cwa.gov.tw/webdata/drawTrace/'
+                                'outcome/2026/2026081/4-LAY.gif'
+                            ),
+                        }
+                    ],
+                }
+            ]
+        },
+    }
+
+    result = normalize('E-A0015-001', current)
+
+    assert result['intensities'] == [
+        {'area': '臺東縣地區', 'county': '臺東縣', 'intensity': '4'}
+    ]
+    assert result['report_url'] is None
