@@ -218,22 +218,35 @@ def make_v1_router(db: Database):
                 _error(400, 'BAD_REQUEST', '地震查詢游標無效')
             query += ' WHERE (occurred_at,id) < (?,?)'
             args.extend([cursor_time, cursor_id])
-        query += ' ORDER BY occurred_at DESC, id DESC LIMIT ?'
-        args.append(limit + 1)
+        query += ' ORDER BY occurred_at DESC, id DESC'
         with closing(db.connect()) as conn:
-            rows = conn.execute(query, args).fetchall()
-        has_more = len(rows) > limit
-        rows = rows[:limit]
-        items = [_earthquake(row) for row in rows]
-        if taipei_only:
-            items = [
-                item
-                for item in items
-                if any(
-                    area['county'] == '臺北市' and area['intensity'] not in (None, '0')
-                    for area in item['intensities']
-                )
-            ]
+            if taipei_only:
+                # Filter before applying the page size so non-Taipei reports cannot
+                # consume a page or hide matching rows behind an empty first page.
+                rows = conn.execute(query, args)
+                page = []
+                while len(page) <= limit:
+                    batch = rows.fetchmany(256)
+                    if not batch:
+                        break
+                    for row in batch:
+                        item = _earthquake(row)
+                        if any(
+                            area['county'] == '臺北市'
+                            and area['intensity'] not in (None, '0')
+                            for area in item['intensities']
+                        ):
+                            page.append(row)
+                            if len(page) > limit:
+                                break
+                has_more = len(page) > limit
+                rows = page[:limit]
+                items = [_earthquake(row) for row in rows]
+            else:
+                rows = conn.execute(query + ' LIMIT ?', [*args, limit + 1]).fetchall()
+                has_more = len(rows) > limit
+                rows = rows[:limit]
+                items = [_earthquake(row) for row in rows]
         with closing(db.connect()) as conn:
             meta = conn.execute(
                 "SELECT value FROM app_meta WHERE key='cwa_last_complete_sync'"
@@ -388,14 +401,15 @@ def _earthquake(row):
 
 
 def sync_earthquakes(db: Database, *, fetcher=None, sender=None):
-    """Fetch both CWA datasets, upsert idempotently, then send eligible notifications."""
+    """Fetch both CWA datasets, reconcile the outbox, and send claimed notifications."""
     fetcher = fetcher or cwa.fetch_dataset
     sender = sender or fcm.send_message
     data = [record for dataset in cwa.DATASETS for record in fetcher(dataset)]
     now = time.time()
     stamp = _iso(now)
     inserted = updated = 0
-    changed = []
+    cutoff = _iso(now - 3600)
+
     with db.transaction() as conn:
         for item in data:
             old = conn.execute(
@@ -433,39 +447,73 @@ def sync_earthquakes(db: Database, *, fetcher=None, sender=None):
                 updated += 1
             else:
                 inserted += 1
-            changed.append((eid, version, item))
+
+        # Reconcile on every sync, not only when the CWA payload changed. This repairs
+        # the crash window between persisting an earthquake and creating its outbox rows.
+        conn.execute(
+            "INSERT OR IGNORE INTO push_deliveries "
+            "(earthquake_id,device_id,version,status,attempted_at) "
+            "SELECT e.id,p.device_id,e.version,'pending',? "
+            'FROM earthquakes e CROSS JOIN push_devices p '
+            'JOIN app_users u ON u.id=p.user_id '
+            "WHERE e.occurred_at>=? AND p.earthquake_notifications=1 AND u.status='active'",
+            (now, cutoff),
+        )
         conn.execute(
             'INSERT OR REPLACE INTO app_meta VALUES (?,?)', ('cwa_last_complete_sync', stamp)
         )
-    sent = failed = 0
-    cutoff = _iso(now - 3600)
-    with db.transaction() as conn:
-        for eid, version, _item in changed:
-            devices = conn.execute(
-                'SELECT device_id FROM push_devices WHERE earthquake_notifications=1'
-            ).fetchall()
-            for device in devices:
-                conn.execute(
-                    "INSERT OR IGNORE INTO push_deliveries VALUES (?,?,?,'pending',?)",
-                    (eid, device['device_id'], version, time.time()),
-                )
+
+        # A stale sending lease is safe to retry after a process crash; FCM requests
+        # have a 20 second timeout, so the 5 minute lease avoids overlapping live sends.
+        conn.execute(
+            "UPDATE push_deliveries SET status='pending' "
+            "WHERE status='sending' AND attempted_at<?",
+            (now - 300,),
+        )
         pending = conn.execute(
-            'SELECT d.earthquake_id,d.device_id,d.version,e.magnitude,e.location AS location_text,p.push_token '
-            'FROM push_deliveries d JOIN earthquakes e ON e.id=d.earthquake_id '
+            'SELECT d.earthquake_id,d.device_id,d.version,e.magnitude,e.location AS location_text,'
+            'p.push_token FROM push_deliveries d '
+            'JOIN earthquakes e ON e.id=d.earthquake_id '
             'JOIN push_devices p ON p.device_id=d.device_id '
+            'JOIN app_users u ON u.id=p.user_id '
             "WHERE d.status IN ('pending','failed') AND d.version=e.version "
-            'AND p.earthquake_notifications=1 AND e.occurred_at>=?',
+            "AND p.earthquake_notifications=1 AND u.status='active' AND e.occurred_at>=?",
             (cutoff,),
         ).fetchall()
+        for delivery in pending:
+            conn.execute(
+                "UPDATE push_deliveries SET status='sending',attempted_at=? "
+                "WHERE earthquake_id=? AND device_id=? AND version=? "
+                "AND status IN ('pending','failed')",
+                (
+                    now,
+                    delivery['earthquake_id'],
+                    delivery['device_id'],
+                    delivery['version'],
+                ),
+            )
+
     project = os.environ.get('ANXING_FCM_PROJECT_ID')
+    sent = failed = 0
     for delivery in pending:
+        notification_id = str(
+            uuid.uuid5(
+                uuid.NAMESPACE_URL,
+                'anxing:earthquake:'
+                f"{delivery['earthquake_id']}:{delivery['device_id']}:{delivery['version']}",
+            )
+        )
         try:
             sender(
                 project,
                 delivery['push_token'],
                 f'地震資訊 M{delivery["magnitude"]}',
                 delivery['location_text'],
-                {'earthquake_id': delivery['earthquake_id'], 'version': delivery['version']},
+                {
+                    'notification_id': notification_id,
+                    'type': 'earthquake_report',
+                    'earthquake_id': delivery['earthquake_id'],
+                },
             )
             status = 'sent'
             sent += 1
@@ -474,7 +522,8 @@ def sync_earthquakes(db: Database, *, fetcher=None, sender=None):
             failed += 1
         with db.transaction() as conn:
             conn.execute(
-                'UPDATE push_deliveries SET status=?,attempted_at=? WHERE earthquake_id=? AND device_id=? AND version=?',
+                'UPDATE push_deliveries SET status=?,attempted_at=? '
+                "WHERE earthquake_id=? AND device_id=? AND version=? AND status='sending'",
                 (
                     status,
                     time.time(),

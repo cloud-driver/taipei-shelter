@@ -3,6 +3,7 @@ import uuid
 from datetime import UTC, datetime
 
 import httpx
+from fastapi.testclient import TestClient
 
 from app.cwa import normalize
 from app.fcm import send_message
@@ -155,8 +156,6 @@ def test_google_login_and_refresh_token_rotation(tmp_path, monkeypatch):
         },
     )
     app = create_app(tmp_path / 'api.sqlite3', 'admin-token-for-test-123456789')
-    from fastapi.testclient import TestClient
-
     with TestClient(app) as client:
         response = client.post(
             '/api/v1/auth/google', json={'id_token': 'stub', 'device_id': str(uuid.uuid4())}
