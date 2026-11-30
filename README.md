@@ -55,7 +55,7 @@ cd taipei-shelter
 
 ## 公開資料導航
 
-已收錄419筆官方收容名冊、13筆防災公園及22443筆防空設施；名冊查詢覆蓋12行政區。321筆震災適用／備用與公園紀錄中290筆可定位，31筆待核對仍保留清單。圖層、行政區、名稱與OSM輪椅評級可篩選，完整名冊可下載CSV。161478節點／221520路段的本機OSM圖可計算道路轉折、距離、時間與替代場所。OSM資料實際時間為2026-07-15，不代表當日災情。
+已收錄419筆官方收容名冊、13筆防災公園及22443筆防空設施；名冊查詢覆蓋12行政區。321筆震災適用／備用與公園紀錄中311筆可定位（其中21筆是2026-11-30人工審核的OSM公園座標，見 `data/public/reviewed-coordinates.json`），10筆待核對仍保留清單。圖層、行政區、名稱與OSM輪椅評級可篩選，完整名冊可下載CSV。161478節點／221520路段的本機OSM圖可計算道路轉折、距離、時間與替代場所。OSM資料實際時間為2026-07-15，不代表當日災情。
 
 已加入Wheelmap相同的OSM無障礙標籤：73筆部分標記、13筆匹配避難名冊，綠色場所不等於全程可通行。詳見 `docs/PUBLIC_DATA.md` 的來源、授權、匹配、限制、API與更新指令。
 
@@ -96,9 +96,11 @@ cd taipei-shelter
 | `app/public_data.py`、`app/accessibility.py` | 官方資料正規化、OSM 無障礙標記匹配 |
 | `app/db.py`、`app/models.py`、`app/datasets.py` | SQLite 結構與交易、API 輸入模型、匯入資料驗證 |
 | `app/cli.py` | 管理指令：金鑰、匯出／驗證／匯入資料、備份、保存期限清理 |
+| `app/population.py`、`app/scenarios.py` | 里人口與里界讀取、TWD97 面積與點位落里；立即避險／收容兩種分析情境 |
 | `static/` | 原生 HTML/CSS/JS 前端（`vendor/` 為 Leaflet） |
-| `scripts/` | 公開資料同步與快照建置、HTTP smoke 測試 |
-| `data/public/` | 官方名冊與 OSM 路網快照；`data/demo.json` 為合成演練資料 |
+| `scripts/` | 公開資料同步與快照建置、里人口核對與地圖、HTTP smoke 測試 |
+| `data/public/` | 官方名冊與 OSM 路網快照、`population/` 里人口與里界；`data/demo.json` 為合成演練資料 |
+| `docs/` | 規劃（`ROADMAP.md`）、情境定義（`SCENARIOS.md`）、週報（`weekly/`）、對外聯繫草稿（`outreach/`） |
 | `tests/` | pytest 測試 |
 | `deploy/`、`Dockerfile` | systemd、Nginx、容器部署範例 |
 
@@ -142,7 +144,7 @@ SHELTER_DATA_DIR=/path/to/new-store ./start.sh
 
 匯入會拒絕重複代碼、人口期別不同、孤立的外鍵、無效座標、錯誤容量關係與非 WGS84；不連通元件、未知容量與無障礙資料另列品質報告。匯入資料仍以演練模式運作。
 
-公開名冊與 OSM 已有獨立整備流程（見 `docs/PUBLIC_DATA.md`），不會用合成資料覆蓋官方紀錄。下述標準匯入用於演練；里界與人口仍需另外取得、核對。人口總計／男女／年齡總計不可重複加總；以區域代碼串接並另保留未匹配項目；TWD97 先投影計算面積再轉 EPSG:4326；入口需查核。`source`、`version`、`stat_period` 和 `boundary_version` 不可用下載日期代替。
+公開名冊與 OSM 已有獨立整備流程（見 `docs/PUBLIC_DATA.md`），不會用合成資料覆蓋官方紀錄。下述標準匯入用於演練。真實里界與人口（2026-10）已放在 `data/public/population/`，以 `scripts/check_population.py` 核對。人口總計／男女／年齡總計不可重複加總；以區域代碼串接並另保留未匹配項目；TWD97 先投影計算面積再轉 EPSG:4326；入口需查核。`source`、`version`、`stat_period` 和 `boundary_version` 不可用下載日期代替。
 
 ## 個資、保存與權限
 

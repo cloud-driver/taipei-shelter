@@ -1,0 +1,759 @@
+{
+  "status": "PASS",
+  "failures": [],
+  "stat_month": "2026-10",
+  "villages": 456,
+  "registered_population": 2418066,
+  "population_65_plus": 603311,
+  "name_exceptions": [
+    [
+      "63000070015",
+      [
+        "萬華區",
+        "糖?里"
+      ],
+      "6300700015",
+      "糖蔀里"
+    ]
+  ],
+  "geometry": {
+    "max_relative_area_difference": 2.115e-05,
+    "non_polygon_features": [
+      {
+        "village": "內湖區寶湖里",
+        "members": [
+          "Polygon",
+          "LineString"
+        ]
+      },
+      {
+        "village": "文山區明義里",
+        "members": [
+          "Polygon",
+          "LineString"
+        ]
+      }
+    ]
+  },
+  "catalog_join": {
+    "counts": {
+      "same_village": 279,
+      "same_district_other_village": 19,
+      "unlocated": 10,
+      "park_district_match": 13
+    },
+    "catalog_village_names_not_in_boundaries": [
+      {
+        "id": "SA104-0026",
+        "district": "中山區",
+        "village": "正得、正守里"
+      },
+      {
+        "id": "SA112-0028",
+        "district": "北投區",
+        "village": "中心、林泉、長安、溫泉里"
+      },
+      {
+        "id": "SA112-0029",
+        "district": "北投區",
+        "village": "中心、林泉里"
+      },
+      {
+        "id": "SA112-0030",
+        "district": "北投區",
+        "village": "清江、溫泉里"
+      },
+      {
+        "id": "SA112-0032",
+        "district": "北投區",
+        "village": "吉利、尊賢里"
+      }
+    ],
+    "located_outside_all_villages": [],
+    "point_in_other_village": [
+      {
+        "id": "SA100-0003",
+        "name": "臺北市立大學附設實驗國民小學",
+        "catalog": "中正區黎明里",
+        "point_in": "中正區建國里",
+        "coordinate_source": "airraid"
+      },
+      {
+        "id": "SA100-0006",
+        "name": "臺北市中正運動中心",
+        "catalog": "中正區東門里",
+        "point_in": "中正區水源里",
+        "coordinate_source": "nfa"
+      },
+      {
+        "id": "SA104-0006",
+        "name": "臺北市中山運動中心",
+        "catalog": "中山區民安里",
+        "point_in": "中山區聚葉里",
+        "coordinate_source": "nfa"
+      },
+      {
+        "id": "SA104-0007",
+        "name": "新生公園棒球場",
+        "catalog": "中山區新庄里",
+        "point_in": "中山區聚葉里",
+        "coordinate_source": "nfa"
+      },
+      {
+        "id": "SA104-0052",
+        "name": "大同大學",
+        "catalog": "中山區圓山里",
+        "point_in": "中山區集英里",
+        "coordinate_source": "osm"
+      },
+      {
+        "id": "SA105-0006",
+        "name": "臺北市松山運動中心",
+        "catalog": "松山區中正里",
+        "point_in": "松山區美仁里",
+        "coordinate_source": "nfa"
+      },
+      {
+        "id": "SA105-0007",
+        "name": "臺北田徑場",
+        "catalog": "松山區中正里",
+        "point_in": "松山區敦化里",
+        "coordinate_source": "nfa"
+      },
+      {
+        "id": "SA106-0006",
+        "name": "臺北市大安運動中心",
+        "catalog": "大安區臥龍里",
+        "point_in": "大安區學府里",
+        "coordinate_source": "nfa"
+      },
+      {
+        "id": "SA108-0005",
+        "name": "臺北市萬華運動中心",
+        "catalog": "萬華區福星里",
+        "point_in": "萬華區全德里",
+        "coordinate_source": "nfa"
+      },
+      {
+        "id": "SA110-0007",
+        "name": "臺北市信義運動中心",
+        "catalog": "信義區三張里",
+        "point_in": "信義區安康里",
+        "coordinate_source": "nfa"
+      },
+      {
+        "id": "SA111-0008",
+        "name": "臺北市士林運動中心",
+        "catalog": "士林區福德里",
+        "point_in": "士林區永倫里",
+        "coordinate_source": "nfa"
+      },
+      {
+        "id": "SA111-0010",
+        "name": "天母棒球場",
+        "catalog": "士林區三玉里",
+        "point_in": "士林區永倫里",
+        "coordinate_source": "nfa"
+      },
+      {
+        "id": "SA112-0004",
+        "name": "臺北市北投區北投國民小學",
+        "catalog": "北投區長安里",
+        "point_in": "北投區大同里",
+        "coordinate_source": "airraid"
+      },
+      {
+        "id": "SA112-0007",
+        "name": "臺北市北投運動中心",
+        "catalog": "北投區吉利里",
+        "point_in": "北投區林泉里",
+        "coordinate_source": "nfa"
+      },
+      {
+        "id": "SA114-0008",
+        "name": "臺北市內湖運動中心",
+        "catalog": "內湖區港墘里",
+        "point_in": "內湖區紫陽里",
+        "coordinate_source": "nfa"
+      },
+      {
+        "id": "SA114-0022",
+        "name": "臺北市內湖區南湖國民小學",
+        "catalog": "內湖區南湖里",
+        "point_in": "內湖區葫洲里",
+        "coordinate_source": "nfa"
+      },
+      {
+        "id": "SA115-0001",
+        "name": "臺北市南港區舊莊國民小學",
+        "catalog": "南港區舊莊里",
+        "point_in": "南港區中研里",
+        "coordinate_source": "nfa"
+      },
+      {
+        "id": "SA116-0006",
+        "name": "臺北市文山運動中心",
+        "catalog": "文山區興得里",
+        "point_in": "文山區景華里",
+        "coordinate_source": "nfa"
+      },
+      {
+        "id": "SA116-0056",
+        "name": "國立政治大學",
+        "catalog": "文山區萬興里",
+        "point_in": "文山區指南里",
+        "coordinate_source": "osm"
+      }
+    ]
+  },
+  "scenarios": {
+    "refuge": {
+      "usable_sites": 40,
+      "capacity_total": 153961,
+      "capacity_unknown": [
+        "park-03"
+      ],
+      "excluded_by_reason": {
+        "duplicate_of": 12,
+        "unlocated": 2,
+        "closed": 2
+      },
+      "excluded": [
+        {
+          "id": "SA100-0005",
+          "name": "二二八和平公園",
+          "reason": "duplicate_of:park-09"
+        },
+        {
+          "id": "SA103-0005",
+          "name": "玉泉公園",
+          "reason": "duplicate_of:park-06"
+        },
+        {
+          "id": "SA104-0004",
+          "name": "榮星花園公園",
+          "reason": "duplicate_of:park-04"
+        },
+        {
+          "id": "SA105-0005",
+          "name": "民權公園",
+          "reason": "duplicate_of:park-07"
+        },
+        {
+          "id": "SA106-0005",
+          "name": "大安森林公園",
+          "reason": "duplicate_of:park-10"
+        },
+        {
+          "id": "SA108-0004",
+          "name": "青年公園",
+          "reason": "duplicate_of:park-08"
+        },
+        {
+          "id": "SA110-0006",
+          "name": "松德公園",
+          "reason": "duplicate_of:park-11"
+        },
+        {
+          "id": "SA111-0007",
+          "name": "士林官邸公園",
+          "reason": "duplicate_of:park-02"
+        },
+        {
+          "id": "SA112-0005",
+          "name": "復興公園",
+          "reason": "duplicate_of:park-01"
+        },
+        {
+          "id": "SA112-0029",
+          "name": "北投二公園",
+          "reason": "unlocated"
+        },
+        {
+          "id": "SA112-0030",
+          "name": "大豐公園(暫停用)",
+          "reason": "closed"
+        },
+        {
+          "id": "SA112-0031",
+          "name": "七星公園",
+          "reason": "unlocated"
+        },
+        {
+          "id": "SA112-0042",
+          "name": "馬偕學校財團法人馬偕醫護管理專科學校(暫停用)",
+          "reason": "closed"
+        },
+        {
+          "id": "SA114-0006",
+          "name": "大湖公園",
+          "reason": "duplicate_of:park-05"
+        },
+        {
+          "id": "SA115-0006",
+          "name": "南港公園",
+          "reason": "duplicate_of:park-12"
+        },
+        {
+          "id": "SA116-0004",
+          "name": "景華公園",
+          "reason": "duplicate_of:park-13"
+        }
+      ],
+      "districts": {
+        "中正區": {
+          "sites": 1,
+          "capacity": 5424,
+          "registered_population": 142557,
+          "villages": 31,
+          "capacity_per_100_residents": 3.8
+        },
+        "大同區": {
+          "sites": 3,
+          "capacity": 3068,
+          "registered_population": 115611,
+          "villages": 25,
+          "capacity_per_100_residents": 2.65
+        },
+        "中山區": {
+          "sites": 7,
+          "capacity": 24785,
+          "registered_population": 210371,
+          "villages": 42,
+          "capacity_per_100_residents": 11.78
+        },
+        "松山區": {
+          "sites": 3,
+          "capacity": 4300,
+          "registered_population": 185603,
+          "villages": 33,
+          "capacity_per_100_residents": 2.32
+        },
+        "大安區": {
+          "sites": 1,
+          "capacity": 37949,
+          "registered_population": 279535,
+          "villages": 53,
+          "capacity_per_100_residents": 13.58
+        },
+        "萬華區": {
+          "sites": 2,
+          "capacity": 31499,
+          "registered_population": 167057,
+          "villages": 36,
+          "capacity_per_100_residents": 18.86
+        },
+        "信義區": {
+          "sites": 3,
+          "capacity": 3305,
+          "registered_population": 199142,
+          "villages": 41,
+          "capacity_per_100_residents": 1.66
+        },
+        "士林區": {
+          "sites": 9,
+          "capacity": 14644,
+          "registered_population": 255401,
+          "villages": 51,
+          "capacity_per_100_residents": 5.73
+        },
+        "北投區": {
+          "sites": 5,
+          "capacity": 11183,
+          "registered_population": 233970,
+          "villages": 42,
+          "capacity_per_100_residents": 4.78
+        },
+        "內湖區": {
+          "sites": 2,
+          "capacity": 2989,
+          "registered_population": 265417,
+          "villages": 39,
+          "capacity_per_100_residents": 1.13
+        },
+        "南港區": {
+          "sites": 2,
+          "capacity": 12178,
+          "registered_population": 111382,
+          "villages": 20,
+          "capacity_per_100_residents": 10.93
+        },
+        "文山區": {
+          "sites": 2,
+          "capacity": 2637,
+          "registered_population": 252020,
+          "villages": 43,
+          "capacity_per_100_residents": 1.05
+        }
+      }
+    },
+    "refuge_with_school_grounds": {
+      "usable_sites": 278,
+      "capacity_total": 153961,
+      "capacity_unknown": [
+        "park-03"
+      ],
+      "excluded_by_reason": {
+        "duplicate_of": 12,
+        "closed": 5,
+        "unlocated": 6
+      },
+      "excluded": [
+        {
+          "id": "SA100-0005",
+          "name": "二二八和平公園",
+          "reason": "duplicate_of:park-09"
+        },
+        {
+          "id": "SA103-0005",
+          "name": "玉泉公園",
+          "reason": "duplicate_of:park-06"
+        },
+        {
+          "id": "SA103-0007",
+          "name": "臺北市大同區大同國民小學(暫停用)",
+          "reason": "closed"
+        },
+        {
+          "id": "SA104-0004",
+          "name": "榮星花園公園",
+          "reason": "duplicate_of:park-04"
+        },
+        {
+          "id": "SA104-0053",
+          "name": "國立臺北大學(暫停用，117年回任)",
+          "reason": "closed"
+        },
+        {
+          "id": "SA105-0005",
+          "name": "民權公園",
+          "reason": "duplicate_of:park-07"
+        },
+        {
+          "id": "SA106-0005",
+          "name": "大安森林公園",
+          "reason": "duplicate_of:park-10"
+        },
+        {
+          "id": "SA106-0036",
+          "name": "淡江大學學校財團法人淡江大學",
+          "reason": "unlocated"
+        },
+        {
+          "id": "SA108-0004",
+          "name": "青年公園",
+          "reason": "duplicate_of:park-08"
+        },
+        {
+          "id": "SA110-0006",
+          "name": "松德公園",
+          "reason": "duplicate_of:park-11"
+        },
+        {
+          "id": "SA111-0007",
+          "name": "士林官邸公園",
+          "reason": "duplicate_of:park-02"
+        },
+        {
+          "id": "SA111-0046",
+          "name": "銘傳大學",
+          "reason": "unlocated"
+        },
+        {
+          "id": "SA112-0005",
+          "name": "復興公園",
+          "reason": "duplicate_of:park-01"
+        },
+        {
+          "id": "SA112-0013",
+          "name": "臺北市北投區石牌國民小學(暫停用)",
+          "reason": "closed"
+        },
+        {
+          "id": "SA112-0029",
+          "name": "北投二公園",
+          "reason": "unlocated"
+        },
+        {
+          "id": "SA112-0030",
+          "name": "大豐公園(暫停用)",
+          "reason": "closed"
+        },
+        {
+          "id": "SA112-0031",
+          "name": "七星公園",
+          "reason": "unlocated"
+        },
+        {
+          "id": "SA112-0041",
+          "name": "國立陽明交通大學",
+          "reason": "unlocated"
+        },
+        {
+          "id": "SA112-0042",
+          "name": "馬偕學校財團法人馬偕醫護管理專科學校(暫停用)",
+          "reason": "closed"
+        },
+        {
+          "id": "SA114-0006",
+          "name": "大湖公園",
+          "reason": "duplicate_of:park-05"
+        },
+        {
+          "id": "SA115-0006",
+          "name": "南港公園",
+          "reason": "duplicate_of:park-12"
+        },
+        {
+          "id": "SA116-0004",
+          "name": "景華公園",
+          "reason": "duplicate_of:park-13"
+        },
+        {
+          "id": "SA116-0018",
+          "name": "臺北市博嘉實驗國民小學",
+          "reason": "unlocated"
+        }
+      ],
+      "districts": {
+        "中正區": {
+          "sites": 18,
+          "capacity": 5424,
+          "registered_population": 142557,
+          "villages": 31,
+          "capacity_per_100_residents": 3.8
+        },
+        "大同區": {
+          "sites": 18,
+          "capacity": 3068,
+          "registered_population": 115611,
+          "villages": 25,
+          "capacity_per_100_residents": 2.65
+        },
+        "中山區": {
+          "sites": 27,
+          "capacity": 24785,
+          "registered_population": 210371,
+          "villages": 42,
+          "capacity_per_100_residents": 11.78
+        },
+        "松山區": {
+          "sites": 17,
+          "capacity": 4300,
+          "registered_population": 185603,
+          "villages": 33,
+          "capacity_per_100_residents": 2.32
+        },
+        "大安區": {
+          "sites": 25,
+          "capacity": 37949,
+          "registered_population": 279535,
+          "villages": 53,
+          "capacity_per_100_residents": 13.58
+        },
+        "萬華區": {
+          "sites": 18,
+          "capacity": 31499,
+          "registered_population": 167057,
+          "villages": 36,
+          "capacity_per_100_residents": 18.86
+        },
+        "信義區": {
+          "sites": 20,
+          "capacity": 3305,
+          "registered_population": 199142,
+          "villages": 41,
+          "capacity_per_100_residents": 1.66
+        },
+        "士林區": {
+          "sites": 37,
+          "capacity": 14644,
+          "registered_population": 255401,
+          "villages": 51,
+          "capacity_per_100_residents": 5.73
+        },
+        "北投區": {
+          "sites": 28,
+          "capacity": 11183,
+          "registered_population": 233970,
+          "villages": 42,
+          "capacity_per_100_residents": 4.78
+        },
+        "內湖區": {
+          "sites": 25,
+          "capacity": 2989,
+          "registered_population": 265417,
+          "villages": 39,
+          "capacity_per_100_residents": 1.13
+        },
+        "南港區": {
+          "sites": 14,
+          "capacity": 12178,
+          "registered_population": 111382,
+          "villages": 20,
+          "capacity_per_100_residents": 10.93
+        },
+        "文山區": {
+          "sites": 31,
+          "capacity": 2637,
+          "registered_population": 252020,
+          "villages": 43,
+          "capacity_per_100_residents": 1.05
+        }
+      }
+    },
+    "shelter": {
+      "usable_sites": 255,
+      "capacity_total": 60672,
+      "capacity_unknown": [],
+      "excluded_by_reason": {
+        "unlocated": 5,
+        "closed": 5
+      },
+      "excluded": [
+        {
+          "id": "SA103-0006",
+          "name": "臺北市大同運動中心",
+          "reason": "unlocated"
+        },
+        {
+          "id": "SA103-0007",
+          "name": "臺北市大同區大同國民小學(暫停用)",
+          "reason": "closed"
+        },
+        {
+          "id": "SA104-0053",
+          "name": "國立臺北大學(暫停用，117年回任)",
+          "reason": "closed"
+        },
+        {
+          "id": "SA110-0028",
+          "name": "臺北大巨蛋體育館",
+          "reason": "unlocated"
+        },
+        {
+          "id": "SA111-0046",
+          "name": "銘傳大學",
+          "reason": "unlocated"
+        },
+        {
+          "id": "SA112-0006",
+          "name": "北投區民活動中心(暫停用)",
+          "reason": "closed"
+        },
+        {
+          "id": "SA112-0013",
+          "name": "臺北市北投區石牌國民小學(暫停用)",
+          "reason": "closed"
+        },
+        {
+          "id": "SA112-0041",
+          "name": "國立陽明交通大學",
+          "reason": "unlocated"
+        },
+        {
+          "id": "SA112-0042",
+          "name": "馬偕學校財團法人馬偕醫護管理專科學校(暫停用)",
+          "reason": "closed"
+        },
+        {
+          "id": "SA116-0018",
+          "name": "臺北市博嘉實驗國民小學",
+          "reason": "unlocated"
+        }
+      ],
+      "districts": {
+        "中正區": {
+          "sites": 18,
+          "capacity": 2478,
+          "registered_population": 142557,
+          "villages": 31,
+          "capacity_per_100_residents": 1.74
+        },
+        "大同區": {
+          "sites": 15,
+          "capacity": 2190,
+          "registered_population": 115611,
+          "villages": 25,
+          "capacity_per_100_residents": 1.89
+        },
+        "中山區": {
+          "sites": 22,
+          "capacity": 4886,
+          "registered_population": 210371,
+          "villages": 42,
+          "capacity_per_100_residents": 2.32
+        },
+        "松山區": {
+          "sites": 17,
+          "capacity": 11430,
+          "registered_population": 185603,
+          "villages": 33,
+          "capacity_per_100_residents": 6.16
+        },
+        "大安區": {
+          "sites": 25,
+          "capacity": 12264,
+          "registered_population": 279535,
+          "villages": 53,
+          "capacity_per_100_residents": 4.39
+        },
+        "萬華區": {
+          "sites": 17,
+          "capacity": 2499,
+          "registered_population": 167057,
+          "villages": 36,
+          "capacity_per_100_residents": 1.5
+        },
+        "信義區": {
+          "sites": 18,
+          "capacity": 3214,
+          "registered_population": 199142,
+          "villages": 41,
+          "capacity_per_100_residents": 1.61
+        },
+        "士林區": {
+          "sites": 29,
+          "capacity": 3998,
+          "registered_population": 255401,
+          "villages": 51,
+          "capacity_per_100_residents": 1.57
+        },
+        "北投區": {
+          "sites": 25,
+          "capacity": 4415,
+          "registered_population": 233970,
+          "villages": 42,
+          "capacity_per_100_residents": 1.89
+        },
+        "內湖區": {
+          "sites": 25,
+          "capacity": 4158,
+          "registered_population": 265417,
+          "villages": 39,
+          "capacity_per_100_residents": 1.57
+        },
+        "南港區": {
+          "sites": 14,
+          "capacity": 2021,
+          "registered_population": 111382,
+          "villages": 20,
+          "capacity_per_100_residents": 1.81
+        },
+        "文山區": {
+          "sites": 30,
+          "capacity": 7119,
+          "registered_population": 252020,
+          "villages": 43,
+          "capacity_per_100_residents": 2.82
+        }
+      }
+    }
+  },
+  "limits": [
+    "戶籍人口不是日間在場人口，也不是實際避難需求。",
+    "名冊容量不是即時空位；收容處所需經區公所開設。",
+    "各區容量／人口只是盤點，未考慮步行距離與跨區共享；W3 以路網分配取代。",
+    "官方總數取自同一資料包的 QA 檔（民政局各行政區人口數），本程式不連網重新下載。"
+  ]
+}

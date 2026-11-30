@@ -23,6 +23,9 @@ def main():
     parser.add_argument('--output', type=Path, default=root / 'data/public')
     parser.add_argument('--osm', type=Path, default=root / 'data/public/osm-overpass.json.gz')
     parser.add_argument('--catalog-only', action='store_true')
+    parser.add_argument(
+        '--reviewed', type=Path, default=root / 'data/public/reviewed-coordinates.json'
+    )
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     pois = []
@@ -61,7 +64,11 @@ def main():
                         'lon': coords['lon'],
                     }
                 )
-    items, issues, counts = make_catalog(args.raw_dir, pois)
+    reviewed = {}
+    if args.reviewed.exists():
+        entries = json.loads(args.reviewed.read_text(encoding='utf-8'))['sites']
+        reviewed = {e['id']: e for e in entries if e['decision'] == 'adopted'}
+    items, issues, counts = make_catalog(args.raw_dir, pois, reviewed)
     accessibility_path = args.output / 'osm-accessibility.json.gz'
     if accessibility_path.exists():
         with gzip.open(accessibility_path, 'rt', encoding='utf-8') as f:
@@ -165,6 +172,9 @@ def main():
             'capacity',
             'earthquake',
             'earthquake_role',
+            'indoor',
+            'outdoor',
+            'facility_type',
             'status',
             'source',
             'coordinate_source',

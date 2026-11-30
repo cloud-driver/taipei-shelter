@@ -12,7 +12,7 @@ addopts = "-q"
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-extend-exclude = ["static/vendor"]
+extend-exclude = ["static/vendor", "data/public/population/pipeline"]
 
 [tool.ruff.format]
 # The code base already uses single quotes; keep them to avoid noisy diffs.
