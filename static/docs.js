@@ -67,18 +67,6 @@ $('api-form').addEventListener('submit', async (event) => {
     $('api-response').textContent = e.message;
   }
 });
-$('docs-guest').addEventListener('click', async () => {
-  try {
-    const r = await fetch('/api/guest', { method: 'POST' });
-    const body = await r.json();
-    if (!r.ok) throw new Error(body.detail?.message || '建立失敗');
-    $('bearer').value = body.token;
-    $('api-response').textContent =
-      '訪客 token 已填入欄位，關閉頁面即清除。不會使用主網頁的登入憑證。';
-  } catch (e) {
-    $('api-response').textContent = e.message;
-  }
-});
 $('docs-clear').addEventListener('click', () => {
   $('bearer').value = '';
   $('admin-key').value = '';
