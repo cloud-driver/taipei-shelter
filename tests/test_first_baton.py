@@ -187,3 +187,168 @@ def test_google_login_and_refresh_token_rotation(tmp_path, monkeypatch):
             == 401
         )
         assert client.post('/api/guest').status_code == 404
+
+
+def recent_record(report_no, occurred_at, county=None, intensity='0'):
+    value = record()
+    info = value['EarthquakeInfo']
+    info['EarthquakeNo'] = report_no
+    info['OriginTime'] = occurred_at
+    info['ReportTime'] = occurred_at
+    if county:
+        value['Intensity']['ShakingArea'] = [
+            {'AreaDesc': f'{county}地區', 'CountyName': county, 'Intensity': intensity}
+        ]
+    else:
+        value['Intensity']['ShakingArea'] = [
+            {'AreaDesc': '花蓮縣地區', 'CountyName': '花蓮縣', 'Intensity': '2'}
+        ]
+    return value
+
+
+def add_push_device(db, *, status='active'):
+    with db.transaction() as conn:
+        conn.execute(
+            'INSERT INTO app_users VALUES (?,?,?,?,?,?,?,?)',
+            ('u1', 'sub1', 'u@example.test', 'member', status, 1, 1, 1),
+        )
+        conn.execute(
+            'INSERT INTO push_devices VALUES (?,?,?,?,?,?)',
+            ('d1', 'u1', 'android', 'token1', 1, 1),
+        )
+
+
+def test_sync_reconciles_missing_outbox_after_earthquake_was_saved(tmp_path):
+    from app.db import Database
+
+    db = Database(tmp_path / 'outbox-recovery.sqlite3')
+    recent = recent_record('recovery-1', datetime.now(UTC).isoformat())
+    fetch = lambda dataset: [normalize(dataset, recent)]
+
+    # Simulate the earthquake transaction succeeding before a device/outbox row exists.
+    first = sync_earthquakes(db, fetcher=fetch, sender=lambda *_args, **_kwargs: {})
+    add_push_device(db)
+    sent_payloads = []
+    second = sync_earthquakes(
+        db,
+        fetcher=fetch,
+        sender=lambda *args: sent_payloads.append(args[-1]),
+    )
+
+    assert first['inserted'] == 2
+    assert second['inserted'] == 0
+    assert second['notifications_sent'] == 2
+    assert len(sent_payloads) == 2
+    for payload in sent_payloads:
+        assert payload['type'] == 'earthquake_report'
+        assert payload['earthquake_id']
+        assert uuid.UUID(payload['notification_id'])
+
+
+def test_disabled_account_does_not_get_new_earthquake_notifications(tmp_path):
+    from app.db import Database
+
+    db = Database(tmp_path / 'disabled-push.sqlite3')
+    add_push_device(db, status='disabled')
+    recent = recent_record('disabled-1', datetime.now(UTC).isoformat())
+
+    def reject_send(*_args, **_kwargs):
+        raise AssertionError('disabled user received a push')
+
+    result = sync_earthquakes(
+        db,
+        fetcher=lambda dataset: [normalize(dataset, recent)],
+        sender=reject_send,
+    )
+
+    assert result['notifications_sent'] == 0
+    with db.connect() as conn:
+        assert conn.execute('SELECT COUNT(*) FROM push_deliveries').fetchone()[0] == 0
+
+
+def test_parallel_syncs_claim_each_delivery_only_once(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Lock
+    import time as time_module
+
+    from app.db import Database
+
+    db = Database(tmp_path / 'parallel-sync.sqlite3')
+    add_push_device(db)
+    recent = recent_record('parallel-1', datetime.now(UTC).isoformat())
+    lock = Lock()
+    delivered = []
+
+    def sender(*args):
+        time_module.sleep(0.05)
+        with lock:
+            delivered.append(args[-1])
+
+    def run_sync():
+        return sync_earthquakes(
+            db,
+            fetcher=lambda dataset: [normalize(dataset, recent)],
+            sender=sender,
+        )
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(lambda _n: run_sync(), range(2)))
+
+    assert sum(result['notifications_sent'] for result in results) == 2
+    assert len(delivered) == 2
+    with db.connect() as conn:
+        assert (
+            conn.execute("SELECT COUNT(*) FROM push_deliveries WHERE status='sent'").fetchone()[0]
+            == 2
+        )
+
+
+def test_taipei_filter_is_applied_before_pagination(tmp_path, monkeypatch):
+    import app.v1_api as api
+
+    app = create_app(tmp_path / 'taipei-pagination.sqlite3', 'admin-token-for-test-123456789')
+    monkeypatch.setattr(
+        api,
+        'verify_google_token',
+        lambda _token: {
+            'sub': 'pagination-user',
+            'email': 'page@example.com',
+            'email_verified': True,
+        },
+    )
+    with TestClient(app) as client:
+        session = client.post(
+            '/api/v1/auth/google',
+            json={'id_token': 'stub', 'device_id': str(uuid.uuid4())},
+        ).json()
+        headers = {'Authorization': 'Bearer ' + session['access_token']}
+        newest = datetime.now(UTC).isoformat()
+        older = (datetime.now(UTC).replace(microsecond=0)).isoformat()
+        data = {
+            'E-A0015-001': [recent_record('not-taipei', newest, '臺北市', '0')],
+            'E-A0016-001': [recent_record('taipei-hit', older, '臺北市', '3')],
+        }
+        sync_earthquakes(
+            app.state.db,
+            fetcher=lambda dataset: [normalize(dataset, item) for item in data[dataset]],
+            sender=lambda *_args, **_kwargs: {},
+        )
+        response = client.get('/api/v1/earthquakes?limit=1&taipei_only=true', headers=headers)
+        assert response.status_code == 200, response.text
+        page = response.json()
+        assert len(page['items']) == 1
+        assert page['items'][0]['source_report_no'] == 'taipei-hit'
+
+
+def test_legacy_database_schema_can_be_upgraded_and_started(tmp_path):
+    import sqlite3
+
+    path = tmp_path / 'legacy.sqlite3'
+    with sqlite3.connect(path) as conn:
+        conn.execute('CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)')
+        conn.execute("INSERT INTO meta VALUES ('dataset', '{}')")
+        conn.execute("INSERT INTO meta VALUES ('revision', '1')")
+
+    app = create_app(path, 'admin-token-for-test-123456789')
+    with TestClient(app) as client:
+        assert client.get('/api/v1/health').json()['status'] == 'ready'
