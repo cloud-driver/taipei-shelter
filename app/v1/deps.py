@@ -92,6 +92,19 @@ def get_current_user(request: Request, authorization: str | None = Header(None))
                 raise ApiV1Error(401, 'SESSION_EXPIRED', '請先登入或更新登入狀態。')
             if app_row['user_status'] != 'active':
                 raise ApiV1Error(403, 'ACCOUNT_DISABLED', '此帳號已被停用。')
+            now_sync = format_utc(utc_now())
+            with db.transaction() as wconn:
+                wconn.execute(
+                    'INSERT OR IGNORE INTO v1_users VALUES (?,?,?,?,1,?,?)',
+                    (
+                        app_row['user_id'],
+                        f'app-{app_row["user_id"]}',
+                        app_row['role'],
+                        app_row['user_status'],
+                        now_sync,
+                        now_sync,
+                    ),
+                )
             return {
                 'user_id': app_row['user_id'],
                 'role': app_row['role'],

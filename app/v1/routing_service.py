@@ -61,13 +61,41 @@ def _shelter_reference_coords(row) -> tuple[float, float]:
     return float(row['lat']), float(row['lon'])
 
 
-def _route_warnings(shelter_row, has_stairs: bool) -> list[str]:
+def _route_warnings(
+    shelter_row,
+    has_stairs: bool,
+    *,
+    origin_connector_m: float = 0.0,
+    dest_connector_m: float = 0.0,
+    has_confirmed_edges: bool = True,
+) -> list[str]:
     warnings: list[str] = []
     entrance = json.loads(shelter_row['entrance_json']) if shelter_row['entrance_json'] else None
     if not entrance or entrance.get('verification') != 'field_verified':
-        warnings.append('入口條件待查核。')
+        warnings.append('\u5165\u53e3\u689d\u4ef6\u5f85\u67e5\u6838\u3002')
     if has_stairs:
-        warnings.append('路線包含樓梯路段，行動不便者需由現場人員協助。')
+        warnings.append(
+            '\u8def\u7dda\u5305\u542b\u6a13\u68af\u8def\u6bb5\uff0c\u884c\u52d5\u4e0d\u4fbf\u8005\u9700\u7531\u73fe\u5834\u4eba\u54e1\u5354\u52a9\u3002'
+        )
+    unverified_parts: list[str] = []
+    if origin_connector_m > 1.0:
+        unverified_parts.append(
+            f'\u8d77\u9ede\u81f3\u8def\u7db2\u63a5\u99c1\u6bb5\u7d04 {round(origin_connector_m)} \u516c\u5c3a'
+        )
+    if dest_connector_m > 1.0:
+        unverified_parts.append(
+            f'\u8def\u7db2\u81f3\u907f\u96e3\u6240\u5165\u53e3\u63a5\u99c1\u6bb5\u7d04 {round(dest_connector_m)} \u516c\u5c3a'
+        )
+    if unverified_parts:
+        road_note = (
+            '\u4e3b\u7dda\u9053\u8def\u6bb5\u5df2\u4f9d OSM \u6b65\u884c\u8def\u7db2\u78ba\u8a8d\uff1b'
+            if has_confirmed_edges
+            else ''
+        )
+        joined = '\u3001'.join(unverified_parts)
+        warnings.append(
+            f'{road_note}{joined}\u70ba\u7121\u8def\u7db2\u63a5\u99c1\u4f30\u7b97\uff0c\u4ecd\u5f85\u73fe\u5834\u78ba\u8a8d\u901a\u884c\u689d\u4ef6\u3002'
+        )
     return warnings
 
 
@@ -150,52 +178,97 @@ def plan_route_candidate(
 
     blocked_edges, edge_weights = road_routing_constraints(conn, event_id)
     starts = graph.nearest(
-        body.origin.lat, body.origin.lon, needs=None, max_distance=ORIGIN_SNAP_MAX_M, limit=1
+        body.origin.lat, body.origin.lon, needs=None, max_distance=ORIGIN_SNAP_MAX_M, limit=5
     )
     if not starts:
         raise ApiV1Error(
             409,
             'NO_ROUTE',
-            '起點附近找不到可步行路網節點，請移動至鄰近道路後重試。',
+            '???????????????????????????',
         )
-    origin_node = starts[0][1]
 
-    targets: dict[str, list] = {}
-    for srow in candidate_rows:
-        slat, slon = _shelter_reference_coords(srow)
-        snaps = graph.nearest(slat, slon, needs=None, max_distance=SHELTER_SNAP_MAX_M, limit=1)
-        if snaps:
-            targets.setdefault(snaps[0][1], []).append(srow)
+    def _solve_with_limits(origin_limit: int, shelter_limit: int):
+        targets: dict[str, list[tuple[dict, float, tuple[float, float]]]] = {}
+        for srow in candidate_rows:
+            slat, slon = _shelter_reference_coords(srow)
+            if not is_in_taipei(slat, slon):
+                continue
+            snaps = graph.nearest(
+                slat, slon, needs=None, max_distance=SHELTER_SNAP_MAX_M, limit=shelter_limit
+            )
+            for snap_dist, snap_node in snaps:
+                targets.setdefault(snap_node, []).append((srow, float(snap_dist), (slat, slon)))
+        if not targets:
+            return None
 
-    if not targets:
-        raise ApiV1Error(409, 'NO_ROUTE', '可導航場所附近找不到連接的步行路網。')
+        best_cand = None
+        for origin_snap_dist, cand_origin_node in starts[:origin_limit]:
+            costs, distances, prev_map = graph.weighted_dijkstra(
+                cand_origin_node,
+                blocked=blocked_edges,
+                edge_weights=edge_weights,
+                targets=targets,
+                base_speed_mps=BASE_WALK_SPEED_MPS,
+            )
+            origin_snap_m = float(origin_snap_dist)
+            origin_snap_sec = origin_snap_m / BASE_WALK_SPEED_MPS
+            for target_node, shelter_entries in targets.items():
+                if target_node not in costs:
+                    continue
+                net_dist = float(distances[target_node])
+                net_sec = float(costs[target_node])
+                for srow, dest_snap_m, dest_coords in shelter_entries:
+                    total_dist = origin_snap_m + net_dist + dest_snap_m
+                    total_weighted_sec = (
+                        origin_snap_sec + net_sec + (dest_snap_m / BASE_WALK_SPEED_MPS)
+                    )
+                    key = (round(total_weighted_sec, 3), round(total_dist, 3), srow['shelter_id'])
+                    if best_cand is None or key < best_cand[0]:
+                        best_cand = (
+                            key,
+                            cand_origin_node,
+                            origin_snap_m,
+                            prev_map,
+                            target_node,
+                            srow,
+                            dest_snap_m,
+                            dest_coords,
+                            total_dist,
+                            total_weighted_sec,
+                        )
+        return best_cand
 
-    costs, distances, prev_map = graph.weighted_dijkstra(
-        origin_node,
-        blocked=blocked_edges,
-        edge_weights=edge_weights,
-        targets=targets,
-        base_speed_mps=BASE_WALK_SPEED_MPS,
-    )
-
-    # Spec: minimum weighted travel time per shelter, then shortest actual distance_m across shelters.
-    best = None
-    for target_node, shelter_list in targets.items():
-        if target_node not in costs:
-            continue
-        actual_dist = distances[target_node]
-        weighted_sec = costs[target_node]
-        for srow in shelter_list:
-            key = (actual_dist, srow['shelter_id'])
-            if best is None or key < best[0]:
-                best = (key, target_node, srow, actual_dist, weighted_sec)
-
+    best = _solve_with_limits(1, 1) or _solve_with_limits(5, 5)
     if best is None:
-        raise ApiV1Error(409, 'NO_ROUTE', '因道路封閉或路網不連通，找不到可行步行路線。')
+        raise ApiV1Error(409, 'NO_ROUTE', '??????????????????????')
 
-    _, target_node, chosen_shelter, actual_dist, weighted_sec = best
+    (
+        _,
+        origin_node,
+        origin_snap_m,
+        prev_map,
+        target_node,
+        chosen_shelter,
+        dest_snap_m,
+        dest_coords,
+        actual_dist,
+        weighted_sec,
+    ) = best
     node_ids, edge_ids = graph.path(origin_node, target_node, prev_map)
-    coords = graph.geometry(edge_ids, node_ids)
+    coords = list(graph.geometry(edge_ids, node_ids))
+    origin_pt = [float(body.origin.lon), float(body.origin.lat)]
+    dest_pt = [float(dest_coords[1]), float(dest_coords[0])]
+    if origin_snap_m > 0.5 and (not coords or coords[0] != origin_pt):
+        coords.insert(0, origin_pt)
+    if dest_snap_m > 0.5 and (not coords or coords[-1] != dest_pt):
+        coords.append(dest_pt)
+
+    if not is_in_taipei(dest_coords[0], dest_coords[1]):
+        raise ApiV1Error(422, 'OUTSIDE_TAIPEI', '???????????????')
+    for pt_lon, pt_lat in coords:
+        if not is_in_taipei(pt_lat, pt_lon):
+            raise ApiV1Error(422, 'OUTSIDE_TAIPEI', '???????????????????????')
+
     steps = graph.route_steps_v1(edge_ids, node_ids) if edge_ids else []
     has_stairs = any(step['has_stairs'] for step in steps)
     duration_seconds = max(1, round(weighted_sec)) if actual_dist > 0 else 0
@@ -220,7 +293,13 @@ def plan_route_candidate(
         'duration_seconds': duration_seconds,
         'geometry': {'type': 'LineString', 'coordinates': coords},
         'steps': steps,
-        'warnings': _route_warnings(chosen_shelter, has_stairs),
+        'warnings': _route_warnings(
+            chosen_shelter,
+            has_stairs,
+            origin_connector_m=origin_snap_m,
+            dest_connector_m=dest_snap_m,
+            has_confirmed_edges=bool(edge_ids),
+        ),
         'attribution': graph.meta.get('attribution') or DEFAULT_ATTRIBUTION,
         'created_at': format_utc(now),
         'valid_until': format_utc(valid_until_dt),
@@ -279,10 +358,18 @@ def persist_planned_route(conn, planned: dict, user_id: str) -> dict:
             planned['valid_until'],
         ),
     )
+    road_snapshot = {
+        r['edge_id']: (r['status'], float(r['weight_multiplier'] or 1.0))
+        for r in conn.execute(
+            'SELECT edge_id, status, weight_multiplier FROM v1_road_status WHERE event_id = ?',
+            (planned['event_id'],),
+        ).fetchall()
+    }
     for seq, eid in enumerate(planned['edge_ids']):
+        b_status, b_weight = road_snapshot.get(eid, ('clear', 1.0))
         conn.execute(
-            'INSERT INTO v1_route_edges VALUES (?,?,?)',
-            (planned['route_id'], seq, eid),
+            'INSERT INTO v1_route_edges VALUES (?,?,?,?,?)',
+            (planned['route_id'], seq, eid, b_status, b_weight),
         )
     row = conn.execute(
         'SELECT * FROM v1_routes WHERE route_id = ?', (planned['route_id'],)
@@ -332,22 +419,23 @@ def refresh_and_get_route(conn, route_id: str, user_id: str) -> dict:
 
 
 def _detect_reroute_reason(conn, route_row, now) -> str | None:
-    edge_statuses = [
-        r['status']
-        for r in conn.execute(
-            """
-            SELECT rs.status
-            FROM v1_route_edges re
-            JOIN v1_road_status rs ON rs.edge_id = re.edge_id AND rs.event_id = ?
-            WHERE re.route_id = ?
-            """,
-            (route_row['event_id'], route_row['route_id']),
-        ).fetchall()
-    ]
-    if 'closed' in edge_statuses:
+    edge_rows = conn.execute(
+        """
+        SELECT re.baseline_status, re.baseline_weight, rs.status, rs.weight_multiplier
+        FROM v1_route_edges re
+        JOIN v1_road_status rs ON rs.edge_id = re.edge_id AND rs.event_id = ?
+        WHERE re.route_id = ?
+        """,
+        (route_row['event_id'], route_row['route_id']),
+    ).fetchall()
+    if any(r['status'] == 'closed' for r in edge_rows):
         return 'road_closed'
-    if 'congested' in edge_statuses:
-        return 'road_congested'
+    for r in edge_rows:
+        if r['status'] == 'congested':
+            cur_w = float(r['weight_multiplier'] or 1.0)
+            base_w = float(r['baseline_weight'] or 1.0)
+            if r['baseline_status'] != 'congested' or cur_w > base_w:
+                return 'road_congested'
     srow = conn.execute(
         'SELECT * FROM v1_event_shelters WHERE event_id = ? AND shelter_id = ?',
         (route_row['event_id'], route_row['shelter_id']),

@@ -93,12 +93,6 @@ def make_v1_router(db: Database):
             _error(403, 'ADMIN_REQUIRED', '需要管理員權限')
         return user
 
-    @router.get('/health')
-    def health():
-        with closing(db.connect()) as conn:
-            conn.execute('SELECT 1').fetchone()
-        return {'status': 'ready', 'api_version': '0.2.0'}
-
     @router.post('/auth/google')
     def google_login(body: GoogleLogin, request: Request):
         enforce_rate_limit(

@@ -91,6 +91,8 @@ CREATE TABLE IF NOT EXISTS v1_route_edges (
     route_id TEXT NOT NULL REFERENCES v1_routes(route_id) ON DELETE CASCADE,
     seq INTEGER NOT NULL,
     edge_id TEXT NOT NULL,
+    baseline_status TEXT NOT NULL DEFAULT 'clear',
+    baseline_weight REAL NOT NULL DEFAULT 1.0,
     PRIMARY KEY (route_id, seq)
 );
 
@@ -306,13 +308,7 @@ def seed_drill_event_from_catalog(
                 'source': item.get('coordinate_method') or '官方名冊座標',
                 'verified_at': None,
             }
-        step_free = (
-            'yes'
-            if item.get('accessible_facility') is True
-            else 'no'
-            if item.get('accessible_facility') is False
-            else 'unknown'
-        )
+        step_free = 'no' if item.get('accessible_facility') is False else 'unknown'
         conn.execute(
             'INSERT INTO v1_event_shelters VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
             (
