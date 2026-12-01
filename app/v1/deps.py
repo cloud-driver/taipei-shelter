@@ -1,6 +1,7 @@
 """Authentication dependencies and session helpers shared across `/api/v1`."""
 
 import secrets
+import time
 import uuid
 from contextlib import closing
 from datetime import timedelta
@@ -62,14 +63,37 @@ def create_v1_session(
 
 
 def get_current_user(request: Request, authorization: str | None = Header(None)) -> dict:
-    """Authenticate ``Authorization: Bearer <access_token>`` against ``v1_sessions``."""
+    """Authenticate ``Authorization: Bearer <access_token>`` against P1 ``app_sessions`` (or fallback ``v1_sessions``)."""
     if not authorization or not authorization.startswith('Bearer '):
         raise ApiV1Error(401, 'AUTH_REQUIRED', '請先登入或更新登入狀態。')
     token = authorization[7:].strip()
     if not token:
         raise ApiV1Error(401, 'AUTH_REQUIRED', '請先登入或更新登入狀態。')
+    token_hash = digest(token)
     db = request.app.state.db
     with closing(db.connect()) as conn:
+        app_row = conn.execute(
+            """
+            SELECT s.id AS session_id, s.user_id, s.device_id, s.access_expires_at, s.revoked_at,
+                   u.role, u.status AS user_status
+            FROM app_sessions s
+            JOIN app_users u ON u.id = s.user_id
+            WHERE s.access_hash = ?
+            """,
+            (token_hash,),
+        ).fetchone()
+        if app_row:
+            if app_row['revoked_at'] is not None or float(app_row['access_expires_at']) <= time.time():
+                raise ApiV1Error(401, 'SESSION_EXPIRED', '請先登入或更新登入狀態。')
+            if app_row['user_status'] != 'active':
+                raise ApiV1Error(403, 'ACCOUNT_DISABLED', '此帳號已被停用。')
+            return {
+                'user_id': app_row['user_id'],
+                'role': app_row['role'],
+                'session_id': app_row['session_id'],
+                'device_id': app_row['device_id'],
+            }
+
         row = conn.execute(
             """
             SELECT s.session_id, s.device_id, s.access_expires_at, s.revoked_at,
@@ -78,7 +102,7 @@ def get_current_user(request: Request, authorization: str | None = Header(None))
             JOIN v1_users u ON u.user_id = s.user_id
             WHERE s.access_token_hash = ?
             """,
-            (digest(token),),
+            (token_hash,),
         ).fetchone()
     if not row or row['revoked_at'] is not None:
         raise ApiV1Error(401, 'SESSION_EXPIRED', '請先登入或更新登入狀態。')

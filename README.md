@@ -1,10 +1,10 @@
 # 安行 ANXING — 臺北官方避難名冊與 OSM 步行導航
 
-依上層目錄的兩份 PDF 建立的 **macOS / Debian 後端與瀏覽器測試原型**。FastAPI 提供 API，SQLite 保存帳號、版本、災情與原子容量配置，原生 HTML/CSS/JavaScript 提供操作與管理介面。
+依上層目錄的兩份 PDF 建立的 **Linux / Debian 後端與瀏覽器原型**。FastAPI 提供 API，SQLite 保存帳號、版本、災情與原子容量配置，原生 HTML/CSS/JavaScript 提供操作與管理介面。App 整合 API 位於 `/api/v1`，契約版本為 OpenAPI 0.2.0。
 
 主頁已接入全市官方避難公開資料與真實 OpenStreetMap 步行路網，提供道路路線參考。官方名冊不代表現場已開設，入口與震後道路未查核，沒有空位或安全保證。另保留「容量演練」：25 個節點、40 條路段、6 個場所與 9 個需求區是合成資料，帳號、容量分流、災情與供需實驗都屬演練。
 
-## 快速開始（macOS）
+## 快速開始（Linux / Debian）
 
 需要 Python 3.11 以上及網路下載套件。建議 Python 3.12。
 
@@ -14,7 +14,7 @@ cd taipei-shelter
 ./start.sh
 ```
 
-也可在 Finder 雙擊 `啟動安行.command`。首次建立 `.venv` 並安裝固定版本套件；之後直接啟動。
+首次啟動會建立 `.venv` 並安裝固定版本套件；之後直接啟動。服務預設只綁定本機介面。
 
 | 網頁 | 本機網址 |
 |---|---|
@@ -37,6 +37,20 @@ cd taipei-shelter
 ```
 
 將終端顯示的值貼到管理頁。本頁只將管理金鑰留在記憶體，重新整理後清除。也可由環境變數 `SHELTER_ADMIN_TOKEN` 指定至少 24 字元的值；不要放在網址、公開截圖或版本庫。
+
+## App API 第一棒：Google、地震資料與 FCM
+
+`/api/v1` 僅接受已驗證 Google 帳號建立的 Bearer 工作階段；不提供訪客工作階段。Google 登入 ID token 由 App 官方登入 SDK 取得，後端依 `ANXING_GOOGLE_CLIENT_IDS` 驗證簽章、簽發者、audience 與期限。首次符合管理員 allowlist 的 Google 帳號可初始化為管理員：設定 `ANXING_ADMIN_GOOGLE_SUBS`（優先）或已驗證信箱 `ANXING_ADMIN_GOOGLE_EMAILS`，以逗號分隔多個值。之後的角色變更由管理 API 記錄版本與理由。
+
+啟用中央氣象署同步需設定 `ANXING_CWA_API_KEY`。同步預設隨服務啟動並每 300 秒執行，可用 `ANXING_CWA_SYNC_ENABLED=0` 停用，或以 `ANXING_CWA_SYNC_INTERVAL_SECONDS` 設定間隔。可用 `ANXING_CWA_STALE_AFTER_SECONDS` 調整地震資料新鮮度判定。
+
+啟用 FCM 地震推播需設定 `ANXING_FCM_PROJECT_ID` 與服務帳號檔案 `ANXING_FCM_CREDENTIALS_FILE`；也可用 `ANXING_FCM_CREDENTIALS_JSON` 提供服務帳號 JSON。部署時應由 Linux secret 管理機制注入憑證，不要提交憑證檔。App 登入後註冊 FCM token，地震通知偏好由裝置端設定。測試推播指令為：
+
+```bash
+.venv/bin/python -m app.cli test-push --device-id "$DEVICE_ID" --dry-run
+```
+
+`DEVICE_ID` 設為已登入帳號註冊過的 App 安裝 UUID。此指令驗證 FCM 請求但不送出通知；實際測試需移除 `--dry-run`。人工同步可用 `.venv/bin/python -m app.cli sync-earthquakes`。地震查詢端點為 `GET /api/v1/earthquakes` 與 `GET /api/v1/earthquakes/{earthquake_id}`；登入、更新 token、登出、推播裝置註冊及管理員帳號權限端點依 `anxing-openapi-v0.2.yaml`。
 
 ## 建議展示順序
 
@@ -61,7 +75,7 @@ cd taipei-shelter
 
 ## 演練已實作功能
 
-- 訪客免登入；帳號註冊、登入、登出、本人需求修改及刪除。至少年齡或行動需求一項，需同意保存。年齡不推定失能或速度。
+- 不提供訪客工作階段；帳號註冊、登入、登出、本人需求修改及刪除。至少年齡或行動需求一項，需同意保存。年齡不推定失能或速度。
 - 行動模式、速度、休息、樓梯、坡度、寬度、無階梯入口、廁所、同行與協助者確認。輪椅／輔具／需協助預設無障礙。
 - Dijkstra 計算可通行路網；先排除封閉、需求不符與未知無障礙條件，再用正規化時間、風險、負載排序。
 - 群組容量貪婪配置；一般人數不能占用保留的無障礙適用容量。未知容量不任意填值。
@@ -121,7 +135,7 @@ npx prettier@3.3.3 --check "static/*.{js,html,css}"
 
 推送到 GitHub 後，`.github/workflows/ci.yml` 會在 Python 3.11／3.12 自動執行 lint 與全部測試。
 
-測試使用暫存資料庫，不刪除目前展示資料。`/test` 與 HTTP smoke 會建立獨立訪客、臨時配置，再取消／登出清理；若現有容量已滿或路網全部封閉，會如實失敗。實測紀錄見 `TEST_REPORT.md`。
+測試使用暫存資料庫，不刪除目前展示資料。`TEST_REPORT.md` 是本次登入功能修改前的歷史驗證紀錄；測試頁會使用獨立測試帳號。若現有容量已滿或路網全部封閉，演練會如實失敗。
 
 ## Debian 部署
 

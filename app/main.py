@@ -10,6 +10,7 @@ Layout of ``create_app``:
 All drill data is synthetic; nothing here promises real shelter space or rescue dispatch.
 """
 
+import asyncio
 import csv
 import io
 import json
@@ -18,7 +19,7 @@ import secrets
 import sqlite3
 import time
 import uuid
-from contextlib import closing
+from contextlib import asynccontextmanager, closing, suppress
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
@@ -60,6 +61,7 @@ from .security import (
 from .simulation import experiment
 from .v1.errors import ApiV1Error, v1_error_response
 from .v1.router import v1_router
+from .v1_api import make_v1_router, sync_earthquakes
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = Path(os.environ.get('SHELTER_DATA_DIR', ROOT / '.local'))
@@ -128,14 +130,42 @@ def create_app(db_path=None, admin_token=None, public_data_dir=None):
     db = Database(db_path or DATA_DIR / 'shelter.sqlite3')
     secret = admin_token or admin_secret(DATA_DIR)
     dummy = password_hash('synthetic-dummy-password')
+
+    async def cwa_sync_loop():
+        interval = max(60, int(os.environ.get('ANXING_CWA_SYNC_INTERVAL_SECONDS', '300')))
+        while True:
+            try:
+                await asyncio.to_thread(sync_earthquakes, db)
+            except Exception:
+                import logging
+
+                logging.getLogger(__name__).exception('Scheduled CWA earthquake sync failed')
+            await asyncio.sleep(interval)
+
+    @asynccontextmanager
+    async def lifespan(_app):
+        enabled = os.environ.get('ANXING_CWA_SYNC_ENABLED', '1').lower() not in ('0', 'false', 'no')
+        task = None
+        if enabled and (os.environ.get('ANXING_CWA_API_KEY') or os.environ.get('CWA_API_KEY')):
+            task = asyncio.create_task(cwa_sync_loop())
+        try:
+            yield
+        finally:
+            if task:
+                task.cancel()
+                with suppress(asyncio.CancelledError):
+                    await task
+
     app = FastAPI(
         title='臺北官方避難名冊・OSM導航與演練 API',
         version=API_VERSION,
         docs_url=None,
         redoc_url=None,
-        description='macOS / Debian 後端：官方名冊、OSM步行路線參考與OSM無障礙標記；容量分流與供需實驗使用合成資料。不提供官方即時預警、現場查核或救援派遣。',
+        lifespan=lifespan,
+        description='Linux 後端：官方名冊、OSM步行路線參考與OSM無障礙標記；容量分流與供需實驗使用合成資料。不提供官方即時預警、現場查核或救援派遣。',
     )
     app.state.db = db
+    app.include_router(make_v1_router(db))
     public_repository = PublicRepository(
         public_data_dir or os.environ.get('SHELTER_PUBLIC_DATA_DIR', ROOT / 'data/public')
     )
@@ -188,10 +218,16 @@ def create_app(db_path=None, admin_token=None, public_data_dir=None):
                 400: ('BAD_REQUEST', '無法讀取 JSON 或請求格式錯誤。'),
                 401: ('AUTH_REQUIRED', '請先登入或更新登入狀態。'),
                 403: ('FORBIDDEN', '此操作沒有權限。'),
-                404: ('NOT_FOUND', '查無指定資源。'),
                 405: ('BAD_REQUEST', '不支援的 HTTP 方法。'),
             }
-            code, msg = code_map.get(exc.status_code, ('BAD_REQUEST', str(exc.detail)))
+            if isinstance(exc.detail, dict) and 'code' in exc.detail:
+                return v1_error_response(
+                    exc.status_code,
+                    exc.detail['code'],
+                    exc.detail.get('message', str(exc.detail)),
+                    details=exc.detail.get('details'),
+                )
+            code, msg = code_map.get(exc.status_code, ('HTTP_ERROR', str(exc.detail)))
             return v1_error_response(exc.status_code, code, msg)
         return JSONResponse({'detail': exc.detail}, status_code=exc.status_code, headers=exc.headers)
 
@@ -210,18 +246,29 @@ def create_app(db_path=None, admin_token=None, public_data_dir=None):
                 },
             )
         # Never echo passwords, tokens, or an entire sensitive input in validation responses.
+        fields = [
+            {'field': '.'.join(str(x) for x in e['loc']), 'message': e['msg']} for e in exc.errors()
+        ]
+        if request.url.path.startswith('/api/v1/'):
+            return JSONResponse(
+                {
+                    'code': 'VALIDATION_ERROR',
+                    'message': '欄位驗證失敗',
+                    'request_id': str(uuid.uuid4()),
+                    'details': {'fields': fields},
+                },
+                status_code=422,
+            )
         return JSONResponse(
             {
                 'detail': {
                     'message': '欄位驗證失敗',
-                    'fields': [
-                        {'field': '.'.join(str(x) for x in e['loc']), 'message': e['msg']}
-                        for e in exc.errors()
-                    ],
+                    'fields': fields,
                 }
             },
             status_code=422,
         )
+
 
     # ------------------------------------------------------------------ auth helpers
 
@@ -243,14 +290,16 @@ def create_app(db_path=None, admin_token=None, public_data_dir=None):
 
     def auth(authorization: str | None = Header(None)):
         if not authorization or not authorization.startswith('Bearer '):
-            fail(401, '請先使用訪客模式或登入')
+            fail(401, '請先登入')
         with closing(db.connect()) as conn:
             session = conn.execute(
                 'SELECT * FROM sessions WHERE token_hash=? AND expires_at>?',
                 (digest(authorization[7:]), time.time()),
             ).fetchone()
         if not session:
-            fail(401, '工作階段已過期，請重新登入或使用訪客模式')
+            fail(401, '工作階段已過期，請重新登入')
+        if session['user_id'] is None:
+            fail(401, '訪客工作階段已停用，請使用帳號登入')
         return dict(session)
 
     def admin(x_admin_token: str | None = Header(None)):
@@ -325,15 +374,10 @@ def create_app(db_path=None, admin_token=None, public_data_dir=None):
 
     # ------------------------------------------------------------------ accounts
 
-    @app.post('/api/guest', tags=['帳號'])
-    def guest(request: Request):
-        rate_attempt('guest:' + client_ip(request), 60)
-        with db.transaction() as conn:
-            return new_session(conn)
-
     @app.post('/api/auth/register', status_code=201, tags=['帳號'])
     def register(body: Register, request: Request):
-        rate_attempt('register:' + client_ip(request), 20)
+        # Allow groups to onboard behind one NAT while keeping a per-IP burst limit.
+        rate_attempt('register:' + client_ip(request), 60)
         hashed = password_hash(body.password)
         user_id, now = uuid.uuid4().hex, time.time()
         profile = body.profile.model_dump_json()
@@ -363,13 +407,12 @@ def create_app(db_path=None, admin_token=None, public_data_dir=None):
     @app.get('/api/auth/me', tags=['帳號'])
     def me(session=Depends(auth)):
         if not session['user_id']:
-            return {'guest': True, 'profile': None}
+            fail(401, '訪客工作階段已停用，請使用帳號登入')
         with closing(db.connect()) as conn:
             user = conn.execute('SELECT * FROM users WHERE id=?', (session['user_id'],)).fetchone()
             if not user:
                 fail(401, '帳號已不存在')
             return {
-                'guest': False,
                 'username': user['username'],
                 'profile': json.loads(user['profile']),
                 'version': user['version'],
@@ -378,7 +421,7 @@ def create_app(db_path=None, admin_token=None, public_data_dir=None):
     @app.put('/api/auth/profile', tags=['帳號'])
     def profile(body: Profile, session=Depends(auth)):
         if not session['user_id']:
-            fail(403, '訪客不儲存個人需求，請使用本次導航設定')
+            fail(401, '訪客工作階段已停用，請使用帳號登入')
         with db.transaction() as conn:
             live_session(conn, session)
             conn.execute(
@@ -908,6 +951,7 @@ def create_app(db_path=None, admin_token=None, public_data_dir=None):
     app.include_router(v1_router)
     app.include_router(make_router(public_repository, db, rate_attempt))
     app.mount('/static', StaticFiles(directory=ROOT / 'static'), name='static')
+
     return app
 
 

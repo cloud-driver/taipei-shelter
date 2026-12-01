@@ -20,7 +20,12 @@ def admin():
 
 @pytest.fixture
 def guest(client):
-    return {'Authorization': 'Bearer ' + client.post('/api/guest').json()['token']}
+    return account(client, name='test-member')
+
+
+@pytest.fixture
+def second_account(client):
+    return account(client, name='test-member-secondary')
 
 
 @pytest.fixture

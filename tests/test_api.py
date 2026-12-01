@@ -46,7 +46,7 @@ def test_cross_origin_write_rejected(client):
 
 
 def test_same_origin_write_allowed(client):
-    assert client.post('/api/guest', headers={'Origin': 'http://testserver'}).status_code == 200
+    assert client.post('/api/guest', headers={'Origin': 'http://testserver'}).status_code == 404
 
 
 def test_dns_rebinding_host_rejected(client):
@@ -120,13 +120,8 @@ def test_failed_login_rate_limit_commits(client):
     )
 
 
-def test_guest_cannot_store_profile(client, guest):
-    assert (
-        client.put(
-            '/api/auth/profile', headers=guest, json={'age': 20, 'consent': True}
-        ).status_code
-        == 403
-    )
+def test_guest_login_endpoint_is_removed(client, guest):
+    assert client.post('/api/guest').status_code == 404
 
 
 def test_nav_needs_session(client, payload):
@@ -216,7 +211,7 @@ def test_one_active_plan_and_other_user_privacy(client, guest, payload):
     result = client.post('/api/plans', json=payload, headers=guest).json()
     payload['request_id'] = 'another-request-123'
     assert client.post('/api/plans', json=payload, headers=guest).status_code == 409
-    other = {'Authorization': 'Bearer ' + client.post('/api/guest').json()['token']}
+    other = account(client, name='other-user')
     assert client.get('/api/plans/' + result['id'], headers=other).status_code == 404
     assert (
         client.post(
@@ -320,9 +315,7 @@ def test_persistence_after_recreating_app(client, guest, payload):
 
 
 def test_concurrent_allocations_never_overbook(client, payload):
-    headers = [
-        {'Authorization': 'Bearer ' + client.post('/api/guest').json()['token']} for _ in range(24)
-    ]
+    headers = [account(client, name=f'user-{i}') for i in range(24)]
 
     def allocate(i):
         body = {**payload, 'group_size': 5, 'request_id': f'concurrent-request-{i:03}'}

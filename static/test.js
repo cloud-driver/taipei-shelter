@@ -120,9 +120,13 @@ $('run-tests').addEventListener('click', async () => {
       const r = await request('/api/admin/overview');
       expect(r.status === 403, `預期403，收到${r.status}`);
     });
-    await check('建立獨立訪客工作階段', async () => {
-      const r = await request('/api/guest', 'POST');
-      expect(r.status === 200 && r.value.token, '訪客建立失敗');
+    await check('建立獨立測試帳號', async () => {
+      const r = await request('/api/auth/register', 'POST', {
+        username: `api-test-${crypto.randomUUID().replaceAll('-', '')}`,
+        password: 'temporary-test-password-12345',
+        profile: { age: 30, consent: true },
+      });
+      expect(r.status === 201 && r.value.token, '測試帳號建立失敗');
       token = r.value.token;
     });
     payload = {
@@ -190,8 +194,8 @@ $('run-tests').addEventListener('click', async () => {
   } finally {
     await check('清理臨時演練工作階段', async () => {
       if (token) {
-        const r = await request('/api/auth/logout', 'POST');
-        expect(r.status === 200, '登出清理失敗');
+        const r = await request('/api/auth/me', 'DELETE');
+        expect(r.status === 200, '測試帳號清理失敗');
         token = null;
       }
       return '臨時配置已釋放';

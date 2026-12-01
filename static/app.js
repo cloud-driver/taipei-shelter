@@ -27,10 +27,9 @@ const statusNames = {
 let data = null,
   currentPlan = null,
   online = true,
-  me = { guest: true },
+  me = null,
   authMode = 'login',
   page = 'public',
-  guestPromise = null,
   toastTimer;
 let token = sessionStorage.getItem('anxing.token');
 let scope = sessionStorage.getItem('anxing.scope');
@@ -83,15 +82,7 @@ async function api(path, options = {}) {
   return body;
 }
 async function ensureSession() {
-  if (token) return;
-  if (!guestPromise)
-    guestPromise = api('/api/guest', { method: 'POST' })
-      .then((result) => {
-        token = result.token;
-        sessionStorage.setItem('anxing.token', token);
-      })
-      .finally(() => (guestPromise = null));
-  return guestPromise;
+  if (!token) throw new Error('請先登入或建立帳號後再使用此功能。');
 }
 function needs() {
   return {
@@ -707,8 +698,8 @@ function renderExperiment(result) {
   }
 }
 function renderAccount() {
-  const registered = !me.guest;
-  $('account-status').textContent = registered ? `已登入 ${me.username}` : '訪客模式';
+  const registered = Boolean(me?.username);
+  $('account-status').textContent = registered ? `已登入 ${me.username}` : '尚未登入';
   $('auth-form').hidden = registered;
   $('auth-tabs').hidden = registered;
   $('logged-in').hidden = !registered;
@@ -816,7 +807,7 @@ $('update-profile').addEventListener('click', async () => {
 $('logout').addEventListener('click', async () => {
   try {
     await discardSession();
-    me = { guest: true };
+    me = null;
     localStorage.removeItem('anxing.profile');
     renderAccount();
     message('auth-message', '已登出，已清除本機預存個人需求。');
@@ -839,7 +830,7 @@ $('delete-account').addEventListener('click', async () => {
     currentPlan = null;
     $('route-result').textContent = '';
     saveQueue([]);
-    me = { guest: true };
+    me = null;
     renderAccount();
     message('auth-message', '帳號與需求已刪除。');
     await refresh();
