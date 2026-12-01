@@ -77,7 +77,9 @@ def _v1_public_fixture(directory):
 def v1_client(tmp_path):
     pub_dir = tmp_path / 'public'
     _v1_public_fixture(pub_dir)
-    app = create_app(tmp_path / 'v1.sqlite3', 'test-admin-token-at-least-32-chars', public_data_dir=pub_dir)
+    app = create_app(
+        tmp_path / 'v1.sqlite3', 'test-admin-token-at-least-32-chars', public_data_dir=pub_dir
+    )
     with TestClient(app) as client:
         yield client
 
@@ -87,7 +89,7 @@ def _seed_auth(client, *, role='member', status='active'):
     with db.transaction() as conn:
         uid = create_v1_user(conn, role=role, status=status)
         sess = create_v1_session(conn, uid)
-    return uid, {'Authorization': f"Bearer {sess['access_token']}"}
+    return uid, {'Authorization': f'Bearer {sess["access_token"]}'}
 
 
 def _seed_event_and_shelters(client, *, starts_delta_min=-10, ends_delta_min=120):
@@ -181,7 +183,9 @@ def test_v1_health_and_auth_guards(v1_client):
 
 def test_events_active_and_shelters_pagination(v1_client):
     _, headers = _seed_auth(v1_client)
-    assert v1_client.get('/api/v1/events/active', headers=headers).json()['code'] == 'NO_ACTIVE_EVENT'
+    assert (
+        v1_client.get('/api/v1/events/active', headers=headers).json()['code'] == 'NO_ACTIVE_EVENT'
+    )
 
     event_id = _seed_event_and_shelters(v1_client)
     ev = v1_client.get('/api/v1/events/active', headers=headers)
@@ -195,7 +199,7 @@ def test_events_active_and_shelters_pagination(v1_client):
     assert len(body1['items']) == 2 and body1['next_cursor'] is not None
 
     page2 = v1_client.get(
-        f"/api/v1/shelters?event_id={event_id}&limit=2&cursor={body1['next_cursor']}",
+        f'/api/v1/shelters?event_id={event_id}&limit=2&cursor={body1["next_cursor"]}',
         headers=headers,
     )
     assert page2.status_code == 200 and len(page2.json()['items']) == 2
@@ -285,7 +289,7 @@ def test_congestion_weights_closure_and_reroute_lifecycle(v1_client):
     with db.transaction() as conn:
         now_str = format_utc(utc_now())
         conn.execute(
-            "INSERT INTO v1_road_status VALUES (?,?,?,?,?)",
+            'INSERT INTO v1_road_status VALUES (?,?,?,?,?)',
             (event_id, 'e-north', 'congested', 2.5, now_str),
         )
         bump_event_revision(conn, event_id)
@@ -308,12 +312,12 @@ def test_congestion_weights_closure_and_reroute_lifecycle(v1_client):
     # Now close e-north-right -> route passes through e-north-right, so GET /routes/{id} flags reroute_required
     with db.transaction() as conn:
         conn.execute(
-            "INSERT INTO v1_road_status VALUES (?,?,?,?,?)",
+            'INSERT INTO v1_road_status VALUES (?,?,?,?,?)',
             (event_id, 'e-north-right', 'closed', None, format_utc(utc_now())),
         )
         bump_event_revision(conn, event_id)
 
-    poll = v1_client.get(f"/api/v1/routes/{detour['route_id']}", headers=headers)
+    poll = v1_client.get(f'/api/v1/routes/{detour["route_id"]}', headers=headers)
     assert poll.status_code == 200
     assert poll.json()['status'] == 'reroute_required'
     assert poll.json()['reroute_reason'] == 'road_closed'
@@ -327,7 +331,7 @@ def test_congestion_weights_closure_and_reroute_lifecycle(v1_client):
         )
         bump_event_revision(conn, event_id)
 
-    poll_after_clear = v1_client.get(f"/api/v1/routes/{detour['route_id']}", headers=headers)
+    poll_after_clear = v1_client.get(f'/api/v1/routes/{detour["route_id"]}', headers=headers)
     assert poll_after_clear.json()['status'] == 'reroute_required'
 
     # Recalculate using previous_route_id -> new route active, old route superseded
@@ -341,7 +345,7 @@ def test_congestion_weights_closure_and_reroute_lifecycle(v1_client):
         headers={**headers, 'Idempotency-Key': str(uuid.uuid4())},
     )
     assert r_new.status_code == 201
-    old_checked = v1_client.get(f"/api/v1/routes/{detour['route_id']}", headers=headers)
+    old_checked = v1_client.get(f'/api/v1/routes/{detour["route_id"]}', headers=headers)
     assert old_checked.json()['status'] == 'superseded'
 
     # Attempting to recalculate an already superseded route returns 409 ROUTE_NOT_ACTIVE
@@ -385,9 +389,7 @@ def test_seed_drill_event_and_shared_hooks(v1_client):
     ]
     with db.transaction() as conn:
         event_id = seed_drill_event_from_catalog(conn, catalog, 'osm-v1', 'cat-v1')
-        rev1 = update_shelter_crowd_state(
-            conn, event_id, 'SA001', crowd_status='paused'
-        )
+        rev1 = update_shelter_crowd_state(conn, event_id, 'SA001', crowd_status='paused')
         assert rev1 == 2
         rev2 = set_road_status(conn, event_id, 'e-north', status='congested', congestion_level=4)
         assert rev2 == 3

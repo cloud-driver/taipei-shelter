@@ -229,7 +229,9 @@ def create_app(db_path=None, admin_token=None, public_data_dir=None):
                 )
             code, msg = code_map.get(exc.status_code, ('HTTP_ERROR', str(exc.detail)))
             return v1_error_response(exc.status_code, code, msg)
-        return JSONResponse({'detail': exc.detail}, status_code=exc.status_code, headers=exc.headers)
+        return JSONResponse(
+            {'detail': exc.detail}, status_code=exc.status_code, headers=exc.headers
+        )
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(request: Request, exc):
@@ -268,7 +270,6 @@ def create_app(db_path=None, admin_token=None, public_data_dir=None):
             },
             status_code=422,
         )
-
 
     # ------------------------------------------------------------------ auth helpers
 

@@ -86,7 +86,9 @@ class Shelter(StrictModel):
     status_source: Literal['drill', 'catalog']
     crowd_status: Literal['unknown', 'reported', 'paused']
     navigation_enabled: bool
-    navigation_disabled_reason: Literal['closed', 'unknown_status', 'unmapped', 'crowd_paused'] | None
+    navigation_disabled_reason: (
+        Literal['closed', 'unknown_status', 'unmapped', 'crowd_paused'] | None
+    )
     entrance_step_free: Literal['yes', 'no', 'unknown']
     entrance: ShelterEntrance | None
     status_updated_at: str

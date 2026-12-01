@@ -137,7 +137,18 @@ def create_route(
             )
         conn.execute(
             'INSERT OR REPLACE INTO v1_idempotency_keys VALUES (?,?,?,?,?,?,?,?,?,?)',
-            (user_id, method, path, key, fingerprint, 'in_progress', None, None, now_str, expires_str),
+            (
+                user_id,
+                method,
+                path,
+                key,
+                fingerprint,
+                'in_progress',
+                None,
+                None,
+                now_str,
+                expires_str,
+            ),
         )
 
     try:

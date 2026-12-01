@@ -300,7 +300,9 @@ def seed_drill_event_from_catalog(
             entrance = {
                 'location': {'lat': float(lat), 'lon': float(lon)},
                 'stairs': 'unknown',
-                'verification': 'field_verified' if item.get('entrance_verified') else 'map_reference',
+                'verification': 'field_verified'
+                if item.get('entrance_verified')
+                else 'map_reference',
                 'source': item.get('coordinate_method') or '官方名冊座標',
                 'verified_at': None,
             }

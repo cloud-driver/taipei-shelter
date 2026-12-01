@@ -160,6 +160,8 @@ def cmd_seed_v1_event(args, directory):
             title=args.title,
         )
     print(json.dumps({'event_id': event_id, 'title': args.title}, ensure_ascii=False))
+
+
 def cmd_sync_earthquakes(args, directory):
     print(json.dumps(sync_earthquakes(open_database(directory)), ensure_ascii=False))
 

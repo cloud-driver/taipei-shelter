@@ -497,11 +497,7 @@ class WalkingGraph:
             name = self._edge_display_name(e)
             start, entry_b, exit_b = self._edge_coords_and_bearings(eid, start_node)
             maneuver = classify_maneuver(prev_exit_bearing, entry_b)
-            if (
-                steps
-                and steps[-1]['name'] == name
-                and maneuver == 'continue'
-            ):
+            if steps and steps[-1]['name'] == name and maneuver == 'continue':
                 steps[-1]['distance_m'] += e['length']
                 steps[-1]['edge_ids'].append(eid)
                 steps[-1]['has_stairs'] = steps[-1]['has_stairs'] or bool(e.get('stairs'))

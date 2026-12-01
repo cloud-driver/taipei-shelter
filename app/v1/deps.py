@@ -13,7 +13,9 @@ from .common import format_utc, parse_utc, utc_now
 from .errors import ApiV1Error
 
 
-def create_v1_user(conn, *, google_sub: str | None = None, role: str = 'member', status: str = 'active') -> str:
+def create_v1_user(
+    conn, *, google_sub: str | None = None, role: str = 'member', status: str = 'active'
+) -> str:
     """Create a v1 user row and return its UUID ``user_id``."""
     user_id = str(uuid.uuid4())
     now_str = format_utc(utc_now())
@@ -83,7 +85,10 @@ def get_current_user(request: Request, authorization: str | None = Header(None))
             (token_hash,),
         ).fetchone()
         if app_row:
-            if app_row['revoked_at'] is not None or float(app_row['access_expires_at']) <= time.time():
+            if (
+                app_row['revoked_at'] is not None
+                or float(app_row['access_expires_at']) <= time.time()
+            ):
                 raise ApiV1Error(401, 'SESSION_EXPIRED', '請先登入或更新登入狀態。')
             if app_row['user_status'] != 'active':
                 raise ApiV1Error(403, 'ACCOUNT_DISABLED', '此帳號已被停用。')

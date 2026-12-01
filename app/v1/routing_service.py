@@ -233,9 +233,7 @@ def persist_planned_route(conn, planned: dict, user_id: str) -> dict:
     now = utc_now()
     event = require_event_active(conn, planned['event_id'], now)
     if int(event['routing_revision']) != planned['routing_revision']:
-        raise ApiV1Error(
-            409, 'ROUTING_STATE_CHANGED', '演練路況或場所狀態已更新，請重新規劃路線。'
-        )
+        raise ApiV1Error(409, 'ROUTING_STATE_CHANGED', '演練路況或場所狀態已更新，請重新規劃路線。')
 
     prev_id = planned['previous_route_id']
     if prev_id is not None:
