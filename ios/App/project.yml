@@ -1,0 +1,49 @@
+name: Anxing
+options:
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  ShelterPresence:
+    path: ..
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk
+    from: 12.0.0
+  GoogleSignIn:
+    url: https://github.com/google/GoogleSignIn-iOS
+    from: 9.0.0
+targets:
+  Anxing:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    dependencies:
+      - package: ShelterPresence
+      - package: Firebase
+        product: FirebaseMessaging
+      - package: Firebase
+        product: FirebaseCore
+      - package: GoogleSignIn
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.example.Anxing
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        OTHER_LDFLAGS: "$(inherited) -ObjC"
+    info:
+      path: Generated/Info.plist
+      properties:
+        CFBundleDisplayName: 安行
+        ANXINGBaseURL: "$(ANXING_API_URL)"
+        CFBundleURLTypes:
+          - CFBundleURLSchemes: ["$(GOOGLE_REVERSED_CLIENT_ID)"]
+        NSLocationWhenInUseUsageDescription: 安行會在演練畫面使用定位，規劃路線並判斷抵達與離開場所。
+        UILaunchScreen: {}
+    entitlements:
+      path: Generated/Anxing.entitlements
+      properties:
+        aps-environment: development
+schemes:
+  Anxing:
+    build:
+      targets:
+        Anxing: all

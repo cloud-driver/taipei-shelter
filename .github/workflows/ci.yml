@@ -41,3 +41,21 @@ jobs:
         run: for f in static/*.js; do node --check "$f"; done
       - name: Formatting
         run: npx --yes prettier@3.3.3 --check "static/*.{js,html,css}"
+
+  ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test iOS request replay on simulator
+        working-directory: ios
+        run: |
+          device=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for runtime,devices in json.load(sys.stdin)["devices"].items() if ".iOS-" in runtime for d in devices if d["name"].startswith("iPhone")))')
+          xcodebuild -scheme ShelterPresence -destination "id=$device" test
+      - name: Generate iOS project
+        working-directory: ios/App
+        run: |
+          brew install xcodegen
+          xcodegen generate
+      - name: Build iOS application for simulator
+        working-directory: ios/App
+        run: xcodebuild -project Anxing.xcodeproj -scheme Anxing -configuration Debug -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build

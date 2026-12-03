@@ -7,6 +7,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from .data import fixture
+from .v1.crowd import SCHEMA as CROWD_SCHEMA
 from .v1.db import init_v1_schema
 
 SCHEMA = """
@@ -94,6 +95,7 @@ class Database:
             conn.execute('PRAGMA journal_mode=WAL')
             conn.executescript(SCHEMA)
             init_v1_schema(conn)
+            conn.executescript(CROWD_SCHEMA)
             if not conn.execute("SELECT 1 FROM meta WHERE key='dataset'").fetchone():
                 data = fixture()
                 conn.execute(

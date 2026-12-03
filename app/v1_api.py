@@ -47,8 +47,10 @@ def make_v1_router(db: Database):
         if blocked:
             _error(429, 'RATE_LIMITED', '操作過於頻繁，請稍後再試')
 
-    def issue(conn, user, device_id):
+    def issue(conn, user, device_id, refresh_deadline=None):
         now = time.time()
+        refresh_deadline = now + REFRESH_TTL if refresh_deadline is None else refresh_deadline
+        access_deadline = min(now + ACCESS_TTL, refresh_deadline)
         access, refresh = secrets.token_urlsafe(48), secrets.token_urlsafe(48)
         conn.execute(
             'INSERT INTO app_sessions VALUES (?,?,?,?,?,?,?,?,?)',
@@ -58,8 +60,8 @@ def make_v1_router(db: Database):
                 device_id,
                 digest(access),
                 digest(refresh),
-                now + ACCESS_TTL,
-                now + REFRESH_TTL,
+                access_deadline,
+                refresh_deadline,
                 None,
                 now,
             ),
@@ -67,9 +69,9 @@ def make_v1_router(db: Database):
         return {
             'token_type': 'Bearer',
             'access_token': access,
-            'access_expires_at': _iso(now + ACCESS_TTL),
+            'access_expires_at': _iso(access_deadline),
             'refresh_token': refresh,
-            'refresh_expires_at': _iso(now + REFRESH_TTL),
+            'refresh_expires_at': _iso(refresh_deadline),
             'user': {'user_id': user['id'], 'role': user['role']},
         }
 
@@ -119,7 +121,15 @@ def make_v1_router(db: Database):
                     (user_id, claims['sub'], claims.get('email', ''), role, 'active', 1, now, now),
                 )
                 user = conn.execute('SELECT * FROM app_users WHERE id=?', (user_id,)).fetchone()
-            return issue(conn, user, str(body.device_id))
+            device = str(body.device_id)
+            conn.execute(
+                'UPDATE app_sessions SET revoked_at=? WHERE device_id=? AND revoked_at IS NULL',
+                (now, device),
+            )
+            conn.execute(
+                'DELETE FROM push_devices WHERE device_id=? AND user_id<>?', (device, user['id'])
+            )
+            return issue(conn, user, device)
 
     @router.post('/auth/refresh')
     def refresh(body: RefreshRequest, request: Request):
@@ -137,7 +147,7 @@ def make_v1_router(db: Database):
                 _error(401, 'REFRESH_INVALID', '更新憑證無效或已過期')
             conn.execute('UPDATE app_sessions SET revoked_at=? WHERE id=?', (now, row['id']))
             user = conn.execute('SELECT * FROM app_users WHERE id=?', (row['user_id'],)).fetchone()
-            return issue(conn, user, row['device_id'])
+            return issue(conn, user, row['device_id'], row['refresh_expires_at'])
 
     @router.post('/auth/logout', status_code=204)
     def logout(user=Depends(current)):

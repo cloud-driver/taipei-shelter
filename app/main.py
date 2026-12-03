@@ -59,7 +59,9 @@ from .security import (
     verify_password,
 )
 from .simulation import experiment
+from .v1.crowd_worker import crowd_loop
 from .v1.errors import ApiV1Error, v1_error_response
+from .v1.presence_api import router as presence_router
 from .v1.router import v1_router
 from .v1_api import make_v1_router, sync_earthquakes
 
@@ -145,12 +147,16 @@ def create_app(db_path=None, admin_token=None, public_data_dir=None):
     @asynccontextmanager
     async def lifespan(_app):
         enabled = os.environ.get('ANXING_CWA_SYNC_ENABLED', '1').lower() not in ('0', 'false', 'no')
+        crowd_task = asyncio.create_task(crowd_loop(db))
         task = None
         if enabled and (os.environ.get('ANXING_CWA_API_KEY') or os.environ.get('CWA_API_KEY')):
             task = asyncio.create_task(cwa_sync_loop())
         try:
             yield
         finally:
+            crowd_task.cancel()
+            with suppress(asyncio.CancelledError):
+                await crowd_task
             if task:
                 task.cancel()
                 with suppress(asyncio.CancelledError):
@@ -236,6 +242,8 @@ def create_app(db_path=None, admin_token=None, public_data_dir=None):
     @app.exception_handler(RequestValidationError)
     async def validation_error(request: Request, exc):
         if request.url.path.startswith('/api/v1'):
+            if any(error['type'] == 'json_invalid' for error in exc.errors()):
+                return v1_error_response(400, 'BAD_REQUEST', '無法讀取 JSON。')
             return v1_error_response(
                 422,
                 'VALIDATION_ERROR',
@@ -950,6 +958,7 @@ def create_app(db_path=None, admin_token=None, public_data_dir=None):
         )
 
     app.include_router(v1_router)
+    app.include_router(presence_router)
     app.include_router(make_router(public_repository, db, rate_attempt))
     app.mount('/static', StaticFiles(directory=ROOT / 'static'), name='static')
 

@@ -5,10 +5,6 @@ import json
 import uuid
 from datetime import timedelta
 
-import pytest
-from fastapi.testclient import TestClient
-
-from app.main import create_app
 from app.v1.common import format_utc, utc_now
 from app.v1.db import (
     DEFAULT_POLICY,
@@ -71,17 +67,6 @@ def _v1_public_fixture(directory):
     (directory / 'shelters.csv').write_text('id,name\n', encoding='utf-8')
     with gzip.open(directory / 'walking-graph.json.gz', 'wt', encoding='utf-8') as f:
         json.dump(graph, f)
-
-
-@pytest.fixture
-def v1_client(tmp_path):
-    pub_dir = tmp_path / 'public'
-    _v1_public_fixture(pub_dir)
-    app = create_app(
-        tmp_path / 'v1.sqlite3', 'test-admin-token-at-least-32-chars', public_data_dir=pub_dir
-    )
-    with TestClient(app) as client:
-        yield client
 
 
 def _seed_auth(client, *, role='member', status='active'):

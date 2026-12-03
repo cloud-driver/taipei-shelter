@@ -26,8 +26,8 @@ class StrictModel(BaseModel):
 
 
 class Coordinates(StrictModel):
-    lat: float = Field(ge=-90, le=90)
-    lon: float = Field(ge=-180, le=180)
+    lat: float = Field(strict=True, ge=-90, le=90)
+    lon: float = Field(strict=True, ge=-180, le=180)
 
 
 class RouteInput(StrictModel):

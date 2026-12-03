@@ -16,6 +16,7 @@ from .common import (
     utc_now,
     validate_uuid,
 )
+from .crowd import maintain
 from .db import get_active_event_row, serialize_event
 from .deps import get_current_user
 from .errors import ApiV1Error
@@ -79,7 +80,8 @@ def list_shelters(
     user: dict = Depends(get_current_user),
 ):
     """List shelters for the active drill event with optional district filter and cursor."""
-    with closing(request.app.state.db.connect()) as conn:
+    with request.app.state.db.transaction() as conn:
+        maintain(conn)
         payload = list_event_shelters(
             conn,
             str(event_id),
@@ -116,6 +118,7 @@ def create_route(
     expires_str = format_utc(now + timedelta(seconds=IDEMPOTENCY_TTL_SECONDS))
 
     with db.transaction() as conn:
+        maintain(conn)
         existing = conn.execute(
             """
             SELECT * FROM v1_idempotency_keys
@@ -157,6 +160,7 @@ def create_route(
             planned = plan_route_candidate(conn, graph, body, user_id)
 
         with db.transaction() as conn:
+            maintain(conn)
             route_payload = persist_planned_route(conn, planned, user_id)
             conn.execute(
                 """
@@ -193,5 +197,6 @@ def get_route(
 ):
     """Fetch user's route and re-evaluate its status against current routing revision."""
     with request.app.state.db.transaction() as conn:
+        maintain(conn)
         payload = refresh_and_get_route(conn, str(route_id), user['user_id'])
     return JSONResponse(payload, headers={'Cache-Control': 'no-store'})

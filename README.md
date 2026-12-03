@@ -174,7 +174,7 @@ SHELTER_DATA_DIR=/path/to/new-store ./start.sh
 | 官方震後報告自動同步 | 未接入；事件模型與版本 API 已提供 |
 | 全市官方場所與 OSM 步行路網 | 已整備官方419筆收容、13筆防災公園、22443筆防空；161478節點／221520路段；里界人口仍未接入 |
 | 現場開設、入口查核、即時空位 | 未取得；公開頁標示未知／名冊暫停用，演練頁另有合成狀態 |
-| Flutter／iOS App、實機定位、APNs／Critical Alerts | 不在此後端與測試網頁交付內，尚未實作 |
+| iOS 演練 App | SwiftUI、前景 GPS 到離場、擁擠評分、FCM 通知與動態改道。建置與聯調請見 [iOS 說明](ios/README.md) |
 | 樓內垂直撤離、救援派遣、通知可靠度 | 未提供，不以導航代替救援 |
 | PostgreSQL／PostGIS | 尚未整合；此版本用 SQLite 支援 macOS 與 Debian |
 | 正式多人高可用、全市災時負載 | 未驗證；本次範圍為單機研究原型 |
