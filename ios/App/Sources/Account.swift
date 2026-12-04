@@ -122,7 +122,7 @@ final class Account: ObservableObject {
         let settings = await UNUserNotificationCenter.current().notificationSettings()
         guard [.authorized,.provisional,.ephemeral].contains(settings.authorizationStatus) else { return }
         do {
-            try await updateDevice(["platform":"ios","push_token":token,"earthquake_notifications":false],
+            try await updateDevice(["platform":"ios","push_token":token],
                                    method: "PUT")
             error = ""
         } catch { self.error = error.localizedDescription }

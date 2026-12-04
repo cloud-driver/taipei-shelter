@@ -50,7 +50,8 @@ public struct ShelterPresenceView: View {
                     }
                 }
             }
-            if session.visit?.status != "present" {
+            if session.visit?.status != "present",
+               session.route?.needsShelterReroute != true || session.manualRerouteID == session.route?.route_id {
                 Button(session.route?.status == "reroute_required" ? "改往其他避難所" : "從目前位置規劃路線") {
                     Task { await session.plan() }
                 }

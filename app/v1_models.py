@@ -22,7 +22,7 @@ class RefreshRequest(StrictModel):
 class DeviceInput(StrictModel):
     platform: Literal['ios', 'android']
     push_token: str = Field(min_length=1, max_length=8192)
-    earthquake_notifications: bool
+    earthquake_notifications: bool = False
 
 
 class AccessInput(StrictModel):

@@ -1,11 +1,16 @@
 """P3 API and durable FCM delivery through the real navigation and login endpoints."""
 
+import sqlite3
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from datetime import timedelta
 from uuid import uuid4
 
-from test_v1_navigation import _seed_auth, _seed_event_and_shelters
+import pytest
+from fastapi.testclient import TestClient
+from test_v1_navigation import _seed_auth, _seed_event_and_shelters, _v1_public_fixture
 
+from app.main import create_app
 from app.v1.common import format_utc, utc_now
 from app.v1.crowd_worker import process_pending
 
@@ -312,7 +317,8 @@ def test_rating_window_and_repeat_vote(v1_client):
     )
 
 
-def test_multi_user_rerouting_and_push(v1_client, monkeypatch):
+@pytest.mark.parametrize('replace_before_delivery', [False, True])
+def test_multi_user_rerouting_and_push(v1_client, monkeypatch, replace_before_delivery):
     c = v1_client
     event = _seed_event_and_shelters(c)
     monkeypatch.setattr('app.v1_api.verify_google_token', lambda token: {'sub': token})
@@ -348,7 +354,8 @@ def test_multi_user_rerouting_and_push(v1_client, monkeypatch):
     assert stats()['crowd_status'] == 'paused'
     assert not stats()['navigation_enabled']
     assert c.get(API + '/routes/' + rid, headers=h).json()['reroute_reason'] == 'shelter_crowded'
-    assert route(c, event, h, None, rid)['shelter_id'] == 's-far'
+    if replace_before_delivery:
+        assert route(c, event, h, None, rid)['shelter_id'] == 's-far'
     delivered = []
 
     def send(project, token, title, body, data):
@@ -361,17 +368,22 @@ def test_multi_user_rerouting_and_push(v1_client, monkeypatch):
 
     process_pending(db, 'test', offline)
     with db.transaction() as conn:
-        assert (
-            conn.execute('SELECT count(*) FROM v1_crowd_push WHERE attempts=1').fetchone()[0] == 4
-        )
+        assert conn.execute('SELECT count(*) FROM v1_crowd_push WHERE attempts=1').fetchone()[
+            0
+        ] == (3 if replace_before_delivery else 4)
+        if replace_before_delivery:
+            assert not conn.execute(
+                "SELECT 1 FROM v1_crowd_push WHERE json_extract(payload,'$.route_id')=?", (rid,)
+            ).fetchone()
         conn.execute('UPDATE v1_crowd_push SET next_attempt=0')
     process_pending(db, 'test', send)
     process_pending(db, 'test', send)
-    assert len(delivered) == 4
+    assert len(delivered) == (3 if replace_before_delivery else 4)
     assert sum(d['type'] == 'crowd_rating_requested' for _, d in delivered) == 3
-    assert [(t, d['route_id']) for t, d in delivered if d['type'] == 'route_changed'] == [
-        ('push-token-3-' + 'x' * 40, rid)
-    ]
+    reminders = [(t, d['route_id']) for t, d in delivered if d['type'] == 'route_changed']
+    assert reminders == ([] if replace_before_delivery else [('push-token-3-' + 'x' * 40, rid)])
+    if not replace_before_delivery:
+        assert route(c, event, h, None, rid)['shelter_id'] == 's-far'
     with db.transaction() as conn:
         past = format_utc(utc_now() - timedelta(minutes=16))
         conn.execute('UPDATE v1_check_ins SET rated_at=?', (past,))
@@ -379,3 +391,64 @@ def test_multi_user_rerouting_and_push(v1_client, monkeypatch):
     assert route(c, event, h)['shelter_id'] == 's-near'
     assert stats()['crowd_status'] == 'unknown'
     assert stats()['rating_counts']['level_5'] == 0
+
+
+def test_old_route_edges_upgrade(tmp_path):
+    public = tmp_path / 'public'
+    _v1_public_fixture(public)
+    db = tmp_path / 'legacy.sqlite3'
+
+    def start():
+        return TestClient(create_app(db, 'temporary-migration-test-token', public_data_dir=public))
+
+    with start() as c:
+        event = _seed_event_and_shelters(c)
+        _, h = _seed_auth(c)
+        old = route(c, event, h)
+    with closing(sqlite3.connect(db)) as conn, conn:
+        conn.execute('ALTER TABLE v1_route_edges DROP COLUMN baseline_status')
+        conn.execute('ALTER TABLE v1_route_edges DROP COLUMN baseline_weight')
+        edges = conn.execute(
+            'SELECT route_id,seq,edge_id FROM v1_route_edges ORDER BY seq'
+        ).fetchall()
+        assert edges and edges[0][0] == old['route_id']
+    for _ in range(2):
+        with start() as c:
+            assert c.get(API + '/routes/' + old['route_id'], headers=h).json() == old
+            with c.app.state.db.transaction() as conn:
+                rows = conn.execute(
+                    'SELECT route_id,seq,edge_id,baseline_status,baseline_weight FROM v1_route_edges ORDER BY seq'
+                ).fetchall()
+                assert [tuple(r) for r in rows] == [(*edge, 'clear', 1.0) for edge in edges]
+    with start() as c:
+        new = route(c, event, h)
+        assert arrive(c, h, old['route_id']).status_code == 201
+        assert arrive(c, h, new['route_id']).status_code == 200
+        assert c.get(API + '/routes/' + new['route_id'], headers=h).json()['status'] == 'completed'
+
+
+def test_token_rotation_preserves_earthquake_preference(v1_client, monkeypatch):
+    c = v1_client
+    monkeypatch.setattr('app.v1_api.verify_google_token', lambda token: {'sub': token})
+    dev = str(uuid4())
+    login = c.post(API + '/auth/google', json={'device_id': dev, 'id_token': str(uuid4()) * 4})
+    headers = {'Authorization': 'Bearer ' + login.json()['access_token']}
+    for token, options, expected in [
+        ('a', {}, False),
+        ('b', {'earthquake_notifications': True}, True),
+        ('c', {}, True),
+        ('d', {'earthquake_notifications': False}, False),
+        ('e', {}, False),
+    ]:
+        r = c.put(
+            API + '/devices/' + dev,
+            json={'platform': 'ios', 'push_token': token * 40, **options},
+            headers=headers,
+        )
+        assert r.status_code == 200 and r.json()['earthquake_notifications'] is expected
+        with c.app.state.db.transaction() as conn:
+            row = conn.execute(
+                'SELECT push_token,earthquake_notifications FROM push_devices WHERE device_id=?',
+                (dev,),
+            ).fetchone()
+            assert tuple(row) == (token * 40, int(expected))

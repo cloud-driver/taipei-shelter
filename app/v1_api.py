@@ -172,10 +172,12 @@ def make_v1_router(db: Database):
             _error(403, 'DEVICE_MISMATCH', '裝置 ID 與登入工作階段不符')
         now = _iso(time.time())
         with db.transaction() as conn:
-            conn.execute(
+            device = conn.execute(
                 'INSERT INTO push_devices VALUES (?,?,?,?,?,?) ON CONFLICT(device_id) DO UPDATE SET '
                 'user_id=excluded.user_id,platform=excluded.platform,push_token=excluded.push_token,'
-                'earthquake_notifications=excluded.earthquake_notifications,registered_at=excluded.registered_at',
+                'earthquake_notifications=CASE WHEN ? OR push_devices.user_id<>excluded.user_id '
+                'THEN excluded.earthquake_notifications ELSE push_devices.earthquake_notifications END,'
+                'registered_at=excluded.registered_at RETURNING earthquake_notifications',
                 (
                     device_id,
                     user['user_id'],
@@ -183,13 +185,14 @@ def make_v1_router(db: Database):
                     body.push_token,
                     int(body.earthquake_notifications),
                     time.time(),
+                    'earthquake_notifications' in body.model_fields_set,
                 ),
-            )
+            ).fetchone()
         return {
             'device_id': device_id,
             'platform': body.platform,
             'registered_at': now,
-            'earthquake_notifications': body.earthquake_notifications,
+            'earthquake_notifications': bool(device['earthquake_notifications']),
         }
 
     @router.delete('/devices/{device_id}', status_code=204)

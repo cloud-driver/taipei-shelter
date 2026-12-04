@@ -2384,7 +2384,6 @@ components:
       required:
       - platform
       - push_token
-      - earthquake_notifications
       properties:
         platform:
           type: string
@@ -2398,6 +2397,7 @@ components:
           writeOnly: true
         earthquake_notifications:
           type: boolean
+          description: 新裝置預設關閉。更新 token 時省略此欄位可保留該帳號於同一裝置的設定。
     Device:
       type: object
       additionalProperties: false

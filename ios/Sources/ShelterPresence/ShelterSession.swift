@@ -9,27 +9,36 @@ public final class ShelterSession: NSObject, ObservableObject, CLLocationManager
     @Published var visit: Visit?
     @Published var occupancy: Occupancy?
     @Published var message = ""
+    @Published private(set) var manualRerouteID: String?
     @Published var busy = false
     @Published var latest: CLLocation?
 
     private let api: PresenceAPI
-    private let manager = CLLocationManager()
+    private let manager: CLLocationManager
     private let storageKey: String
     private var drill: Drill?
     private var shelters = [String: Shelter]()
     private var previousFix: CLLocation?
+    private var autoAttemptedRouteID: String?
     private var visible = false
     private var pendingPushes: [[AnyHashable: Any]] = []
+    private var refreshAfterOperation = false
     private var requestedRoute: String?
     private var pendingRoute: (body: [String: Any], key: String)?
     private var pendingArrival: (body: [String: Any], key: String)?
     var pollSeconds: Double { drill?.policy.route_poll_seconds ?? 15 }
 
-    public init(baseURL: URL, accountID: String, routeID: String? = nil,
+    public convenience init(baseURL: URL, accountID: String, routeID: String? = nil,
                 refreshAfterUnauthorized: ((String) async throws -> String)? = nil,
                 accessToken: @escaping () async throws -> String) {
-        api = PresenceAPI(baseURL: baseURL, token: accessToken, renew: refreshAfterUnauthorized)
-        storageKey = "ShelterPresence.route." + baseURL.absoluteString + "." + accountID
+        self.init(api: PresenceAPI(baseURL: baseURL, token: accessToken, renew: refreshAfterUnauthorized),
+                  accountID: accountID, routeID: routeID, manager: CLLocationManager())
+    }
+
+    init(api: PresenceAPI, accountID: String, routeID: String?, manager: CLLocationManager) {
+        self.api = api
+        self.manager = manager
+        storageKey = "ShelterPresence.route." + api.baseURL.absoluteString + "." + accountID
         requestedRoute = routeID
         super.init()
         manager.delegate = self
@@ -43,7 +52,10 @@ public final class ShelterSession: NSObject, ObservableObject, CLLocationManager
               !(UserDefaults.standard.stringArray(forKey: storageKey + ".notifications") ?? []).contains(id)
         else { return }
         pendingPushes.append(info)
-        if visible { Task { await refresh() } }
+        if visible {
+            if busy { refreshAfterOperation = true }
+            else { Task { await refresh() } }
+        }
     }
 
     func setVisible(_ value: Bool) {
@@ -76,7 +88,13 @@ public final class ShelterSession: NSObject, ObservableObject, CLLocationManager
     private func guarded(_ operation: () async throws -> Void) async {
         guard !busy else { return }
         busy = true
-        defer { busy = false }
+        defer {
+            busy = false
+            if refreshAfterOperation {
+                refreshAfterOperation = false
+                if visible { Task { await refresh() } }
+            }
+        }
         do {
             try await operation()
             message = ""
@@ -86,7 +104,12 @@ public final class ShelterSession: NSObject, ObservableObject, CLLocationManager
     }
 
     private func saveRoute(_ value: WalkingRoute?) {
-        if route?.route_id != value?.route_id { previousFix = nil }
+        if route?.route_id != value?.route_id {
+            previousFix = nil
+            manualRerouteID = nil
+            autoAttemptedRouteID = nil
+            pendingRoute = nil
+        }
         route = value
         if let value, value.status == "active" || value.status == "reroute_required" {
             UserDefaults.standard.set(value.route_id, forKey: storageKey)
@@ -143,6 +166,20 @@ public final class ShelterSession: NSObject, ObservableObject, CLLocationManager
                 }
                 requestedRoute = nil
             }
+            if visible, visit?.status != "present", let current = route,
+               current.needsShelterReroute, autoAttemptedRouteID != current.route_id {
+                if planningLocation == nil {
+                    manualRerouteID = current.route_id
+                } else {
+                    autoAttemptedRouteID = current.route_id
+                    do {
+                        try await requestPlan()
+                    } catch {
+                        manualRerouteID = current.route_id
+                        throw error
+                    }
+                }
+            }
             try await loadShelter()
             if let id = push?["notification_id"] as? String {
                 pendingPushes.removeFirst()
@@ -172,32 +209,43 @@ public final class ShelterSession: NSObject, ObservableObject, CLLocationManager
 
     func plan() async {
         await guarded {
-            guard let active = drill else { throw APIError(message: "請先取得演練事件。") }
-            if pendingRoute == nil {
-                guard let fix = latest, abs(fix.timestamp.timeIntervalSinceNow) <= active.policy.gps_max_age_seconds,
-                      fix.horizontalAccuracy > 0, fix.horizontalAccuracy <= active.policy.gps_max_accuracy_m else {
-                    throw APIError(message: "請開啟定位並等候準確的目前位置。")
-                }
-                var body: [String: Any] = ["event_id":active.event_id,
-                    "origin":["lat":fix.coordinate.latitude,"lon":fix.coordinate.longitude]]
-                if let route, ["active","reroute_required"].contains(route.status) {
-                    body["previous_route_id"] = route.route_id
-                }
-                pendingRoute = (body,UUID().uuidString)
+            try await requestPlan()
+            try await loadShelter()
+        }
+    }
+
+    private var planningLocation: CLLocation? {
+        guard let fix = latest, let policy = drill?.policy,
+              CLLocationCoordinate2DIsValid(fix.coordinate),
+              (-policy.gps_max_age_seconds...10).contains(fix.timestamp.timeIntervalSinceNow),
+              fix.horizontalAccuracy > 0, fix.horizontalAccuracy <= policy.gps_max_accuracy_m else { return nil }
+        return fix
+    }
+
+    private func requestPlan() async throws {
+        guard let active = drill else { throw APIError(message: "請先取得演練事件。") }
+        if pendingRoute == nil {
+            guard let fix = planningLocation else {
+                throw APIError(message: "請開啟定位並等候準確的目前位置。")
             }
-            guard let pendingRoute else { return }
-            do {
-                let new: WalkingRoute = try await api.call("routes","POST",body:pendingRoute.body,key:pendingRoute.key)
-                self.pendingRoute = nil
-                self.pendingArrival = nil
-                visit = nil
-                previousFix = nil
-                saveRoute(new)
-                try await loadShelter()
-            } catch let error as APIError {
-                if !error.retryable { self.pendingRoute = nil }
-                throw error
+            var body: [String: Any] = ["event_id":active.event_id,
+                "origin":["lat":fix.coordinate.latitude,"lon":fix.coordinate.longitude]]
+            if let route, ["active","reroute_required"].contains(route.status) {
+                body["previous_route_id"] = route.route_id
             }
+            pendingRoute = (body,UUID().uuidString)
+        }
+        guard let pendingRoute else { return }
+        do {
+            let new: WalkingRoute = try await api.call("routes","POST",body:pendingRoute.body,key:pendingRoute.key)
+            self.pendingRoute = nil
+            self.pendingArrival = nil
+            visit = nil
+            previousFix = nil
+            saveRoute(new)
+        } catch let error as APIError {
+            if !error.retryable { self.pendingRoute = nil }
+            throw error
         }
     }
 

@@ -48,7 +48,7 @@
 - 首選具有識別力的官方報告編號建立來源對應，遇到共用序號（如小區域年度尾碼 000）用官方明細網址。兩者缺少時，以來源、原始發震時間與震央座標做精確比對。跨來源只有在同一官方明細網址，或發震時間與震央均一致且能唯一對應時才合併。以正規化內容摘要辨認重複資料；較新的官方 `IssueTime` 且內容有變才更新既有 `earthquake_id` 與增加 `version`。缺少官方發布時間的內容異動記錄供查核。
 - API 讀本機同步資料，首次完整同步前回 `503 SERVICE_UNAVAILABLE`。兩個來源都成功時更新 `last_complete_sync_at`；上游失敗暫時保留上一版，成功時間超過 5 分鐘時標示 `sync_status: stale`。加入重試退避及失敗紀錄，單筆欄位解析失敗記錄錯誤並保留該筆舊資料。
 - 以官方報告的臺北市震度大於 0 作為臺北地震通知條件。首次匯入的歷史報告直接供查詢。後續新報告在發震 30 分鐘內且符合條件時，對已開啟地震推播的裝置排送 `earthquake_report`。同一 `earthquake_id` 只排一次推播，報告修訂可在明細讀取。通知標題使用「氣象署地震報告」，事件頁保留演練狀態，氣象署資料同步本身不啟動演練或變更避難所狀態。
-- App 在 `PUT /devices/{device_id}` 一併送出 `earthquake_notifications`，地震通知預設關閉，使用者開啟後再設定為 true。FCM 後端以實機驗收裝置註冊、換 token、開關地震通知、成功送達、重複同步去重及點開報告。開發環境先注入地震報告樣本，可獨立驗證推播。正式資料同步使用氣象署授權碼。[FCM 訊息發送](https://firebase.google.com/docs/cloud-messaging/send/admin-sdk)
+- App 更新 FCM token 時省略 `earthquake_notifications`，後端保留同帳號同裝置的設定。首次註冊預設關閉，使用者切換開關時才明確送出 `true` 或 `false`。FCM 後端以實機驗收裝置註冊、換 token、開關地震通知、成功送達、重複同步去重及點開報告。開發環境先注入地震報告樣本，可獨立驗證推播。正式資料同步使用氣象署授權碼。[FCM 訊息發送](https://firebase.google.com/docs/cloud-messaging/send/admin-sdk)
 
 ## 第二人｜事件、避難所與基礎導航
 

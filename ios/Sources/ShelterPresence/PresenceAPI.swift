@@ -38,6 +38,10 @@ struct Presence: Decodable { let check_in: Visit? }
 struct WalkingRoute: Decodable {
     struct Geometry: Decodable { let coordinates: [[Double]] }
     let route_id, event_id, shelter_id, shelter_name, status: String
+    let reroute_reason: String?
+    var needsShelterReroute: Bool {
+        status == "reroute_required" && (reroute_reason == "shelter_crowded" || reroute_reason == "shelter_unavailable")
+    }
     let check_in_id: String?
     let geometry: Geometry
     let distance_m: Double

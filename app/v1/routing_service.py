@@ -368,7 +368,7 @@ def persist_planned_route(conn, planned: dict, user_id: str) -> dict:
     for seq, eid in enumerate(planned['edge_ids']):
         b_status, b_weight = road_snapshot.get(eid, ('clear', 1.0))
         conn.execute(
-            'INSERT INTO v1_route_edges VALUES (?,?,?,?,?)',
+            'INSERT INTO v1_route_edges(route_id,seq,edge_id,baseline_status,baseline_weight) VALUES (?,?,?,?,?)',
             (planned['route_id'], seq, eid, b_status, b_weight),
         )
     row = conn.execute(

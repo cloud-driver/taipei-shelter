@@ -37,12 +37,31 @@ def process_pending(db, project, sender=fcm.send_message):
             if not job:
                 return
             key = (job['notification_id'], job['device_id'])
+            data = json.loads(job['payload'])
+            if data['type'] == 'route_changed':
+                current = conn.execute(
+                    'SELECT 1 FROM v1_routes r JOIN v1_events e ON e.event_id=r.event_id '
+                    "WHERE r.route_id=? AND r.event_id=? AND r.user_id=? AND r.status='reroute_required' "
+                    'AND r.superseded_by_route_id IS NULL AND r.check_in_id IS NULL '
+                    'AND r.valid_until>? AND e.is_active=1 AND e.ends_at>? '
+                    'AND NOT EXISTS (SELECT 1 FROM v1_check_ins c WHERE c.event_id=r.event_id '
+                    'AND c.user_id=r.user_id AND c.departed_at IS NULL)',
+                    (
+                        data['route_id'],
+                        data['event_id'],
+                        job['user_id'],
+                        format_utc(now),
+                        format_utc(now),
+                    ),
+                ).fetchone()
+                if not current:
+                    conn.execute('DELETE FROM v1_crowd_push WHERE notification_id=?', (key[0],))
+                    continue
             conn.execute(
                 'UPDATE v1_crowd_push SET attempts=attempts+1,next_attempt=? '
                 'WHERE notification_id=? AND device_id=?',
                 (now + 120, *key),
             )
-        data = json.loads(job['payload'])
         body = (
             '請回報現場擁擠程度。'
             if data['type'] == 'crowd_rating_requested'

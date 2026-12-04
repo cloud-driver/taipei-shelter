@@ -129,6 +129,19 @@ CREATE INDEX IF NOT EXISTS idx_v1_shelters_district ON v1_event_shelters(event_i
 def init_v1_schema(conn) -> None:
     """Create all v0.2 tables and indexes if they do not exist."""
     conn.executescript(V1_SCHEMA)
+    # Older routes have no historical traffic snapshot. A clear baseline makes
+    # current congestion trigger a new recommendation on the next route check.
+    with conn:
+        conn.execute('BEGIN IMMEDIATE')
+        columns = {row[1] for row in conn.execute('PRAGMA table_info(v1_route_edges)')}
+        if 'baseline_status' not in columns:
+            conn.execute(
+                "ALTER TABLE v1_route_edges ADD COLUMN baseline_status TEXT NOT NULL DEFAULT 'clear'"
+            )
+        if 'baseline_weight' not in columns:
+            conn.execute(
+                'ALTER TABLE v1_route_edges ADD COLUMN baseline_weight REAL NOT NULL DEFAULT 1.0'
+            )
 
 
 def bump_event_revision(conn, event_id: str) -> int:
