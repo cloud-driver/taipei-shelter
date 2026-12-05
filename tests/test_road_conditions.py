@@ -51,7 +51,7 @@ class FakePorts:
         )
         return conn.execute('UPDATE test_revision SET value=value+1 RETURNING value').fetchone()[0]
 
-    def active_routes(self, conn, event_id, edge_id):
+    def active_routes(self, conn, event_id, edge_id, *, include_connectors):
         for route in conn.execute(
             "SELECT * FROM test_route WHERE state IN ('active','reroute_required')"
         ).fetchall():

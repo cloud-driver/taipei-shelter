@@ -5,8 +5,10 @@ from contextlib import closing
 from datetime import timedelta
 from uuid import uuid4
 
+import pytest
 from test_v1_navigation import _seed_auth, _seed_event_and_shelters
 
+from app.osm_graph import WalkingGraph
 from app.v1.common import format_utc, utc_now
 from app.v1.crowd_worker import process_pending
 
@@ -47,8 +49,8 @@ def confirm(client, actor, admin, event, edge, **changes):
     return report_id
 
 
-def route(client, actor, event, previous=None):
-    body = {'event_id': event, 'origin': ORIGIN, 'destination_shelter_id': 's-near'}
+def route(client, actor, event, previous=None, *, origin=None):
+    body = {'event_id': event, 'origin': origin or ORIGIN, 'destination_shelter_id': 's-near'}
     if previous is not None:
         body['previous_route_id'] = previous
     return client.post(
@@ -58,6 +60,24 @@ def route(client, actor, event, previous=None):
 
 def route_edges(payload):
     return {edge for step in payload['steps'] for edge in step['edge_ids']}
+
+
+def set_test_graph(client, event, nodes, links, shelter):
+    client.app.state.public_repository._graph = WalkingGraph(
+        {
+            'nodes': [{'id': node, 'lat': lat, 'lon': lon} for node, (lat, lon) in nodes.items()],
+            'edges': [
+                {'id': eid, 'a': a, 'b': b, 'length': length, 'stairs': False, 'name': eid}
+                for eid, a, b, length in links
+            ],
+        }
+    )
+    with client.app.state.db.transaction() as conn:
+        conn.execute(
+            """UPDATE v1_event_shelters SET lat=?,lon=?,entrance_json=NULL
+               WHERE shelter_id='s-near' AND event_id=?""",
+            (*nodes[shelter], event),
+        )
 
 
 def register_device(client, monkeypatch):
@@ -160,6 +180,79 @@ def test_two_closed_exits_do_not_escape_by_using_distant_snap(v1_client):
     unchanged = client.get(f'{API}/routes/{original}', headers=member).json()
     assert unchanged['status'] == 'reroute_required'
     assert unchanged['reroute_reason'] == 'road_closed'
+
+
+@pytest.mark.parametrize('closed_road', ['overlap', 'crossing'])
+def test_closed_road_invalidates_existing_connector_and_blocks_replanning(v1_client, closed_road):
+    client = v1_client
+    event = _seed_event_and_shelters(client)
+    _, member = _seed_auth(client)
+    _, admin = _seed_auth(client, role='admin')
+    if closed_road == 'overlap':
+        nodes = {'a': (25.033, 121.543), 'b': (25.033, 121.544)}
+        links = [('closed', 'a', 'b', 100)]
+        origin = {'lat': 25.033, 'lon': 121.5436}
+    else:
+        nodes = {
+            'a': (25.033, 121.5436),
+            'b': (25.033, 121.544),
+            'end': (25.033, 121.545),
+            'north': (25.034, 121.5438),
+            'south': (25.032, 121.5438),
+        }
+        # The closest match is a disconnected real node. Its only fallback would
+        # cross the interior of a separate, newly closed footpath.
+        links = [('closed', 'north', 'south', 222), ('open', 'b', 'end', 100)]
+        origin = {'lat': 25.033, 'lon': 121.5436}
+    set_test_graph(client, event, nodes, links, 'b' if closed_road == 'overlap' else 'end')
+    before = route(client, member, event, origin=origin)
+    assert before.status_code == 201, before.text
+    original = before.json()
+    assert 'closed' not in route_edges(original)
+    confirm(client, member, admin, event, 'closed')
+    with closing(client.app.state.db.connect()) as conn:
+        row = conn.execute(
+            'SELECT status,reroute_reason FROM v1_routes WHERE route_id=?',
+            (original['route_id'],),
+        ).fetchone()
+        assert tuple(row) == ('reroute_required', 'road_closed')
+    response = route(client, member, event, previous=original['route_id'], origin=origin)
+    assert response.status_code == 409, response.text
+    assert response.json()['code'] == 'NO_ROUTE'
+
+
+def test_unrelated_closure_keeps_safe_alternative_access_node(v1_client):
+    client = v1_client
+    event = _seed_event_and_shelters(client)
+    _, member = _seed_auth(client)
+    _, admin = _seed_auth(client, role='admin')
+    set_test_graph(
+        client,
+        event,
+        {
+            'a': (25.033, 121.543),
+            'a2': (25.0328, 121.543),
+            'b': (25.033, 121.5436),
+            'c': (25.033, 121.5455),
+            'd': (25.039, 121.547),
+            'e': (25.040, 121.547),
+        },
+        [('island', 'a', 'a2', 22), ('open-way', 'b', 'c', 175), ('remote', 'd', 'e', 111)],
+        'c',
+    )
+    initial = route(client, member, event)
+    assert initial.status_code == 201, initial.text
+    initial = initial.json()
+    assert route_edges(initial) == {'open-way'}
+    confirm(client, member, admin, event, 'remote')
+    assert (
+        client.get(f'{API}/routes/{initial["route_id"]}', headers=member).json()['status']
+        == 'active'
+    )
+    replacement = route(client, member, event)
+    assert replacement.status_code == 201, replacement.text
+    assert replacement.json()['geometry'] == initial['geometry']
+    assert route_edges(replacement.json()) == {'open-way'}
 
 
 def test_congestion_affects_shared_cost_and_expires_through_worker(v1_client, monkeypatch):

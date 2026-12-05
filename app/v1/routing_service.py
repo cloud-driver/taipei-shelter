@@ -15,6 +15,7 @@ from .db import (
 from .errors import ApiV1Error
 from .geo import is_in_taipei
 from .models import RouteInput
+from .road_connectors import ClosedRoadConnectors
 
 BASE_WALK_SPEED_MPS = 1.2
 ORIGIN_SNAP_MAX_M = 150.0
@@ -179,9 +180,17 @@ def plan_route_candidate(
             raise ApiV1Error(409, 'NO_ROUTE', '目前沒有可導航的避難場所。')
 
     blocked_edges, edge_weights = road_routing_constraints(conn, event_id)
-    starts = graph.nearest(
-        body.origin.lat, body.origin.lon, needs=None, max_distance=ORIGIN_SNAP_MAX_M, limit=5
-    )
+    connectors = ClosedRoadConnectors(graph, blocked_edges)
+    origin = (body.origin.lat, body.origin.lon)
+
+    def _usable_snaps(location, max_distance):
+        return [
+            (distance, node)
+            for distance, node in graph.nearest(*location, max_distance=max_distance, limit=5)
+            if connectors.allows(location, node)
+        ]
+
+    starts = _usable_snaps(origin, ORIGIN_SNAP_MAX_M)
     if not starts:
         raise ApiV1Error(
             409,
@@ -189,17 +198,17 @@ def plan_route_candidate(
             '起點附近找不到可接入的步行道路，請確認目前位置。',
         )
 
+    shelter_snaps = []
+    for srow in candidate_rows:
+        location = _shelter_reference_coords(srow)
+        if is_in_taipei(*location):
+            shelter_snaps.append((srow, location, _usable_snaps(location, SHELTER_SNAP_MAX_M)))
+
     def _solve_with_limits(origin_limit: int, shelter_limit: int):
         targets: dict[str, list[tuple[dict, float, tuple[float, float]]]] = {}
-        for srow in candidate_rows:
-            slat, slon = _shelter_reference_coords(srow)
-            if not is_in_taipei(slat, slon):
-                continue
-            snaps = graph.nearest(
-                slat, slon, needs=None, max_distance=SHELTER_SNAP_MAX_M, limit=shelter_limit
-            )
-            for snap_dist, snap_node in snaps:
-                targets.setdefault(snap_node, []).append((srow, float(snap_dist), (slat, slon)))
+        for srow, location, snaps in shelter_snaps:
+            for snap_dist, snap_node in snaps[:shelter_limit]:
+                targets.setdefault(snap_node, []).append((srow, float(snap_dist), location))
         if not targets:
             return None
 
@@ -220,6 +229,14 @@ def plan_route_candidate(
                 net_dist = float(distances[target_node])
                 net_sec = float(costs[target_node])
                 for srow, dest_snap_m, dest_coords in shelter_entries:
+                    if (
+                        target_node == cand_origin_node
+                        and target_node in connectors.closed_nodes
+                        and origin_snap_m + dest_snap_m > 0.5
+                    ):
+                        # Two straight connectors at a closed junction would create
+                        # a route with no actual walking edges.
+                        continue
                     total_dist = origin_snap_m + net_dist + dest_snap_m
                     total_weighted_sec = (
                         origin_snap_sec + net_sec + (dest_snap_m / BASE_WALK_SPEED_MPS)
@@ -240,10 +257,7 @@ def plan_route_candidate(
                         )
         return best_cand
 
-    best = _solve_with_limits(1, 1)
-    # Moving the snap point across a closure would bypass it with an unverified connector.
-    if best is None and not blocked_edges:
-        best = _solve_with_limits(5, 5)
+    best = _solve_with_limits(1, 1) or _solve_with_limits(5, 5)
     if best is None:
         raise ApiV1Error(409, 'NO_ROUTE', '目前找不到可通行的替代路線，請勿沿用已失效的路線。')
 

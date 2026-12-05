@@ -14,6 +14,7 @@ from .crowd import enqueue
 from .db import DEFAULT_POLICY, require_graph_version, set_road_status
 from .deps import get_current_user
 from .geo import is_in_taipei
+from .road_connectors import ClosedRoadConnectors
 
 
 def road_actor(user: dict = Depends(get_current_user)) -> Actor:
@@ -72,24 +73,39 @@ class RoadAdapter:
             conn, str(event_id), edge_id, status=status, weight_multiplier=multiplier
         )
 
-    @staticmethod
-    def active_routes(conn, event_id, edge_id):
+    def active_routes(self, conn, event_id, edge_id, *, include_connectors):
         now = format_utc(utc_now())
         rows = conn.execute(
-            """SELECT DISTINCT r.route_id, r.user_id
-               FROM v1_route_edges re JOIN v1_routes r ON r.route_id=re.route_id
-               JOIN v1_events e ON e.event_id=r.event_id AND e.graph_version=r.graph_version
-               WHERE re.edge_id=? AND r.event_id=?
-                 AND r.status IN ('active','reroute_required') AND r.valid_until>?
-                 AND r.superseded_by_route_id IS NULL AND r.check_in_id IS NULL
-                 AND NOT EXISTS (
-                     SELECT 1 FROM v1_check_ins c WHERE c.event_id=r.event_id
-                     AND c.user_id=r.user_id AND c.departed_at IS NULL
-                 )""",
-            (edge_id, str(event_id), now),
+            """WITH candidates AS (
+                   SELECT r.route_id, r.user_id, r.geometry_json, r.steps_json,
+                          EXISTS (SELECT 1 FROM v1_route_edges re
+                                  WHERE re.edge_id=? AND re.route_id=r.route_id) AS on_road
+                   FROM v1_routes r
+                   JOIN v1_events e ON e.event_id=r.event_id AND e.graph_version=r.graph_version
+                   WHERE r.event_id=?
+                     AND r.status IN ('active','reroute_required') AND r.valid_until>?
+                     AND r.superseded_by_route_id IS NULL AND r.check_in_id IS NULL
+                     AND NOT EXISTS (
+                         SELECT 1 FROM v1_check_ins c WHERE c.event_id=r.event_id
+                         AND c.user_id=r.user_id AND c.departed_at IS NULL
+                     )
+               )
+               SELECT * FROM candidates WHERE on_road OR ?""",
+            (edge_id, str(event_id), now, include_connectors),
         ).fetchall()
+        connectors = (
+            ClosedRoadConnectors(self.repository.graph, {edge_id}) if include_connectors else None
+        )
         return [
-            ActiveRoute(UUID(row['route_id']), UUID(row['user_id']), (edge_id,)) for row in rows
+            ActiveRoute(UUID(row['route_id']), UUID(row['user_id']), (edge_id,))
+            for row in rows
+            if row['on_road']
+            or (
+                connectors is not None
+                and connectors.affects_route(
+                    json.loads(row['geometry_json'])['coordinates'], json.loads(row['steps_json'])
+                )
+            )
         ]
 
     @staticmethod

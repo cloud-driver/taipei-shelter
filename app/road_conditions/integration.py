@@ -54,7 +54,7 @@ class NavigationPort(Protocol):
     ) -> int: ...
 
     def active_routes(
-        self, conn: Connection, event_id: UUID, edge_id: str
+        self, conn: Connection, event_id: UUID, edge_id: str, *, include_connectors: bool
     ) -> Iterable[ActiveRoute]: ...
 
     def mark_reroute(
@@ -67,7 +67,9 @@ class NotificationPort(Protocol):
 
 
 def publish_road_change(conn, navigation, notifications, event_id, edge_id, reason, revision):
-    for route in navigation.active_routes(conn, event_id, edge_id):
+    for route in navigation.active_routes(
+        conn, event_id, edge_id, include_connectors=reason == 'road_closed'
+    ):
         if edge_id in route.edge_ids and navigation.mark_reroute(
             conn, route.route_id, reason, revision
         ):

@@ -36,11 +36,12 @@ GPS 樣本使用事件的精度與時效設定，容許樣本時間較伺服器�
 
 1. 既有導航從 `v1_road_status` 讀取封閉路段及擁擠權重，使用 Sakana 的 `WalkingGraph.weighted_dijkstra` 算路。
 2. 實際里程使用路段長度和既有的起訖接駁距離。估計通行時間使用加權成本。
-3. 若最近路網節點之間無路，且事件已有確認封閉，導航不改吸附到更遠節點，避免用未查核接駁線跳過封閉。導航 API 回 `409 NO_ROUTE`，既有失效路線保留 `reroute_required`。只有成功建立替代路線後，舊線才轉為 `superseded`。
+3. 起點與避難所入口各自檢查附近的路網接入點。接駁線若穿越或沿著已封閉的 OSM 折線，就排除該接入點。接入共用路口時，仍可沿該路口的其他開放路段行走。與接駁位置無關的封閉不會停用替代接入點。路網外的接駁仍需在現場確認。
+4. 若確認封閉的路段碰到既有路線的接駁線，該在途路線也會標記為 `reroute_required`。確實無法找到替代路線時，導航 API 回 `409 NO_ROUTE` 並保留舊線的需改道狀態。只有成功建立替代路線，舊線才轉為 `superseded`。
 
 ## 檔案與驗證
 
-- 新增 `app/road_conditions/` 與 `app/v1/road_adapter.py`。
+- 新增 `app/road_conditions/`、`app/v1/road_adapter.py` 與 `app/v1/road_connectors.py`。
 - 新增 `tests/test_road_conditions.py`、`tests/test_v1_road_integration.py` 及本對接說明。
 - 修改 `app/main.py`、`app/v1/{db,router,routing_service,crowd,crowd_worker}.py` 和 `.github/workflows/ci.yml`。Python CI 測試在 Windows 與 Ubuntu 各使用 Python 3.11 和 3.12。
 - 道路資料表為 `road_reports`、`road_report_audit`、`road_report_replays`。初始化可重跑，資料庫檔取用既有 SQLite。
@@ -59,3 +60,17 @@ python -m ruff format --check .
 真實 OSM 快照測試會用固定座標選取並封閉一條真實道路，再驗證解除。整合測試透過正常的 FastAPI App 發請求，使用暫存 SQLite、既有登入驗證、實際導航路線和通知佇列。Google token 驗證、FCM 對外傳送使用測試替身，因此可在沒有外部憑證時重跑。
 
 實機驗收時，使用獨立演練資料庫，執行 `python -m app.cli seed-v1-event` 後，以既有 Google 登入及 FCM 設定啟動服務。先用有登記推播的測試裝置建立路線，再由管理員確認封閉該路段。驗證手機收到道路封閉提醒、原路線顯示需改道、替代路線避開封閉路段。最後解除回報，確認新算的路線可以使用已開放的路段。
+
+## iOS 道路異動自動換線驗收
+
+現有 iOS 自動重算的判斷只涵蓋避難所異動。以下是加入 `road_closed` 與 `road_congested` 後的驗收條件。
+
+| 情境 | 操作與通過條件 |
+| --- | --- |
+| 前景、同一避難所有替代道路 | 手機 A 保持導航畫面開啟，管理員確認封閉 A 路線上的一段路。A 立即看到醒目的封路提示，舊指引先停止。App 使用最新 GPS 與舊路線 ID 呼叫重算，成功後自動顯示去原避難所、且不含封閉路段的新線。全程不用點重新整理。 |
+| 原避難所無路、其他避難所可達 | 封閉原目的地的所有可達道路。驗證第一個重算嘗試原目的地，失敗後搜尋其他可達避難所，畫面清楚顯示目的地已更換。 |
+| 無替代路線 | 封閉兩個出口。驗證 App 顯示現有路線失效與找不到替代路線，保留舊路線的需改道狀態，停止沿用舊箭頭。 |
+| 擁擠與重複通知 | 由兩個不同帳號提交達門檻的有效擁擠回報。確認 App 依 `road_congested` 執行同一套重算，而且同一通知不重複建立新路線。 |
+| 背景或沒有通知權限 | 已允許通知的手機在背景收到提醒，開啟 App 後重新查路線。有關閉通知權限的測試手機回到前景後，同樣依 API 的路線狀態開始重算。 |
+
+前端可在 macOS 的現有 `ForegroundRerouteTests.swift` 加入前景情境，使用固定 GPS、模擬 `route_changed`、檢查 `POST /api/v1/routes` 的 `previous_route_id` 和目的地，分別回傳成功及 `NO_ROUTE`。使用 `ShelterPresence` scheme 在 iPhone 模擬器執行測試。FCM 權限、背景通知和實際送達需另外在已登記的測試手機驗收。

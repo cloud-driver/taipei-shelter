@@ -13,6 +13,14 @@ def cell(value):
     return math.floor(value / CELL)
 
 
+def edge_geometry(graph, edge_id):
+    edge = graph.edges[edge_id]
+    return edge.get('geometry') or [
+        [graph.nodes[node_id]['lon'], graph.nodes[node_id]['lat']]
+        for node_id in (edge['a'], edge['b'])
+    ]
+
+
 class SegmentIndex:
     def __init__(self, graph):
         self.graph = graph
@@ -24,11 +32,7 @@ class SegmentIndex:
                         self.cells[x, y].add(edge_id)
 
     def geometry(self, edge_id):
-        edge = self.graph.edges[edge_id]
-        return edge.get('geometry') or [
-            [self.graph.nodes[node_id]['lon'], self.graph.nodes[node_id]['lat']]
-            for node_id in (edge['a'], edge['b'])
-        ]
+        return edge_geometry(self.graph, edge_id)
 
     def project(self, edge_id, lat, lon):
         # A local tangent plane keeps the projection in meters at Taipei latitudes.
