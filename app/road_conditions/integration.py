@@ -1,6 +1,6 @@
 """Ports supplied by the account, navigation and notification backends."""
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import datetime
 from sqlite3 import Connection
@@ -22,13 +22,17 @@ class RoadEvent:
     graph_version: str
     starts_at: datetime
     ends_at: datetime
-    segments: SegmentIndex
+    segments: SegmentIndex | Callable[[], SegmentIndex]
     congestion_ttl_seconds: int = 1800
     congestion_multiplier: float = 2.0
     road_congestion_high_multiplier: float = 2.5
     road_congestion_reporter_threshold: int = 2
     gps_max_accuracy_m: float = 30
     gps_max_age_seconds: int = 60
+    enabled: bool = True
+
+    def segment_index(self):
+        return self.segments() if callable(self.segments) else self.segments
 
 
 @dataclass(frozen=True)
@@ -45,7 +49,9 @@ class NavigationPort(Protocol):
 
     def revision(self, conn: Connection, event_id: UUID) -> int: ...
 
-    def bump_revision(self, conn: Connection, event_id: UUID) -> int: ...
+    def set_traffic(
+        self, conn: Connection, event_id: UUID, edge_id: str, status: str, multiplier: float | None
+    ) -> int: ...
 
     def active_routes(
         self, conn: Connection, event_id: UUID, edge_id: str
@@ -60,10 +66,7 @@ class NotificationPort(Protocol):
     def enqueue(self, conn: Connection, user_id: UUID, data: dict[str, str]) -> None: ...
 
 
-def publish_road_change(conn, navigation, notifications, event_id, edge_id, reason):
-    revision = navigation.bump_revision(conn, event_id)
-    if reason is None:
-        return
+def publish_road_change(conn, navigation, notifications, event_id, edge_id, reason, revision):
     for route in navigation.active_routes(conn, event_id, edge_id):
         if edge_id in route.edge_ids and navigation.mark_reroute(
             conn, route.route_id, reason, revision

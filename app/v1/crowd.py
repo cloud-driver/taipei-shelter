@@ -89,8 +89,8 @@ def check_gps(body, shelter, policy, now, *, departing=False):
             raise ApiV1Error(422, 'GPS_OUTSIDE_ARRIVAL_ZONE', '尚未確認抵達範圍。')
 
 
-def enqueue(conn, uid, event_id, kind, expires, **fields):
-    nid = str(uuid4())
+def enqueue(conn, uid, event_id, kind, expires, *, notification_id=None, **fields):
+    nid = notification_id or str(uuid4())
     payload = dict(notification_id=nid, event_id=event_id, type=kind, **fields)
     conn.execute(
         'INSERT INTO v1_crowd_push(notification_id,device_id,user_id,payload,expires) '

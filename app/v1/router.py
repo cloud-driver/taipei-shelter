@@ -119,6 +119,7 @@ def create_route(
 
     with db.transaction() as conn:
         maintain(conn)
+        request.app.state.road_conditions.maintain(conn)
         existing = conn.execute(
             """
             SELECT * FROM v1_idempotency_keys
@@ -161,6 +162,7 @@ def create_route(
 
         with db.transaction() as conn:
             maintain(conn)
+            request.app.state.road_conditions.maintain(conn)
             route_payload = persist_planned_route(conn, planned, user_id)
             conn.execute(
                 """
@@ -198,5 +200,6 @@ def get_route(
     """Fetch user's route and re-evaluate its status against current routing revision."""
     with request.app.state.db.transaction() as conn:
         maintain(conn)
+        request.app.state.road_conditions.maintain(conn)
         payload = refresh_and_get_route(conn, str(route_id), user['user_id'])
     return JSONResponse(payload, headers={'Cache-Control': 'no-store'})

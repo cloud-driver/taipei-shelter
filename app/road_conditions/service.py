@@ -6,7 +6,6 @@ import math
 import time
 from base64 import b64decode, urlsafe_b64encode
 from contextlib import closing, contextmanager
-from dataclasses import dataclass
 from threading import Lock
 from uuid import UUID, uuid4
 
@@ -17,14 +16,6 @@ from .store import apply_review, collect_traffic, install_schema, report_json, s
 
 DAY = 24 * 60 * 60
 ALLOWED_TRANSITIONS = {'pending': ('confirmed', 'rejected'), 'confirmed': ('resolved',)}
-
-
-@dataclass(frozen=True)
-class RoutingSnapshot:
-    graph_version: str
-    revision: int
-    blocked_edges: frozenset[str]
-    edge_weights: dict[str, float]
 
 
 class RoadService:
@@ -41,7 +32,7 @@ class RoadService:
         event = self.navigation.event(conn, event_id)
         if event is None:
             raise RoadError(404, 'NOT_FOUND', '找不到此演練事件')
-        if not event.starts_at.timestamp() <= now < event.ends_at.timestamp():
+        if not event.enabled or not event.starts_at.timestamp() <= now < event.ends_at.timestamp():
             raise RoadError(409, 'EVENT_NOT_ACTIVE', '此演練事件未進行')
         if graph_version is not None and graph_version != event.graph_version:
             raise RoadError(409, 'GRAPH_VERSION_MISMATCH', '路網版本已變更，請重新選擇路段')
@@ -51,7 +42,7 @@ class RoadService:
         if not self.navigation.inside_taipei(lat, lon):
             raise RoadError(422, 'OUTSIDE_TAIPEI', '位置超出臺北市範圍')
 
-    def _check_gps(self, event, edge_id, fix, now):
+    def _check_gps(self, event, segments, edge_id, fix, now):
         if fix is None:
             return
         lat, lon = fix.location.lat, fix.location.lon
@@ -60,14 +51,16 @@ class RoadService:
             now - event.gps_max_age_seconds <= fix.observed_at.timestamp() <= now + 10
         ):
             raise RoadError(422, 'GPS_FIX_INVALID', '定位樣本過舊、時間不符或精度不足，請重新定位')
-        distance, _, _ = event.segments.project(edge_id, lat, lon)
+        distance, _, _ = segments.project(edge_id, lat, lon)
         if distance > MATCH_RADIUS_M:
             raise RoadError(422, 'GPS_EDGE_MISMATCH', '定位點距選定路段超過 60 公尺')
 
     @staticmethod
     def _check_edge(event, edge_id):
-        if edge_id not in event.segments.graph.edges:
+        segments = event.segment_index()
+        if edge_id not in segments.graph.edges:
             raise RoadError(404, 'NOT_FOUND', '找不到此版本的 OSM 路段')
+        return segments
 
     def nearby(self, event_id, graph_version, lat, lon, limit):
         with closing(self.db.connect()) as conn:
@@ -76,7 +69,7 @@ class RoadService:
         self._check_location(lat, lon)
         return {
             'graph_version': event.graph_version,
-            'items': event.segments.nearby(lat, lon, limit),
+            'items': event.segment_index().nearby(lat, lon, limit),
         }
 
     @contextmanager
@@ -108,11 +101,11 @@ class RoadService:
                     raise RoadError(409, 'IDEMPOTENCY_KEY_REUSED', '同一請求識別不可用於不同回報')
                 return replay['response_status'], json.loads(replay['response_json'])
             event = self._active_event(conn, body.event_id, now, body.graph_version)
-            self._check_edge(event, body.edge_id)
+            segments = self._check_edge(event, body.edge_id)
             observed_at = body.observed_at.timestamp()
             if not now - DAY <= observed_at <= now + 60:
                 raise RoadError(422, 'VALIDATION_ERROR', '回報觀測時間超出有效範圍')
-            self._check_gps(event, body.edge_id, body.gps_fix, now)
+            self._check_gps(event, segments, body.edge_id, body.gps_fix, now)
             row = conn.execute(
                 """SELECT * FROM road_reports
                    WHERE event_id=? AND graph_version=? AND owner_id=? AND edge_id=? AND kind=?
@@ -236,6 +229,8 @@ class RoadService:
                 problem = RoadError(409, 'INVALID_TRANSITION', '此回報無法變更為指定狀態')
             else:
                 edge_id = row['edge_id']
+                if body.status == 'confirmed':
+                    self._check_edge(event, edge_id)
                 before = self._traffic(conn, event, edge_id)
                 expires_at = None
                 if body.status == 'confirmed' and row['kind'] == 'congestion':
@@ -244,7 +239,7 @@ class RoadService:
                     conn, row, body.status, str(actor.user_id), body.reason.strip(), now, expires_at
                 )
                 after = self._traffic(conn, event, edge_id)
-                self._publish_change(conn, event, edge_id, before.multiplier, after.multiplier)
+                self._publish_change(conn, event, edge_id, before, after, now)
                 return report_json(row, admin=True)
         # An expired report remains expired even when the attempted review fails.
         raise problem
@@ -253,20 +248,26 @@ class RoadService:
     def _traffic(conn, event, edge_id):
         return collect_traffic(conn, event, edge_id).get(edge_id) or summarize(event)
 
-    def _publish_change(self, conn, event, edge_id, before, after):
-        if before == after:
+    def _publish_change(self, conn, event, edge_id, before, after, now):
+        if (before.status, before.multiplier) == (after.status, after.multiplier):
             return
-        reason = None
-        if after is None:
+        revision = self.navigation.set_traffic(
+            conn, event.event_id, edge_id, after.status, after.multiplier
+        )
+        if not event.enabled or not event.starts_at.timestamp() <= now < event.ends_at.timestamp():
+            return
+        if after.multiplier is None:
             reason = 'road_closed'
-        elif before is not None and after > before:
+        elif before.multiplier is not None and after.multiplier > before.multiplier:
             reason = 'road_congested'
+        else:
+            return
         publish_road_change(
-            conn, self.navigation, self.notifications, event.event_id, edge_id, reason
+            conn, self.navigation, self.notifications, event.event_id, edge_id, reason, revision
         )
 
     def expire_due(self, conn, event, now):
-        """Called by road reads, routing snapshots and the host's expiry worker."""
+        """Reconcile congestion expiry in the caller's transaction."""
         due = conn.execute(
             """SELECT * FROM road_reports WHERE event_id=? AND graph_version=?
                AND status='confirmed' AND kind='congestion' AND expires_at<=?""",
@@ -274,35 +275,25 @@ class RoadService:
         ).fetchall()
         if not due:
             return 0
-        active = event.starts_at.timestamp() <= now < event.ends_at.timestamp()
         edges = sorted({row['edge_id'] for row in due})
-        before = (
-            {edge: self._traffic(conn, event, edge).multiplier for edge in edges} if active else {}
-        )
+        before = {edge: self._traffic(conn, event, edge) for edge in edges}
         for row in due:
             apply_review(conn, row, 'expired', None, '擁擠回報有效期限結束', now, row['expires_at'])
         for edge, previous in before.items():
-            self._publish_change(
-                conn, event, edge, previous, self._traffic(conn, event, edge).multiplier
-            )
+            self._publish_change(conn, event, edge, previous, self._traffic(conn, event, edge), now)
         return len(due)
 
-    def routing_snapshot(self, conn, event_id, graph_version, *, now=None):
-        """Use the caller's transaction so traffic and the shared revision are consistent."""
-        now = self.clock() if now is None else now
-        event = self._active_event(conn, event_id, now, graph_version)
-        self.expire_due(conn, event, now)
-        traffic = collect_traffic(conn, event)
-        return RoutingSnapshot(
-            event.graph_version,
-            self.navigation.revision(conn, event_id),
-            frozenset(edge for edge, state in traffic.items() if state.multiplier is None),
-            {
-                edge: state.multiplier
-                for edge, state in traffic.items()
-                if state.multiplier not in (None, 1)
-            },
-        )
+    def maintain(self, conn):
+        now = self.clock()
+        pending = conn.execute(
+            """SELECT DISTINCT event_id FROM road_reports
+               WHERE status='confirmed' AND kind='congestion' AND expires_at<=?""",
+            (now,),
+        ).fetchall()
+        for row in pending:
+            event = self.navigation.event(conn, UUID(row['event_id']))
+            if event is not None:
+                self.expire_due(conn, event, now)
 
     def traffic(self, event_id, graph_version, edge_id):
         with self.db.transaction() as conn:

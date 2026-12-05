@@ -8,6 +8,7 @@ from .common import decode_cursor, encode_cursor, format_utc, parse_utc, utc_now
 from .db import (
     navigation_state,
     require_event_active,
+    require_graph_version,
     road_routing_constraints,
     serialize_shelter,
 )
@@ -131,6 +132,7 @@ def plan_route_candidate(
     now = utc_now()
     event_id = str(body.event_id)
     event = require_event_active(conn, event_id, now)
+    require_graph_version(graph, event['graph_version'])
     if not is_in_taipei(body.origin.lat, body.origin.lon):
         raise ApiV1Error(422, 'OUTSIDE_TAIPEI', '起點位於臺北市服務範圍外，請在臺北市內重新選點。')
 
@@ -184,7 +186,7 @@ def plan_route_candidate(
         raise ApiV1Error(
             409,
             'NO_ROUTE',
-            '???????????????????????????',
+            '起點附近找不到可接入的步行道路，請確認目前位置。',
         )
 
     def _solve_with_limits(origin_limit: int, shelter_limit: int):
@@ -238,9 +240,12 @@ def plan_route_candidate(
                         )
         return best_cand
 
-    best = _solve_with_limits(1, 1) or _solve_with_limits(5, 5)
+    best = _solve_with_limits(1, 1)
+    # Moving the snap point across a closure would bypass it with an unverified connector.
+    if best is None and not blocked_edges:
+        best = _solve_with_limits(5, 5)
     if best is None:
-        raise ApiV1Error(409, 'NO_ROUTE', '??????????????????????')
+        raise ApiV1Error(409, 'NO_ROUTE', '目前找不到可通行的替代路線，請勿沿用已失效的路線。')
 
     (
         _,

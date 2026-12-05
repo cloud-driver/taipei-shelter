@@ -47,6 +47,8 @@ from .models import (
     Transition,
 )
 from .public_map import PublicRepository, make_router
+from .road_conditions.api import make_road_router
+from .road_conditions.service import RoadService
 from .routing import ACTIVE as ACTIVE_STATUSES
 from .routing import analysis, blocked_targets, candidates, invalidate, shortest_paths
 from .security import (
@@ -62,6 +64,7 @@ from .simulation import experiment
 from .v1.crowd_worker import crowd_loop
 from .v1.errors import ApiV1Error, v1_error_response
 from .v1.presence_api import router as presence_router
+from .v1.road_adapter import RoadAdapter, road_actor
 from .v1.router import v1_router
 from .v1_api import make_v1_router, sync_earthquakes
 
@@ -147,7 +150,7 @@ def create_app(db_path=None, admin_token=None, public_data_dir=None):
     @asynccontextmanager
     async def lifespan(_app):
         enabled = os.environ.get('ANXING_CWA_SYNC_ENABLED', '1').lower() not in ('0', 'false', 'no')
-        crowd_task = asyncio.create_task(crowd_loop(db))
+        crowd_task = asyncio.create_task(crowd_loop(db, roads))
         task = None
         if enabled and (os.environ.get('ANXING_CWA_API_KEY') or os.environ.get('CWA_API_KEY')):
             task = asyncio.create_task(cwa_sync_loop())
@@ -176,6 +179,9 @@ def create_app(db_path=None, admin_token=None, public_data_dir=None):
         public_data_dir or os.environ.get('SHELTER_PUBLIC_DATA_DIR', ROOT / 'data/public')
     )
     app.state.public_repository = public_repository
+    road_adapter = RoadAdapter(public_repository)
+    roads = RoadService(db, road_adapter, road_adapter)
+    app.state.road_conditions = roads
     hosts = [
         h.strip()
         for h in os.environ.get('SHELTER_ALLOWED_HOSTS', DEFAULT_ALLOWED_HOSTS).split(',')
@@ -959,6 +965,7 @@ def create_app(db_path=None, admin_token=None, public_data_dir=None):
 
     app.include_router(v1_router)
     app.include_router(presence_router)
+    app.include_router(make_road_router(roads, road_actor))
     app.include_router(make_router(public_repository, db, rate_attempt))
     app.mount('/static', StaticFiles(directory=ROOT / 'static'), name='static')
 

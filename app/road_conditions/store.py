@@ -35,7 +35,7 @@ CREATE INDEX IF NOT EXISTS road_reports_duplicate
 CREATE INDEX IF NOT EXISTS road_reports_admin
     ON road_reports(event_id, status, created_at, report_id);
 CREATE INDEX IF NOT EXISTS road_reports_expiry
-    ON road_reports(event_id, graph_version, expires_at)
+    ON road_reports(expires_at, event_id, graph_version)
     WHERE status='confirmed' AND kind='congestion';
 CREATE TABLE IF NOT EXISTS road_report_audit (
     report_id TEXT NOT NULL REFERENCES road_reports(report_id),

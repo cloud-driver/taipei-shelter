@@ -336,12 +336,8 @@ class WalkingGraph:
                     choices.append((d, nid))
         return sorted(choices)[:limit]
 
-    def dijkstra(
-        self, origin, needs, blocked=None, targets=None, max_distance=30000, *, edge_weights=None
-    ):
-        """Compute distance, or weighted distance when positive edge multipliers are supplied."""
+    def dijkstra(self, origin, needs, blocked=None, targets=None, max_distance=30000):
         blocked = blocked or set()
-        edge_weights = edge_weights or {}
         dist = {origin: 0}
         prev = {}
         queue = [(0, origin)]
@@ -359,7 +355,7 @@ class WalkingGraph:
             for v, e in self.adjacency[u]:
                 if e['id'] in blocked or not edge_allowed(e, needs):
                     continue
-                nd = d + e['length'] * edge_weights.get(e['id'], 1)
+                nd = d + e['length']
                 if nd < dist.get(v, float('inf')) and nd <= max_distance:
                     dist[v] = nd
                     prev[v] = (u, e['id'])

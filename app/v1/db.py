@@ -268,6 +268,17 @@ def road_routing_constraints(conn, event_id: str) -> tuple[set[str], dict[str, f
     return blocked, weights
 
 
+def require_graph_version(graph, version: str) -> None:
+    """Timestamp-based event versions must refer to the loaded OSM snapshot."""
+    try:
+        parse_utc(version)
+    except ValueError:
+        # Local/test events also accept legacy, non-timestamp graph labels.
+        return
+    if graph.meta.get('timestamp') != version:
+        raise ApiV1Error(409, 'GRAPH_VERSION_MISMATCH', '演練指定的路網快照尚未載入。')
+
+
 def seed_drill_event_from_catalog(
     conn,
     catalog_items: list[dict],
@@ -378,13 +389,16 @@ def set_road_status(
     *,
     status: str,
     congestion_level: int | None = None,
+    weight_multiplier: float | None = None,
 ) -> int:
     """Shared hook for Part 4 to persist edge closure/congestion and bump ``routing_revision``."""
     now_str = format_utc(utc_now())
     if status == 'closed':
         weight: float | None = None
     elif status == 'congested':
-        weight = 2.5 if congestion_level == 5 else 2.0 if congestion_level == 4 else 1.0
+        weight = weight_multiplier
+        if weight is None:
+            weight = 2.5 if congestion_level == 5 else 2.0 if congestion_level == 4 else 1.0
     else:
         weight = 1.0
     conn.execute(

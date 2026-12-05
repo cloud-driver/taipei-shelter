@@ -5,6 +5,7 @@ from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from threading import Event
+from types import SimpleNamespace
 from uuid import UUID, uuid4
 
 import pytest
@@ -12,13 +13,11 @@ from fastapi import FastAPI, Header
 from fastapi.testclient import TestClient
 
 from app.db import Database
-from app.models import Needs
 from app.osm_graph import WalkingGraph
 from app.road_conditions.api import make_road_router
 from app.road_conditions.integration import ActiveRoute, Actor, RoadEvent
 from app.road_conditions.matching import SegmentIndex
 from app.road_conditions.models import RoadError, utc_iso
-from app.road_conditions.routing import route_between
 from app.road_conditions.service import RoadService
 
 
@@ -34,6 +33,7 @@ class FakePorts:
                     route_id TEXT, owner_id TEXT, edges TEXT, state TEXT, reason TEXT
                 );
                 CREATE TABLE test_outbox (owner_id TEXT, data TEXT);
+                CREATE TABLE test_traffic (edge_id TEXT PRIMARY KEY, status TEXT, weight REAL);
             """)
 
     def event(self, conn, event_id):
@@ -45,7 +45,10 @@ class FakePorts:
     def revision(self, conn, event_id):
         return conn.execute('SELECT value FROM test_revision').fetchone()[0]
 
-    def bump_revision(self, conn, event_id):
+    def set_traffic(self, conn, event_id, edge_id, status, multiplier):
+        conn.execute(
+            'INSERT OR REPLACE INTO test_traffic VALUES (?,?,?)', (edge_id, status, multiplier)
+        )
         return conn.execute('UPDATE test_revision SET value=value+1 RETURNING value').fetchone()[0]
 
     def active_routes(self, conn, event_id, edge_id):
@@ -161,9 +164,12 @@ class Harness:
             ]
 
     def snapshot(self):
-        with self.db.transaction() as conn:
-            event = self.ports.current
-            return self.service.routing_snapshot(conn, event.event_id, event.graph_version)
+        with closing(self.db.connect()) as conn:
+            rows = conn.execute('SELECT * FROM test_traffic').fetchall()
+        return SimpleNamespace(
+            blocked_edges={r['edge_id'] for r in rows if r['status'] == 'closed'},
+            edge_weights={r['edge_id']: r['weight'] for r in rows if r['status'] == 'congested'},
+        )
 
 
 @pytest.fixture
@@ -406,22 +412,30 @@ def test_level_four_weight_and_expiry_restore_original_cost(roads):
 
 
 def test_weighted_route_and_no_route_preserve_existing_state(roads):
-    needs = Needs(mode='walking', confirmed=True, speed_mps=1)
-    original = route_between(roads.graph, roads.snapshot(), 'a', 'c', needs)
-    assert original.edge_ids == ['osm-w1-0', 'osm-w1-1'] and original.duration_seconds == 200
-    assert route_between(roads.graph, roads.snapshot(), 'a', 'a', needs).distance_m == 0
-    active_route = roads.add_route(original.edge_ids)
+    def solve():
+        snapshot = roads.snapshot()
+        costs, distances, previous = roads.graph.weighted_dijkstra(
+            'a',
+            blocked=snapshot.blocked_edges,
+            edge_weights=snapshot.edge_weights,
+            targets={'c'},
+            base_speed_mps=1,
+        )
+        return (
+            (roads.graph.path('a', 'c', previous)[1], distances['c'], costs['c'])
+            if 'c' in costs
+            else None
+        )
+
+    assert solve() == (['osm-w1-0', 'osm-w1-1'], 200, 200)
+    active_route = roads.add_route(solve()[0])
     for user in ('one', 'two'):
         roads.confirmed(user, kind='congestion', congestion_level=4)
-    alternate = route_between(roads.graph, roads.snapshot(), 'a', 'c', needs)
-    assert alternate.edge_ids == ['osm-w2-0', 'osm-w2-1'] and alternate.distance_m == 280
+    assert solve() == (['osm-w2-0', 'osm-w2-1'], 280, 280)
     roads.confirmed(edge='osm-w2-0')
-    delayed = route_between(roads.graph, roads.snapshot(), 'a', 'c', needs)
-    assert delayed.distance_m == 200 and delayed.duration_seconds == 300
+    assert solve() == (['osm-w1-0', 'osm-w1-1'], 200, 300)
     roads.confirmed(edge='osm-w1-0')
-    with pytest.raises(RoadError) as error:
-        route_between(roads.graph, roads.snapshot(), 'a', 'c', needs)
-    assert (error.value.status, error.value.code) == (409, 'NO_ROUTE')
+    assert solve() is None
     assert roads.route_state(active_route) == 'reroute_required'
 
 
