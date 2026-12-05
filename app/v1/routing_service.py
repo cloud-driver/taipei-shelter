@@ -3,6 +3,7 @@
 import json
 import uuid
 from datetime import timedelta
+from itertools import pairwise
 
 from .common import decode_cursor, encode_cursor, format_utc, parse_utc, utc_now
 from .db import (
@@ -16,6 +17,7 @@ from .errors import ApiV1Error
 from .geo import is_in_taipei
 from .models import RouteInput
 from .road_connectors import ClosedRoadConnectors
+from .routing_access import taipei_road_network
 
 BASE_WALK_SPEED_MPS = 1.2
 ORIGIN_SNAP_MAX_M = 150.0
@@ -179,19 +181,35 @@ def plan_route_candidate(
         if not candidate_rows:
             raise ApiV1Error(409, 'NO_ROUTE', '目前沒有可導航的避難場所。')
 
-    blocked_edges, edge_weights = road_routing_constraints(conn, event_id)
+    blocked, edge_weights = road_routing_constraints(conn, event_id)
+    blocked_edges = frozenset(blocked)
     connectors = ClosedRoadConnectors(graph, blocked_edges)
+    network = taipei_road_network(graph)
     origin = (body.origin.lat, body.origin.lon)
 
-    def _usable_snaps(location, max_distance):
+    def _candidate_snaps(location, max_distance):
         return [
             (distance, node)
-            for distance, node in graph.nearest(*location, max_distance=max_distance, limit=5)
-            if connectors.allows(location, node)
+            for distance, node in graph.nearest(*location, max_distance=max_distance, limit=12)
+            if network.allows_connector(location, node)
         ]
 
-    starts = _usable_snaps(origin, ORIGIN_SNAP_MAX_M)
-    if not starts:
+    def _usable_snaps(location, candidates, limit, *, arriving=False):
+        if not candidates:
+            return
+        anchor = candidates[0][1]
+        accepted = 0
+        for distance, node in candidates:
+            if connectors.allows(location, node) and network.can_change_anchor(
+                anchor, node, blocked_edges, arriving=arriving
+            ):
+                yield distance, node
+                accepted += 1
+                if accepted >= limit:
+                    break
+
+    start_candidates = _candidate_snaps(origin, ORIGIN_SNAP_MAX_M)
+    if not start_candidates:
         raise ApiV1Error(
             409,
             'NO_ROUTE',
@@ -202,24 +220,29 @@ def plan_route_candidate(
     for srow in candidate_rows:
         location = _shelter_reference_coords(srow)
         if is_in_taipei(*location):
-            shelter_snaps.append((srow, location, _usable_snaps(location, SHELTER_SNAP_MAX_M)))
+            shelter_snaps.append((srow, location, _candidate_snaps(location, SHELTER_SNAP_MAX_M)))
 
     def _solve_with_limits(origin_limit: int, shelter_limit: int):
         targets: dict[str, list[tuple[dict, float, tuple[float, float]]]] = {}
         for srow, location, snaps in shelter_snaps:
-            for snap_dist, snap_node in snaps[:shelter_limit]:
+            for snap_dist, snap_node in _usable_snaps(
+                location, snaps, shelter_limit, arriving=True
+            ):
                 targets.setdefault(snap_node, []).append((srow, float(snap_dist), location))
         if not targets:
             return None
 
         best_cand = None
-        for origin_snap_dist, cand_origin_node in starts[:origin_limit]:
+        for origin_snap_dist, cand_origin_node in _usable_snaps(
+            origin, start_candidates, origin_limit
+        ):
             costs, distances, prev_map = graph.weighted_dijkstra(
                 cand_origin_node,
                 blocked=blocked_edges,
                 edge_weights=edge_weights,
                 targets=targets,
                 base_speed_mps=BASE_WALK_SPEED_MPS,
+                edge_filter=network.allows_edge,
             )
             origin_snap_m = float(origin_snap_dist)
             origin_snap_sec = origin_snap_m / BASE_WALK_SPEED_MPS
@@ -231,11 +254,16 @@ def plan_route_candidate(
                 for srow, dest_snap_m, dest_coords in shelter_entries:
                     if (
                         target_node == cand_origin_node
-                        and target_node in connectors.closed_nodes
-                        and origin_snap_m + dest_snap_m > 0.5
+                        and origin != dest_coords
+                        and (
+                            (origin_snap_m > 0.5 and dest_snap_m > 0.5)
+                            or (
+                                target_node in connectors.closed_nodes
+                                and origin_snap_m + dest_snap_m > 0.5
+                            )
+                        )
                     ):
-                        # Two straight connectors at a closed junction would create
-                        # a route with no actual walking edges.
+                        # Two inferred connectors alone are not an OSM walking route.
                         continue
                     total_dist = origin_snap_m + net_dist + dest_snap_m
                     total_weighted_sec = (
@@ -277,16 +305,14 @@ def plan_route_candidate(
     coords = list(graph.geometry(edge_ids, node_ids))
     origin_pt = [float(body.origin.lon), float(body.origin.lat)]
     dest_pt = [float(dest_coords[1]), float(dest_coords[0])]
-    if origin_snap_m > 0.5 and (not coords or coords[0] != origin_pt):
-        coords.insert(0, origin_pt)
-    if dest_snap_m > 0.5 and (not coords or coords[-1] != dest_pt):
-        coords.append(dest_pt)
-
-    if not is_in_taipei(dest_coords[0], dest_coords[1]):
-        raise ApiV1Error(422, 'OUTSIDE_TAIPEI', '???????????????')
-    for pt_lon, pt_lat in coords:
-        if not is_in_taipei(pt_lat, pt_lon):
-            raise ApiV1Error(422, 'OUTSIDE_TAIPEI', '???????????????????????')
+    if not edge_ids and origin_pt == dest_pt:
+        coords = [origin_pt, dest_pt]
+        origin_snap_m = dest_snap_m = actual_dist = weighted_sec = 0.0
+    else:
+        if origin_snap_m > 0.5 and (not coords or coords[0] != origin_pt):
+            coords.insert(0, origin_pt)
+        if dest_snap_m > 0.5 and (not coords or coords[-1] != dest_pt):
+            coords.append(dest_pt)
 
     steps = graph.route_steps_v1(edge_ids, node_ids) if edge_ids else []
     has_stairs = any(step['has_stairs'] for step in steps)
@@ -412,11 +438,22 @@ def refresh_and_get_route(conn, route_id: str, user_id: str) -> dict:
     event = conn.execute(
         'SELECT * FROM v1_events WHERE event_id = ?', (row['event_id'],)
     ).fetchone()
+    # Routes saved by older releases can contain two straight connectors and
+    # no walking edges. Do not resume an active route with that geometry.
+    connector_only_route = False
+    if row['status'] == 'active' and not json.loads(row['steps_json']):
+        coordinates = json.loads(row['geometry_json'])['coordinates']
+        connector_only_route = (
+            bool(coordinates)
+            and coordinates[0] != coordinates[-1]
+            and sum(a != b for a, b in pairwise(coordinates)) > 1
+        )
     if (
         not event
         or not event['is_active']
         or parse_utc(event['ends_at']) <= now
         or parse_utc(row['valid_until']) <= now
+        or connector_only_route
     ):
         conn.execute("UPDATE v1_routes SET status = 'expired' WHERE route_id = ?", (route_id,))
         updated = conn.execute('SELECT * FROM v1_routes WHERE route_id = ?', (route_id,)).fetchone()

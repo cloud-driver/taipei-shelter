@@ -4,16 +4,11 @@ from collections import defaultdict
 from itertools import pairwise
 from math import hypot
 
-from ..road_conditions.matching import cell, edge_geometry
+from ..road_conditions.matching import edge_geometry
+from .geo import coordinate_cells
 
 # Floating-point tolerance for comparisons in local longitude/latitude coordinates.
 EPSILON = 1e-8
-
-
-def _cells(a, b):
-    for x in range(cell(min(a[0], b[0])), cell(max(a[0], b[0])) + 1):
-        for y in range(cell(min(a[1], b[1])), cell(max(a[1], b[1])) + 1):
-            yield x, y
 
 
 def _intersects(origin, end, first, last, allow_end_touch):
@@ -59,7 +54,7 @@ class ClosedRoadConnectors:
             self.closed_nodes.update((edge['a'], edge['b']))
             for a, b in pairwise(edge_geometry(graph, edge_id)):
                 segment = (edge_id, tuple(a), tuple(b))
-                for cell_id in _cells(a, b):
+                for cell_id in coordinate_cells(a, b):
                     self.cells[cell_id].add(segment)
 
     def allows(self, location, node_id):
@@ -72,7 +67,7 @@ class ClosedRoadConnectors:
         if not self.cells:
             return True
         nearby = set()
-        for cell_id in _cells(origin, end):
+        for cell_id in coordinate_cells(origin, end):
             nearby.update(self.cells.get(cell_id, ()))
         for edge_id, a, b in nearby:
             edge = self.graph.edges[edge_id]

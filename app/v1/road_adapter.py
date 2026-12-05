@@ -15,6 +15,7 @@ from .db import DEFAULT_POLICY, require_graph_version, set_road_status
 from .deps import get_current_user
 from .geo import is_in_taipei
 from .road_connectors import ClosedRoadConnectors
+from .routing_access import taipei_road_network
 
 
 def road_actor(user: dict = Depends(get_current_user)) -> Actor:
@@ -35,7 +36,7 @@ class RoadAdapter:
                 raise RoadError(503, 'SERVICE_UNAVAILABLE', 'OSM 路網快照尚未就緒') from error
             require_graph_version(graph, version)
             if self._segments is None or self._segments.graph is not graph:
-                self._segments = SegmentIndex(graph)
+                self._segments = SegmentIndex(graph, taipei_road_network(graph).allows_edge)
             return self._segments
 
     def event(self, conn, event_id):

@@ -16,6 +16,7 @@
 同一帳號、同一事件、路段與類型在五分鐘內的有效重複回報回傳既有紀錄。成功結果以帳號與 key 保存 24 小時，之後提交的新回報可重新使用該 key。相同 key、相同請求回傳原始成功回應。換內容則回 `IDEMPOTENCY_KEY_REUSED`。單一程序中相同 key 的處理中重送回 `REQUEST_IN_PROGRESS`。SQLite 交易在不同程序間序列化寫入，後到者讀取已完成的回應。
 
 GPS 樣本使用事件的精度與時效設定，容許樣本時間較伺服器快 10 秒。原始經緯度只用於本次核對，資料庫保存選定路段和觀測時間。
+附近路段查詢與回報共用臺北市界檢查。直接提供路段 ID 時，也只接受完整位於臺北市內的路段。跨越市界的 OSM 路段目前整段排除。
 
 ## 與 Sakana 共用的服務
 
@@ -34,14 +35,15 @@ GPS 樣本使用事件的精度與時效設定，容許樣本時間較伺服器�
 
 ## 算路與無替代路線
 
-1. 既有導航從 `v1_road_status` 讀取封閉路段及擁擠權重，使用 Sakana 的 `WalkingGraph.weighted_dijkstra` 算路。
+1. 既有導航從 `v1_road_status` 讀取封閉路段及擁擠權重，使用 Sakana 的 `WalkingGraph.weighted_dijkstra` 算路。搜尋時先排除出市界的整段折線，即使道路兩端都在臺北市，跨出市界又返回的道路也會排除。
 2. 實際里程使用路段長度和既有的起訖接駁距離。估計通行時間使用加權成本。
-3. 起點與避難所入口各自檢查附近的路網接入點。接駁線若穿越或沿著已封閉的 OSM 折線，就排除該接入點。接入共用路口時，仍可沿該路口的其他開放路段行走。與接駁位置無關的封閉不會停用替代接入點。路網外的接駁仍需在現場確認。
-4. 若確認封閉的路段碰到既有路線的接駁線，該在途路線也會標記為 `reroute_required`。確實無法找到替代路線時，導航 API 回 `409 NO_ROUTE` 並保留舊線的需改道狀態。只有成功建立替代路線，舊線才轉為 `superseded`。
+3. 起點與避難所入口各自檢查附近的路網接入點。接駁線若穿越市界或封閉路段，就排除該接入點。如果封橋切斷原本連通的路網，禁止用接駁線跳到對岸。步行單行限制也適用於更換接入點的判斷。與接駁位置無關的封閉仍可使用合格的替代接入點。路網外的接駁仍需在現場確認。
+4. 如果兩段都只是直線接駁，且兩者之間沒有 OSM 步行路段，後端不把它當成可走的替代路線。讀取舊版本儲存的這類在途路線時，後端會將它標記過期，避免繼續引導。
+5. 若確認封閉的路段碰到既有路線的接駁線，該在途路線也會標記為 `reroute_required`。確實無法找到替代路線時，導航 API 回 `409 NO_ROUTE` 並保留舊線的需改道狀態。只有成功建立替代路線，舊線才轉為 `superseded`。
 
 ## 檔案與驗證
 
-- 新增 `app/road_conditions/`、`app/v1/road_adapter.py` 與 `app/v1/road_connectors.py`。
+- 新增 `app/road_conditions/`、`app/v1/road_adapter.py`、`app/v1/road_connectors.py` 與 `app/v1/routing_access.py`。
 - 新增 `tests/test_road_conditions.py`、`tests/test_v1_road_integration.py` 及本對接說明。
 - 修改 `app/main.py`、`app/v1/{db,router,routing_service,crowd,crowd_worker}.py` 和 `.github/workflows/ci.yml`。Python CI 測試在 Windows 與 Ubuntu 各使用 Python 3.11 和 3.12。
 - 道路資料表為 `road_reports`、`road_report_audit`、`road_report_replays`。初始化可重跑，資料庫檔取用既有 SQLite。

@@ -58,8 +58,8 @@ class RoadService:
     @staticmethod
     def _check_edge(event, edge_id):
         segments = event.segment_index()
-        if edge_id not in segments.graph.edges:
-            raise RoadError(404, 'NOT_FOUND', '找不到此版本的 OSM 路段')
+        if not segments.supports(edge_id):
+            raise RoadError(404, 'NOT_FOUND', '找不到此版本中可回報的 OSM 路段')
         return segments
 
     def nearby(self, event_id, graph_version, lat, lon, limit):

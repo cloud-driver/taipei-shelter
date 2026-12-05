@@ -22,8 +22,9 @@ def edge_geometry(graph, edge_id):
 
 
 class SegmentIndex:
-    def __init__(self, graph):
+    def __init__(self, graph, edge_filter=None):
         self.graph = graph
+        self.edge_filter = edge_filter
         self.cells = defaultdict(set)
         for edge_id in graph.edges:
             for a, b in itertools.pairwise(self.geometry(edge_id)):
@@ -33,6 +34,11 @@ class SegmentIndex:
 
     def geometry(self, edge_id):
         return edge_geometry(self.graph, edge_id)
+
+    def supports(self, edge_id):
+        return edge_id in self.graph.edges and (
+            self.edge_filter is None or self.edge_filter(edge_id)
+        )
 
     def project(self, edge_id, lat, lon):
         # A local tangent plane keeps the projection in meters at Taipei latitudes.
@@ -57,7 +63,11 @@ class SegmentIndex:
         for x in range(cell(lon - dx), cell(lon + dx) + 1):
             for y in range(cell(lat - dy), cell(lat + dy) + 1):
                 candidates.update(self.cells.get((x, y), ()))
-        matches = [(*self.project(edge_id, lat, lon), edge_id) for edge_id in candidates]
+        matches = [
+            (*self.project(edge_id, lat, lon), edge_id)
+            for edge_id in candidates
+            if self.supports(edge_id)
+        ]
         matches = sorted(matches, key=lambda match: (match[0], match[3]))
         return [
             {

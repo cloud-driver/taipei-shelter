@@ -370,11 +370,13 @@ class WalkingGraph:
         targets=None,
         base_speed_mps=1.2,
         max_cost=None,
+        *,
+        edge_filter=None,
     ):
         """Shortest-path search minimizing weighted travel time in seconds.
 
         All walkable edges in the unified pedestrian graph are allowed unless
-        present in ``blocked`` or mapped to ``None`` in ``edge_weights``.
+        present in ``blocked``, mapped to ``None`` in ``edge_weights``, or rejected by ``edge_filter``.
         Returns ``(costs, distances, prev)`` where ``costs`` is weighted seconds
         and ``distances`` is actual physical walking meters along the chosen path.
         """
@@ -397,7 +399,7 @@ class WalkingGraph:
                     break
             for v, e in self.adjacency[u]:
                 eid = e['id']
-                if eid in blocked:
+                if eid in blocked or (edge_filter is not None and not edge_filter(eid)):
                     continue
                 weight = edge_weights.get(eid, 1.0)
                 if weight is None:

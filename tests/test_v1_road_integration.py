@@ -11,6 +11,8 @@ from test_v1_navigation import _seed_auth, _seed_event_and_shelters
 from app.osm_graph import WalkingGraph
 from app.v1.common import format_utc, utc_now
 from app.v1.crowd_worker import process_pending
+from app.v1.geo import TaipeiBoundary
+from app.v1.routing_service import persist_planned_route
 
 API = '/api/v1'
 VERSION = 'osm-test-20261128'
@@ -62,12 +64,21 @@ def route_edges(payload):
     return {edge for step in payload['steps'] for edge in step['edge_ids']}
 
 
-def set_test_graph(client, event, nodes, links, shelter):
+def set_test_graph(client, event, nodes, links, shelter, *, directions=None):
+    directions = directions or {}
     client.app.state.public_repository._graph = WalkingGraph(
         {
             'nodes': [{'id': node, 'lat': lat, 'lon': lon} for node, (lat, lon) in nodes.items()],
             'edges': [
-                {'id': eid, 'a': a, 'b': b, 'length': length, 'stairs': False, 'name': eid}
+                {
+                    'id': eid,
+                    'a': a,
+                    'b': b,
+                    'length': length,
+                    'stairs': False,
+                    'name': eid,
+                    'foot_direction': directions.get(eid, 'no'),
+                }
                 for eid, a, b, length in links
             ],
         }
@@ -253,6 +264,181 @@ def test_unrelated_closure_keeps_safe_alternative_access_node(v1_client):
     assert replacement.status_code == 201, replacement.text
     assert replacement.json()['geometry'] == initial['geometry']
     assert route_edges(replacement.json()) == {'open-way'}
+
+
+@pytest.mark.parametrize('other_bridge', [False, True])
+def test_closed_bridge_cannot_be_bypassed_by_connectors(v1_client, other_bridge):
+    client = v1_client
+    event = _seed_event_and_shelters(client)
+    _, member = _seed_auth(client)
+    _, admin = _seed_auth(client, role='admin')
+    nodes = {
+        'west-bank': (25.033, 121.543),
+        'west-bridge': (25.034, 121.543),
+        'east-bridge': (25.034, 121.5439),
+        'east-bank': (25.033, 121.5439),
+        'shelter': (25.033, 121.5464),
+        'unrelated': (25.0329, 121.5434),
+    }
+    links = [
+        ('west', 'west-bank', 'west-bridge', 111),
+        ('bridge', 'west-bridge', 'east-bridge', 90),
+        ('east', 'east-bridge', 'east-bank', 111),
+        ('eastpath', 'east-bank', 'shelter', 252),
+    ]
+    if other_bridge:
+        links.append(('alternate-bridge', 'west-bank', 'east-bank', 400))
+    set_test_graph(client, event, nodes, links, 'shelter')
+    before = route(client, member, event)
+    assert before.status_code == 201, before.text
+    assert 'bridge' in route_edges(before.json())
+    old_route = before.json()['route_id']
+    confirm(client, member, admin, event, 'bridge')
+    after = route(client, member, event, previous=old_route)
+    if other_bridge:
+        assert after.status_code == 201, after.text
+        assert route_edges(after.json()) == {'alternate-bridge', 'eastpath'}
+    else:
+        assert after.status_code == 409, after.text
+        assert after.json()['code'] == 'NO_ROUTE'
+        assert (
+            client.get(f'{API}/routes/{old_route}', headers=member).json()['status']
+            == 'reroute_required'
+        )
+
+
+def test_city_route_is_selected_before_shorter_out_of_city_route(v1_client):
+    client = v1_client
+    event = _seed_event_and_shelters(client)
+    _, member = _seed_auth(client)
+    _, admin = _seed_auth(client, role='admin')
+    set_test_graph(
+        client,
+        event,
+        {
+            'start': (25.033, 121.543),
+            'outside': (25.012, 121.462),
+            'inside': (25.039, 121.547),
+            'shelter': (25.0478, 121.517),
+        },
+        [
+            ('outside-out', 'start', 'outside', 9000),
+            ('outside-back', 'outside', 'shelter', 7000),
+            ('inside-out', 'start', 'inside', 3500),
+            ('inside-back', 'inside', 'shelter', 13500),
+        ],
+        'shelter',
+    )
+    inside_only = route(client, member, event)
+    assert inside_only.status_code == 201, inside_only.text
+    assert route_edges(inside_only.json()) == {'inside-out', 'inside-back'}
+    out_of_scope = submit(client, member, event, 'outside-out')
+    assert out_of_scope.status_code == 404, out_of_scope.text
+    assert out_of_scope.json()['code'] == 'NOT_FOUND'
+    confirm(client, member, admin, event, 'inside-out')
+    no_route = route(client, member, event, previous=inside_only.json()['route_id'])
+    assert no_route.status_code == 409, no_route.text
+    assert no_route.json()['code'] == 'NO_ROUTE'
+
+
+def test_line_can_leave_city_with_both_endpoints_inside(tmp_path):
+    geojson = {
+        'type': 'Polygon',
+        'coordinates': [[(0, 0), (3, 0), (3, 3), (2, 3), (2, 1), (1, 1), (1, 3), (0, 3), (0, 0)]],
+    }
+    path = tmp_path / 'concave-city.json'
+    path.write_text(json.dumps(geojson), encoding='utf-8')
+    boundary = TaipeiBoundary(path)
+    assert boundary.contains(2, 0.5) and boundary.contains(2, 2.5)
+    assert not boundary.covers_segment((0.5, 2), (2.5, 2))
+    assert boundary.covers_segment((0.5, 0.5), (2.5, 0.5))
+    assert boundary.covers_segment((1, 1), (2, 1))
+
+
+@pytest.mark.parametrize('direction', ['yes', '-1'])
+def test_route_access_cannot_bypass_a_one_way_footpath(v1_client, direction):
+    client = v1_client
+    event = _seed_event_and_shelters(client)
+    _, member = _seed_auth(client)
+    nodes = {
+        'west-bank': (25.033, 121.543),
+        'west-bridge': (25.034, 121.543),
+        'east-bridge': (25.034, 121.5439),
+        'east-bank': (25.033, 121.5439),
+        'shelter': (25.033, 121.5464),
+    }
+    links = [
+        ('west', 'west-bank', 'west-bridge', 111),
+        ('bridge', 'west-bridge', 'east-bridge', 90),
+        ('east', 'east-bridge', 'east-bank', 111),
+        ('eastpath', 'east-bank', 'shelter', 252),
+    ]
+    set_test_graph(client, event, nodes, links, 'shelter', directions={'bridge': direction})
+    response = route(client, member, event)
+    if direction == 'yes':
+        assert response.status_code == 201, response.text
+        assert 'bridge' in route_edges(response.json())
+    else:
+        assert response.status_code == 409, response.text
+        assert response.json()['code'] == 'NO_ROUTE'
+
+
+def test_two_inferred_connectors_alone_do_not_make_a_walking_route(v1_client):
+    client = v1_client
+    event = _seed_event_and_shelters(client)
+    uid, member = _seed_auth(client)
+    with client.app.state.db.transaction() as conn:
+        conn.execute(
+            """UPDATE v1_event_shelters SET lat=25.033,lon=121.544,entrance_json=NULL
+               WHERE event_id=? AND shelter_id='s-near'""",
+            (event,),
+        )
+    client.app.state.public_repository._graph = WalkingGraph(
+        {'nodes': [{'id': 'isolated', 'lat': 25.033, 'lon': 121.5435}], 'edges': []}
+    )
+    response = route(client, member, event)
+    assert response.status_code == 409, response.text
+    assert response.json()['code'] == 'NO_ROUTE'
+    already_at_shelter = route(client, member, event, origin={'lat': 25.033, 'lon': 121.544})
+    assert already_at_shelter.status_code == 201, already_at_shelter.text
+    assert already_at_shelter.json()['distance_m'] == 0
+
+    now = utc_now()
+    route_id = str(uuid4())
+    legacy_route = {
+        'route_id': route_id,
+        'event_id': event,
+        'shelter_id': 's-near',
+        'shelter_name': '近處國小',
+        'graph_version': VERSION,
+        'routing_revision': 1,
+        'status': 'active',
+        'reroute_reason': None,
+        'check_in_id': None,
+        'previous_route_id': None,
+        'distance_m': 100,
+        'duration_seconds': 83,
+        'geometry': {
+            'type': 'LineString',
+            'coordinates': [
+                [121.543, 25.033],
+                [121.5435, 25.033],
+                [121.5435, 25.033],
+                [121.544, 25.033],
+            ],
+        },
+        'steps': [],
+        'edge_ids': [],
+        'warnings': [],
+        'attribution': 'test',
+        'created_at': format_utc(now),
+        'valid_until': format_utc(now + timedelta(minutes=5)),
+    }
+    with client.app.state.db.transaction() as conn:
+        persist_planned_route(conn, legacy_route, uid)
+    saved = client.get(f'{API}/routes/{route_id}', headers=member)
+    assert saved.status_code == 200, saved.text
+    assert saved.json()['status'] == 'expired'
 
 
 def test_congestion_affects_shared_cost_and_expires_through_worker(v1_client, monkeypatch):
